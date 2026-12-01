@@ -55,9 +55,9 @@ export default function CartDrawer() {
         <>
           <div className="border-b border-slate-100 bg-slate-50 px-5 py-3">
             {remaining > 0 ? (
-              <p className="text-sm">Add <b>{money(remaining)}</b> more for <b className="text-emerald-600">free delivery</b></p>
+              <p className="text-sm">Add <b>{money(remaining)}</b> more for <b className="text-emerald-700">free delivery</b></p>
             ) : (
-              <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-600"><Icon name="checkCircle" className="h-4 w-4" /> You've unlocked free delivery</p>
+              <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700"><Icon name="checkCircle" className="h-4 w-4" /> You've unlocked free delivery</p>
             )}
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${progress}%` }} /></div>
           </div>

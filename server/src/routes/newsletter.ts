@@ -25,8 +25,8 @@ newsletterRouter.post('/', contactLimiter(), async (req, res) => {
       const unsub = `${config.clientOrigins[0]}/api/newsletter/unsubscribe?email=${encodeURIComponent(b.email)}&token=${unsubscribeToken(b.email)}`;
       await sendMail(
         b.email,
-        "You're subscribed to Shop updates",
-        `Thanks for subscribing!\n\nAs a welcome gift use code WELCOME10 for 10% off your first order.\n\nYou can unsubscribe at any time: ${unsub}\n\n— Shop`,
+        `You're subscribed to ${config.siteName} updates`,
+        `Thanks for subscribing!\n\nAs a welcome gift use code WELCOME10 for 10% off your first order.\n\nYou can unsubscribe at any time: ${unsub}\n\n— ${config.siteName}`,
       );
     }
   }

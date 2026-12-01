@@ -4,6 +4,7 @@ import { Icon } from '../../components/icons';
 import { BackLink, Empty, ErrorBox, Img, Modal, Notice, Skeleton, StatusBadge, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
+import { BRAND } from '../../lib/brand';
 import { RETURN_REASONS, dateTime, money } from '../../lib/format';
 
 const PROGRESS: Record<string, number> = { PENDING_PAYMENT: 0, PAID: 1, PROCESSING: 2, SHIPPED: 3, DELIVERED: 4 };
@@ -65,7 +66,7 @@ export default function OrderDetail() {
         });
       }
       new window.Razorpay({
-        key: payment.keyId, amount: payment.amount, currency: payment.currency, order_id: payment.razorpayOrderId, name: 'Shop', theme: { color: '#4f46e5' },
+        key: payment.keyId, amount: payment.amount, currency: payment.currency, order_id: payment.razorpayOrderId, name: BRAND.name, theme: { color: '#4f46e5' },
         handler: async (r: any) => { try { await api.post('/api/payments/verify', r); toast('Payment successful'); reload(); } catch (e: any) { setErr(e.message); } },
       }).open();
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
@@ -101,7 +102,7 @@ export default function OrderDetail() {
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Order #{o.id.slice(-8).toUpperCase()}</h1>
           <p className="mt-1 text-sm text-slate-500">Placed on {dateTime(o.createdAt)}</p>
-          <p className="hidden text-sm text-slate-500 print:block">Invoice / order summary · Shop · {a.fullName}</p>
+          <p className="hidden text-sm text-slate-500 print:block">Invoice / order summary · {BRAND.name} · {a.fullName}</p>
         </div>
         <div className="no-print flex flex-wrap items-center gap-2">
           <StatusBadge status={o.status} />
@@ -161,7 +162,7 @@ export default function OrderDetail() {
             <div className="flex justify-between"><span className="text-slate-500">Method</span><span className="font-medium">{o.paymentMethod === 'COD' ? 'Cash on delivery' : 'Razorpay (online)'}</span></div>
             <div className="flex justify-between"><span className="text-slate-500">Status</span><span className="font-medium capitalize">{o.paymentStatus.toLowerCase()}</span></div>
             <div className="flex justify-between border-t border-slate-100 pt-2.5"><span className="text-slate-500">Subtotal</span><span>{money(o.subtotal)}</span></div>
-            {o.discount > 0 && <div className="flex justify-between text-emerald-600"><span>Discount {o.couponCode && `(${o.couponCode})`}</span><span>−{money(o.discount)}</span></div>}
+            {o.discount > 0 && <div className="flex justify-between text-emerald-700"><span>Discount {o.couponCode && `(${o.couponCode})`}</span><span>−{money(o.discount)}</span></div>}
             <div className="flex justify-between"><span className="text-slate-500">Delivery</span><span>{o.shipping ? money(o.shipping) : 'Free'}</span></div>
             <div className="flex justify-between border-t border-slate-200 pt-2.5 text-base font-bold"><span>Total</span><span className="font-display text-lg">{money(o.total)}</span></div>
           </div>

@@ -22,7 +22,7 @@ export default function AdminCustomers() {
       <div className="card overflow-x-auto">
         {list.loading ? <Spinner /> : (
           <table className="w-full min-w-[680px]">
-            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Customer</th><th className="th">Joined</th><th className="th">Orders</th><th className="th">Total spent</th><th className="th">Status</th><th className="th" /></tr></thead>
+            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Customer</th><th className="th">Joined</th><th className="th">Orders</th><th className="th">Total spent</th><th className="th">Status</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {list.data.customers.map((c: any) => (
                 <tr key={c.id}>

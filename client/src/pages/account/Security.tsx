@@ -5,6 +5,7 @@ import { Icon } from '../../components/icons';
 import { ErrorBox, Modal, Notice } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
+import { BRAND } from '../../lib/brand';
 
 const strength = (pw: string) => [[pw.length >= 8, '8+ characters'], [/[a-z]/.test(pw), 'lowercase'], [/[A-Z]/.test(pw), 'uppercase'], [/\d/.test(pw), 'number']] as const;
 
@@ -38,7 +39,7 @@ function ChangePassword() {
           <label className="label" htmlFor="np">New password</label>
           <div className="relative"><input id="np" type={show ? 'text' : 'password'} autoComplete="new-password" className="input pr-11" required maxLength={72} value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} />
             <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide passwords' : 'Show passwords'}><Icon name={show ? 'eyeOff' : 'eye'} className="h-4 w-4" /></button></div>
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">{checks.map(([ok, l]) => <li key={l} className={ok ? 'text-emerald-600' : 'text-slate-400'}>{ok ? '✓' : '○'} {l}</li>)}</ul>
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">{checks.map(([ok, l]) => <li key={l} className={ok ? 'text-emerald-700' : 'text-slate-400'}>{ok ? '✓' : '○'} {l}</li>)}</ul>
         </div>
         <div className="sm:col-span-2"><ErrorBox msg={err} /></div>
         <div><button className="btn-dark" disabled={checks.some(([ok]) => !ok)}>Update password</button></div>
@@ -83,7 +84,7 @@ function TwoFactor() {
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   };
   const download = () => {
-    const blob = new Blob([`Shop recovery codes\nEach code works once.\n\n${recovery.join('\n')}\n`], { type: 'text/plain' });
+    const blob = new Blob([`${BRAND.name} recovery codes\nEach code works once.\n\n${recovery.join('\n')}\n`], { type: 'text/plain' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'shop-recovery-codes.txt'; a.click(); URL.revokeObjectURL(a.href);
   };
 

@@ -103983,6 +103983,8 @@ var config = {
   env,
   isProd,
   isTest,
+  // Shown in emails and in authenticator apps. Change it together with client/src/lib/brand.ts.
+  siteName: process.env.SITE_NAME ?? "Kartora",
   port: num("PORT", 4e3),
   // Local-disk fallback folder for uploads (development only; production uses B2).
   uploadDir: process.env.UPLOAD_DIR ?? path.resolve(process.cwd(), "uploads"),
@@ -104013,7 +104015,7 @@ var config = {
   mail: {
     resendKey: process.env.RESEND_API_KEY ?? "",
     from: process.env.MAIL_FROM ?? "",
-    // e.g. "Shop <orders@yourdomain.com>"
+    // e.g. "Kartora <orders@yourdomain.com>"
     supportEmail: process.env.SUPPORT_EMAIL ?? ""
     // where the contact form delivers messages
   },
@@ -126791,6 +126793,13 @@ ${text2}
   }
 }
 
+// src/lib/audit.ts
+async function audit(actorId, action, entity, entityId, meta3) {
+  await prisma.auditLog.create({
+    data: { actorId, action, entity, entityId, meta: meta3 ? JSON.stringify(meta3).slice(0, 2e3) : null }
+  });
+}
+
 // src/lib/crypto.ts
 import crypto3 from "node:crypto";
 var key = () => crypto3.createHash("sha256").update(`field-encryption:${config.encryptionKey || config.jwtSecret}`).digest();
@@ -127248,6 +127257,7 @@ var hashToken = sha256;
 var appUrl = () => config.clientOrigins[0];
 async function registerFailure(user) {
   const fails = user.failedLogins + 1;
+  if (fails >= MAX_FAILS) await audit(user.id, "ACCOUNT_LOCKED", "User", user.id, { minutes: LOCK_MINUTES });
   await prisma.user.update({
     where: { id: user.id },
     data: fails >= MAX_FAILS ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 6e4) } : { failedLogins: fails }
@@ -127278,12 +127288,12 @@ async function issueVerification(user) {
     "Confirm your email address",
     `Hi ${user.name},
 
-Welcome to Shop! Please confirm your email address (link valid for 24 hours):
+Welcome to ${config.siteName}! Please confirm your email address (link valid for 24 hours):
 ${appUrl()}/verify-email?token=${token}
 
 If you did not create this account, you can ignore this email.
 
-\u2014 Shop`
+\u2014 ${config.siteName}`
   );
 }
 async function requirePasswordAndCode(userId, pw, code) {
@@ -127327,6 +127337,7 @@ authRouter.post("/login", credentialLimiter, async (req, res) => {
     await prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
   }
   setAuthCookie(res, signToken(user.id, user.tokenVersion));
+  if (user.role === "ADMIN") await audit(user.id, "ADMIN_LOGIN", "User", user.id, { ip: req.ip });
   res.json({ user: publicUser(user) });
 });
 authRouter.post("/logout", (_req, res) => {
@@ -127336,6 +127347,7 @@ authRouter.post("/logout", (_req, res) => {
 authRouter.post("/logout-all", authenticate, async (req, res) => {
   const u = await prisma.user.update({ where: { id: req.user.id }, data: { tokenVersion: { increment: 1 } } });
   setAuthCookie(res, signToken(u.id, u.tokenVersion));
+  await audit(u.id, "SESSIONS_REVOKED", "User", u.id);
   res.json({ ok: true });
 });
 authRouter.get("/me", authenticate, async (req, res) => {
@@ -127356,6 +127368,7 @@ authRouter.post("/change-password", credentialLimiter, authenticate, async (req,
     data: { passwordHash: await bcryptjs_default.hash(body.newPassword, config.bcryptRounds), tokenVersion: { increment: 1 } }
   });
   setAuthCookie(res, signToken(updated.id, updated.tokenVersion));
+  await audit(u.id, "PASSWORD_CHANGED", "User", u.id);
   res.json({ ok: true });
 });
 authRouter.post("/forgot-password", credentialLimiter, async (req, res) => {
@@ -127370,7 +127383,7 @@ authRouter.post("/forgot-password", credentialLimiter, async (req, res) => {
     });
     await sendMail(
       user.email,
-      "Reset your Shop password",
+      `Reset your ${config.siteName} password`,
       `Hi ${user.name},
 
 Use this link to choose a new password (valid for 1 hour):
@@ -127378,7 +127391,7 @@ ${appUrl()}/reset-password?token=${token}
 
 If you did not ask for this, you can ignore this email; your password stays the same.
 
-\u2014 Shop`
+\u2014 ${config.siteName}`
     );
   }
   const MIN_MS = config.isTest ? 0 : 800;
@@ -127405,6 +127418,7 @@ authRouter.post("/reset-password", credentialLimiter, async (req, res) => {
       emailVerifiedAt: user.emailVerifiedAt ?? /* @__PURE__ */ new Date()
     }
   });
+  await audit(user.id, "PASSWORD_RESET", "User", user.id);
   res.json({ ok: true });
 });
 authRouter.post("/verify-email", credentialLimiter, async (req, res) => {
@@ -127426,7 +127440,7 @@ authRouter.post("/2fa/setup", credentialLimiter, authenticate, async (req, res) 
   if (u.totpEnabled) throw conflict("Two-factor authentication is already enabled");
   const secret2 = generateSecret();
   await prisma.user.update({ where: { id: u.id }, data: { totpSecret: encrypt(secret2) } });
-  res.json({ secret: secret2, otpauthUrl: otpauthUrl(secret2, u.email, "Shop") });
+  res.json({ secret: secret2, otpauthUrl: otpauthUrl(secret2, u.email, config.siteName) });
 });
 authRouter.post("/2fa/enable", credentialLimiter, authenticate, async (req, res) => {
   const { code } = parse3(external_exports.object({ code: external_exports.string().regex(/^\d{6}$/, "Enter the 6-digit code") }), req.body);
@@ -127447,6 +127461,7 @@ authRouter.post("/2fa/enable", credentialLimiter, authenticate, async (req, res)
     }
   });
   setAuthCookie(res, signToken(updated.id, updated.tokenVersion));
+  await audit(u.id, "MFA_ENABLED", "User", u.id);
   res.json({ ok: true, recoveryCodes: recovery });
 });
 authRouter.post("/2fa/disable", credentialLimiter, authenticate, async (req, res) => {
@@ -127454,6 +127469,7 @@ authRouter.post("/2fa/disable", credentialLimiter, authenticate, async (req, res
   const u = await requirePasswordAndCode(req.user.id, b6.password, b6.code);
   if (!u.totpEnabled) throw new AppError(400, "Two-factor authentication is not enabled");
   await prisma.user.update({ where: { id: u.id }, data: { totpEnabled: false, totpSecret: null, totpLastStep: 0, recoveryCodes: "[]" } });
+  await audit(u.id, "MFA_DISABLED", "User", u.id);
   res.json({ ok: true });
 });
 authRouter.get("/me/export", authenticate, async (req, res) => {
@@ -127507,6 +127523,7 @@ authRouter.delete("/me", credentialLimiter, authenticate, async (req, res) => {
   ]);
   for (const pid of reviewed) await recomputeRating(pid);
   await prisma.newsletterSubscriber.deleteMany({ where: { email: u.email } });
+  await audit(u.id, "ACCOUNT_DELETED", "User", u.id);
   res.clearCookie(COOKIE, { path: "/" });
   res.json({ ok: true });
 });
@@ -127709,7 +127726,7 @@ Total: \u20B9${order.total / 100} (Cash on delivery)
 
 We'll let you know when it ships.
 
-\u2014 Shop`
+\u2014 ${config.siteName}`
     );
   }
   res.status(201).json({ order: serializeOrder(order), payment });
@@ -127815,7 +127832,7 @@ paymentsRouter.post("/verify", authenticate, async (req, res) => {
 
 We'll let you know when it ships.
 
-\u2014 Shop`
+\u2014 ${config.siteName}`
     );
   }
   const fresh = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
@@ -127982,13 +127999,6 @@ async function sweepOrphanImages(opts2 = {}) {
     if (await deleteStoredImage(s2.url)) deleted++;
   }
   return { scanned: stored.length, deleted, skipped: null };
-}
-
-// src/lib/audit.ts
-async function audit(actorId, action, entity, entityId, meta3) {
-  await prisma.auditLog.create({
-    data: { actorId, action, entity, entityId, meta: meta3 ? JSON.stringify(meta3).slice(0, 2e3) : null }
-  });
 }
 
 // src/routes/admin.ts
@@ -128193,7 +128203,7 @@ ${details}
 
 Track it any time: ${link}
 
-\u2014 Shop`
+\u2014 ${config.siteName}`
     );
   } else if (b6.status === "DELIVERED") {
     await sendMail(
@@ -128204,7 +128214,7 @@ Track it any time: ${link}
 Your order ${ref} has been delivered. You can review your items or request a return within ${config.returnWindowDays} days:
 ${link}
 
-\u2014 Shop`
+\u2014 ${config.siteName}`
     );
   }
   res.json({ order: serializeOrder(result) });
@@ -128258,7 +128268,7 @@ ${msg}
 ${b6.adminNote ? `
 Note from our team: ${b6.adminNote}
 ` : ""}
-\u2014 Shop`);
+\u2014 ${config.siteName}`);
   res.json({ returnRequest: updated });
 });
 adminRouter.get("/subscribers", async (req, res) => {
@@ -128431,14 +128441,14 @@ newsletterRouter.post("/", contactLimiter(), async (req, res) => {
       const unsub = `${config.clientOrigins[0]}/api/newsletter/unsubscribe?email=${encodeURIComponent(b6.email)}&token=${unsubscribeToken(b6.email)}`;
       await sendMail(
         b6.email,
-        "You're subscribed to Shop updates",
+        `You're subscribed to ${config.siteName} updates`,
         `Thanks for subscribing!
 
 As a welcome gift use code WELCOME10 for 10% off your first order.
 
 You can unsubscribe at any time: ${unsub}
 
-\u2014 Shop`
+\u2014 ${config.siteName}`
       );
     }
   }

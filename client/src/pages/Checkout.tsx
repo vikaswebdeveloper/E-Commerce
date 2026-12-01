@@ -5,6 +5,7 @@ import { Icon } from '../components/icons';
 import { ErrorBox, Img, Notice, Skeleton, useAsync } from '../components/ui';
 import { useApp } from '../context/app';
 import { ApiError, api } from '../lib/api';
+import { BRAND, pageTitle } from '../lib/brand';
 import { FREE_SHIPPING, money, SHIPPING_FEE } from '../lib/format';
 
 declare global {
@@ -33,7 +34,7 @@ function Stepper({ step, onGo }: { step: number; onGo: (n: number) => void }) {
         return (
           <li key={s} className="flex flex-1 items-center last:flex-none">
             <button disabled={!done} onClick={() => onGo(n)} aria-current={n === step ? 'step' : undefined} className="flex items-center gap-2.5 disabled:cursor-default">
-              <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold transition ${done ? 'bg-emerald-600 text-white' : n === step ? 'bg-brand-600 text-white shadow-lift' : 'bg-slate-200 text-slate-500'}`}>
+              <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold transition ${done ? 'bg-emerald-700 text-white' : n === step ? 'bg-brand-600 text-white shadow-lift' : 'bg-slate-200 text-slate-500'}`}>
                 {done ? <Icon name="check" className="h-4 w-4" /> : n}
               </span>
               <span className={`hidden text-sm font-semibold sm:inline ${n === step ? 'text-slate-900' : 'text-slate-500'}`}>{s}</span>
@@ -62,8 +63,8 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    document.title = 'Checkout | Shop';
-    return () => { document.title = 'Shop'; };
+    document.title = pageTitle('Checkout');
+    return () => { document.title = BRAND.title; };
   }, []);
   useEffect(() => {
     const list = addrs.data?.addresses;
@@ -123,7 +124,7 @@ export default function Checkout() {
       amount: payment.amount,
       currency: payment.currency,
       order_id: payment.razorpayOrderId,
-      name: 'Shop',
+      name: BRAND.name,
       description: `Order ${order.id.slice(-8).toUpperCase()}`,
       prefill: { name: user?.name, email: user?.email },
       theme: { color: '#4f46e5' },
@@ -165,7 +166,7 @@ export default function Checkout() {
     <div>
       <div className="mb-2 flex items-center justify-between">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Checkout</h1>
-        <span className="hidden items-center gap-1.5 text-sm text-slate-500 sm:inline-flex"><Icon name="lock" className="h-4 w-4 text-emerald-600" /> Secure checkout</span>
+        <span className="hidden items-center gap-1.5 text-sm text-slate-500 sm:inline-flex"><Icon name="lock" className="h-4 w-4 text-emerald-700" /> Secure checkout</span>
       </div>
       <Stepper step={step} onGo={setStep} />
 
@@ -250,11 +251,11 @@ export default function Checkout() {
               <button className="btn-outline" onClick={applyCoupon} disabled={!code}>Apply</button>
             </div>
             {couponErr && <p className="mt-1.5 text-xs text-red-600">{couponErr}</p>}
-            {applied && <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-emerald-600"><Icon name="checkCircle" className="h-3.5 w-3.5" /> {applied.code} applied · <button className="underline" onClick={() => { setApplied(null); setCode(''); }}>remove</button></p>}
+            {applied && <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-emerald-700"><Icon name="checkCircle" className="h-3.5 w-3.5" /> {applied.code} applied · <button className="underline" onClick={() => { setApplied(null); setCode(''); }}>remove</button></p>}
           </div>
           <dl className="space-y-2.5 border-t border-slate-100 pt-4 text-sm">
             <div className="flex justify-between"><dt className="text-slate-500">Subtotal ({cart.count} items)</dt><dd className="font-medium">{money(cart.subtotal)}</dd></div>
-            {discount > 0 && <div className="flex justify-between text-emerald-600"><dt>Discount</dt><dd className="font-medium">−{money(discount)}</dd></div>}
+            {discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Discount</dt><dd className="font-medium">−{money(discount)}</dd></div>}
             <div className="flex justify-between"><dt className="text-slate-500">Delivery</dt><dd className="font-medium">{shipping === 0 ? 'Free' : money(shipping)}</dd></div>
             <div className="flex justify-between border-t border-slate-200 pt-3 text-base"><dt className="font-bold">Total</dt><dd className="font-display text-xl font-extrabold">{money(total)}</dd></div>
           </dl>

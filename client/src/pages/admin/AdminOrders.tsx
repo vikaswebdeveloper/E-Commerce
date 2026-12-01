@@ -47,7 +47,7 @@ export default function AdminOrders() {
       <div className="card overflow-x-auto">
         {list.loading ? <Spinner /> : (
           <table className="w-full min-w-[760px]">
-            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Date</th><th className="th">Payment</th><th className="th">Status</th><th className="th text-right">Total</th><th className="th" /></tr></thead>
+            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Date</th><th className="th">Payment</th><th className="th">Status</th><th className="th text-right">Total</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {list.data.orders.map((o: any) => (
                 <tr key={o.id} className="hover:bg-slate-50">
@@ -77,7 +77,7 @@ export default function AdminOrders() {
             </div>
             <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
               {open.items.map((i: any) => <li key={i.id} className="flex justify-between px-3 py-2"><span>{i.name} × {i.quantity}</span><span>{money(i.price * i.quantity)}</span></li>)}
-              <li className="flex justify-between bg-slate-50 px-3 py-2 font-semibold"><span>Total {open.couponCode && <span className="font-normal text-emerald-600">({open.couponCode} −{money(open.discount)})</span>}</span><span>{money(open.total)}</span></li>
+              <li className="flex justify-between bg-slate-50 px-3 py-2 font-semibold"><span>Total {open.couponCode && <span className="font-normal text-emerald-700">({open.couponCode} −{money(open.discount)})</span>}</span><span>{money(open.total)}</span></li>
             </ul>
             <div className="text-xs text-slate-500">Payment: {open.paymentMethod} · {open.paymentStatus}{open.razorpayPaymentId && ` · ${open.razorpayPaymentId}`}</div>
             {open.trackingNumber && <div className="rounded-lg bg-slate-100 px-3 py-2">Shipped with <b>{open.courier ?? '—'}</b> · tracking <b className="font-mono">{open.trackingNumber}</b></div>}

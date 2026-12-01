@@ -28,21 +28,21 @@ export default function AdminProducts() {
       </div>
       <div className="flex flex-wrap gap-2">
         <input className="input !w-64" placeholder="Search name or brand…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-        <select className="input !w-auto" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+        <select aria-label="Filter by status" className="input !w-auto" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">All</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="low">Low stock (≤5)</option>
         </select>
       </div>
       <div className="card overflow-x-auto">
         {list.loading ? <Spinner /> : (
           <table className="w-full min-w-[720px]">
-            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Product</th><th className="th">Category</th><th className="th">Price</th><th className="th">Stock</th><th className="th">Status</th><th className="th" /></tr></thead>
+            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Product</th><th className="th">Category</th><th className="th">Price</th><th className="th">Stock</th><th className="th">Status</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {list.data.items.map((p: any) => (
                 <tr key={p.id}>
                   <td className="td"><div className="flex items-center gap-3"><Img src={p.images[0]} alt="" className="h-10 w-10 rounded object-cover bg-slate-100" /><div><div className="font-medium">{p.name}</div><div className="text-xs text-slate-400">{p.brand}</div></div></div></td>
                   <td className="td">{p.category?.name}</td>
                   <td className="td">{money(p.price)} <span className="text-xs text-slate-400 line-through">{money(p.mrp)}</span></td>
-                  <td className={`td font-medium ${p.stock <= 5 ? 'text-amber-600' : ''}`}>{p.stock}</td>
+                  <td className={`td font-medium ${p.stock <= 5 ? 'text-amber-700' : ''}`}>{p.stock}</td>
                   <td className="td"><span className={`badge ${p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>{p.isActive ? 'Active' : 'Inactive'}</span></td>
                   <td className="td whitespace-nowrap text-right"><button className="btn-outline btn-sm mr-2" onClick={() => setEditing({ ...p, price: toRupees(p.price), mrp: toRupees(p.mrp), stock: String(p.stock), brand: p.brand ?? '', highlights: (p.highlights ?? []).join('\n') })}>Edit</button><button className="btn-outline btn-sm text-red-600" onClick={() => del(p)}>Delete</button></td>
                 </tr>

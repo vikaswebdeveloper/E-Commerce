@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../../components/icons';
+import Logo from '../../components/Logo';
 import ThemeToggle from '../../components/ThemeToggle';
 import { useApp } from '../../context/app';
 
@@ -24,7 +25,7 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen lg:flex">
       <aside className={`${open ? 'block' : 'hidden'} w-full shrink-0 bg-ink-900 text-ink-300 lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:overflow-y-auto`}>
-        <div className="flex items-center gap-2.5 px-5 py-5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-extrabold text-white">S</span><div><div className="font-display font-bold leading-none text-white">Shop</div><div className="mt-0.5 text-[11px] text-ink-400">Admin console</div></div></div>
+        <div className="px-5 py-5"><Logo light subtitle="Admin console" /></div>
         <nav className="space-y-5 px-3 pb-6" onClick={() => setOpen(false)}>
           {GROUPS.map((g) => (
             <div key={g.title}>
@@ -45,7 +46,7 @@ export default function AdminLayout() {
           </div>
         </header>
         {user && !user.totpEnabled && (
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          <div role="region" aria-label="Security notice" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
             <span className="inline-flex items-center gap-1.5"><Icon name="shieldCheck" className="h-4 w-4" /> Protect this admin account with two-factor authentication.</span>
             <Link to="/account/security" className="font-semibold underline">Set it up</Link>
           </div>

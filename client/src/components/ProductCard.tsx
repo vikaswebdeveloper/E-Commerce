@@ -25,7 +25,7 @@ export default function ProductCard({ p, layout = 'grid', className = '' }: { p:
   const badges = (
     <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
       {off >= 5 && <span className="badge bg-rose-600 text-white shadow-sm">-{off}%</span>}
-      {p.soldCount >= 60 && <span className="badge bg-amber-500 text-white shadow-sm"><Icon name="bolt" className="h-3 w-3" /> Bestseller</span>}
+      {p.soldCount >= 60 && <span className="badge bg-amber-700 text-white shadow-sm"><Icon name="bolt" className="h-3 w-3" /> Bestseller</span>}
       {!soldOut && p.stock <= 5 && <span className="badge bg-slate-900 text-slate-50 shadow-sm">Only {p.stock} left</span>}
     </div>
   );
@@ -64,7 +64,7 @@ export default function ProductCard({ p, layout = 'grid', className = '' }: { p:
         </ul>
       )}
       <div className="mt-2.5"><Price price={p.price} mrp={p.mrp} size="sm" /></div>
-      {p.price >= FREE_SHIPPING && <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-600"><Icon name="truck" className="h-3.5 w-3.5" /> Free delivery</div>}
+      {p.price >= FREE_SHIPPING && <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><Icon name="truck" className="h-3.5 w-3.5" /> Free delivery</div>}
       <div className={`mt-auto pt-3 ${list ? 'max-w-xs' : ''}`}>
         <button className="btn-outline btn-sm w-full !py-2 transition group-hover:border-brand-600 group-hover:bg-brand-600 group-hover:text-white" disabled={soldOut || adding} onClick={add}>
           <Icon name="bag" className="h-4 w-4" /> {soldOut ? 'Unavailable' : adding ? 'Adding…' : 'Add to cart'}

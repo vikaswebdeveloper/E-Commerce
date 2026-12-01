@@ -232,13 +232,13 @@ adminRouter.patch('/orders/:id/status', async (req, res) => {
     await sendMail(
       o.user.email,
       `Your order ${ref} has shipped`,
-      `Hi ${o.user.name},\n\nGood news: your order ${ref} is on its way.\n${details}\n\nTrack it any time: ${link}\n\n— Shop`,
+      `Hi ${o.user.name},\n\nGood news: your order ${ref} is on its way.\n${details}\n\nTrack it any time: ${link}\n\n— ${config.siteName}`,
     );
   } else if (b.status === 'DELIVERED') {
     await sendMail(
       o.user.email,
       `Your order ${ref} was delivered`,
-      `Hi ${o.user.name},\n\nYour order ${ref} has been delivered. You can review your items or request a return within ${config.returnWindowDays} days:\n${link}\n\n— Shop`,
+      `Hi ${o.user.name},\n\nYour order ${ref} has been delivered. You can review your items or request a return within ${config.returnWindowDays} days:\n${link}\n\n— ${config.siteName}`,
     );
   }
   res.json({ order: serializeOrder(result) });
@@ -289,7 +289,7 @@ adminRouter.patch('/returns/:id', async (req, res) => {
     REJECTED: `Unfortunately your return request for order ${ref} could not be approved.`,
     REFUNDED: `Your refund for order ${ref} has been issued. It can take 5-7 business days to appear.`,
   }[b.status];
-  await sendMail(r.user.email, `Update on your return (order ${ref})`, `Hi ${r.user.name},\n\n${msg}\n${b.adminNote ? `\nNote from our team: ${b.adminNote}\n` : ''}\n— Shop`);
+  await sendMail(r.user.email, `Update on your return (order ${ref})`, `Hi ${r.user.name},\n\n${msg}\n${b.adminNote ? `\nNote from our team: ${b.adminNote}\n` : ''}\n— ${config.siteName}`);
   res.json({ returnRequest: updated });
 });
 

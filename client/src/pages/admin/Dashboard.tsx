@@ -56,7 +56,7 @@ export default function Dashboard() {
           <h2 className="mb-3 font-semibold">Low stock</h2>
           <ul className="space-y-2 text-sm">
             {d.lowStock.length === 0 && <li className="text-slate-400">All products well stocked 🎉</li>}
-            {d.lowStock.map((p: any) => <li key={p.id} className="flex justify-between"><span className="truncate pr-2">{p.name}</span><b className={p.stock === 0 ? 'text-red-600' : 'text-amber-600'}>{p.stock}</b></li>)}
+            {d.lowStock.map((p: any) => <li key={p.id} className="flex justify-between"><span className="truncate pr-2">{p.name}</span><b className={p.stock === 0 ? 'text-red-600' : 'text-amber-700'}>{p.stock}</b></li>)}
           </ul>
         </section>
       </div>

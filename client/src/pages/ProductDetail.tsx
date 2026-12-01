@@ -5,6 +5,7 @@ import { Icon } from '../components/icons';
 import { Breadcrumbs, Carousel, Empty, ErrorBox, Img, Price, Skeleton, Spinner, Stars, Tabs, useAsync } from '../components/ui';
 import { useApp } from '../context/app';
 import { api } from '../lib/api';
+import { BRAND, pageTitle } from '../lib/brand';
 import { date, deliveryWindow, discountPct, money } from '../lib/format';
 import { pushRecent, useRecent } from '../lib/recent';
 
@@ -64,7 +65,7 @@ function DeliveryCheck() {
       {err && <p className="mt-2 text-xs text-red-600">{err}</p>}
       {result && (
         <ul className="mt-3 space-y-1.5 text-sm">
-          <li className="flex items-center gap-2"><Icon name="truck" className="h-4 w-4 text-emerald-600" /> Estimated delivery <b>{result}</b></li>
+          <li className="flex items-center gap-2"><Icon name="truck" className="h-4 w-4 text-emerald-700" /> Estimated delivery <b>{result}</b></li>
           <li className="flex items-center gap-2 text-slate-500"><Icon name="card" className="h-4 w-4" /> Cash on delivery available</li>
         </ul>
       )}
@@ -85,9 +86,9 @@ export default function ProductDetail() {
   useEffect(() => {
     setQty(1);
     if (!p) return;
-    document.title = `${p.name} | Shop`;
+    document.title = pageTitle(p.name);
     pushRecent({ id: p.id, slug: p.slug, name: p.name, price: p.price, mrp: p.mrp, image: p.images?.[0] ?? null, brand: p.brand });
-    return () => { document.title = 'Shop'; };
+    return () => { document.title = BRAND.title; };
   }, [p]);
 
   if (loading) {
@@ -151,8 +152,8 @@ export default function ProductDetail() {
 
             <div className="mt-5 text-sm font-semibold">
               {p.stock === 0 ? <span className="inline-flex items-center gap-1.5 text-red-600"><Icon name="alert" className="h-4 w-4" /> Out of stock</span>
-                : p.stock <= 5 ? <span className="inline-flex items-center gap-1.5 text-amber-600"><Icon name="clock" className="h-4 w-4" /> Hurry, only {p.stock} left!</span>
-                : <span className="inline-flex items-center gap-1.5 text-emerald-600"><Icon name="checkCircle" className="h-4 w-4" /> In stock</span>}
+                : p.stock <= 5 ? <span className="inline-flex items-center gap-1.5 text-amber-700"><Icon name="clock" className="h-4 w-4" /> Hurry, only {p.stock} left!</span>
+                : <span className="inline-flex items-center gap-1.5 text-emerald-700"><Icon name="checkCircle" className="h-4 w-4" /> In stock</span>}
             </div>
 
             {p.stock > 0 && (

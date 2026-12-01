@@ -118,7 +118,7 @@ ordersRouter.post('/', async (req, res) => {
     await sendMail(
       req.user!.email,
       `Order #${order.id.slice(-8).toUpperCase()} confirmed`,
-      `Thanks for your order!\n\nOrder #${order.id.slice(-8).toUpperCase()}\nTotal: ₹${order.total / 100} (Cash on delivery)\n\nWe'll let you know when it ships.\n\n— Shop`,
+      `Thanks for your order!\n\nOrder #${order.id.slice(-8).toUpperCase()}\nTotal: ₹${order.total / 100} (Cash on delivery)\n\nWe'll let you know when it ships.\n\n— ${config.siteName}`,
     );
   }
   res.status(201).json({ order: serializeOrder(order), payment });

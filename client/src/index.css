@@ -9,8 +9,8 @@
   --slate-100: 241 245 249;
   --slate-200: 226 232 240;
   --slate-300: 203 213 225;
-  --slate-400: 148 163 184;
-  --slate-500: 100 116 139;
+  --slate-400: 100 116 139; /* #64748b: 4.8:1 on white (was 2.6:1) */
+  --slate-500: 82 97 117; /* #526175 */
   --slate-600: 71 85 105;
   --slate-700: 51 65 85;
   --slate-800: 30 41 59;
@@ -24,7 +24,7 @@
   --slate-100: 22 29 43;
   --slate-200: 38 47 64;
   --slate-300: 56 68 90;
-  --slate-400: 113 128 150;
+  --slate-400: 134 148 170; /* 5.8:1 on the dark surface */
   --slate-500: 148 163 184;
   --slate-600: 176 188 204;
   --slate-700: 203 213 225;
@@ -94,6 +94,8 @@
 .dark .text-rose-700, .dark .text-rose-800 { color: rgb(253 164 175); }
 .dark .bg-red-50, .dark .bg-red-100 { background-color: rgb(239 68 68 / 0.14); }
 .dark .text-red-700 { color: rgb(252 165 165); }
+.dark .text-red-600, .dark .hover\:text-red-600:hover { color: rgb(248 113 113); }
+.dark .text-rose-600 { color: rgb(251 113 133); }
 .dark .border-red-200 { border-color: rgb(239 68 68 / 0.35); }
 .dark .bg-brand-50 { background-color: rgb(99 102 241 / 0.14); }
 .dark .bg-brand-100 { background-color: rgb(99 102 241 / 0.22); }

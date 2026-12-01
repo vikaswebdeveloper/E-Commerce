@@ -41,7 +41,7 @@ export function RatingChip({ value, count }: { value: number; count: number }) {
   if (!count) return <span className="text-xs text-slate-400">No reviews yet</span>;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-      <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-600 px-1.5 py-0.5 font-semibold text-white">
+      <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-700 px-1.5 py-0.5 font-semibold text-white">
         {value.toFixed(1)} <Icon name="star" className="h-3 w-3" filled />
       </span>
       ({count.toLocaleString('en-IN')})
@@ -55,8 +55,8 @@ export function Price({ price, mrp, size = 'md' }: { price: number; mrp: number;
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
       <span className={`font-display font-bold text-slate-900 ${big}`}>{money(price)}</span>
-      {mrp > price && <span className="text-sm text-slate-400 line-through">{money(mrp)}</span>}
-      {off > 0 && <span className="text-sm font-semibold text-emerald-600">{off}% off</span>}
+      {mrp > price && <span className="text-sm text-slate-500 line-through">{money(mrp)}</span>}
+      {off > 0 && <span className="text-sm font-semibold text-emerald-700">{off}% off</span>}
     </div>
   );
 }
@@ -96,7 +96,7 @@ export const ProductGridSkeleton = ({ n = 8, className = 'grid grid-cols-2 gap-4
 export const Empty = ({ icon = 'bag', title, hint, action }: { icon?: IconName; title: string; hint?: string; action?: ReactNode }) => (
   <div className="card flex flex-col items-center px-6 py-16 text-center">
     <div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-600"><Icon name={icon} className="h-8 w-8" /></div>
-    <h3 className="text-lg font-semibold">{title}</h3>
+    <h2 className="text-lg font-semibold">{title}</h2>
     {hint && <p className="mt-1 max-w-sm text-sm text-slate-500">{hint}</p>}
     {action && <div className="mt-5">{action}</div>}
   </div>

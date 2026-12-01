@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/icons';
+import Logo from '../components/Logo';
+import { BRAND, pageTitle } from '../lib/brand';
 import { ErrorBox, Notice, Spinner } from '../components/ui';
 import { useApp } from '../context/app';
 import { ApiError, api } from '../lib/api';
@@ -15,7 +17,7 @@ function Shell({ title, sub, children }: { title: string; sub?: string; children
         <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand-500/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl" />
         <div className="relative flex h-full flex-col">
-          <Link to="/" className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 font-display text-lg font-extrabold">S</span><span className="font-display text-xl font-extrabold">Shop</span></Link>
+          <Logo light />
           <div className="my-auto py-10">
             <h2 className="font-display text-3xl font-extrabold leading-tight !text-white">Everything you love, delivered with care.</h2>
             <ul className="mt-8 space-y-4 text-ink-300">
@@ -59,7 +61,7 @@ export function Login() {
   const [needCode, setNeedCode] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { document.title = 'Sign in | Shop'; return () => { document.title = 'Shop'; }; }, []);
+  useEffect(() => { document.title = pageTitle('Sign in'); return () => { document.title = BRAND.title; }; }, []);
   if (user) return <Navigate to={user.role === 'ADMIN' && from === '/' ? '/admin' : from} replace />;
 
   const submit = async (e: React.FormEvent) => {
@@ -110,7 +112,7 @@ export function Signup() {
   const [f, setF] = useState({ name: '', email: '', password: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { document.title = 'Create account | Shop'; return () => { document.title = 'Shop'; }; }, []);
+  useEffect(() => { document.title = pageTitle('Create account'); return () => { document.title = BRAND.title; }; }, []);
   if (user) return <Navigate to="/" replace />;
   const checks = strength(f.password);
   const score = checks.filter(([ok]) => ok).length;
@@ -135,7 +137,7 @@ export function Signup() {
           <label className="label" htmlFor="pw">Password</label>
           <PasswordInput id="pw" value={f.password} onChange={(v) => setF({ ...f, password: v })} autoComplete="new-password" />
           <div className="mt-2 flex gap-1" aria-hidden="true">{[1, 2, 3, 4].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full transition-colors ${n <= score ? (score < 3 ? 'bg-amber-400' : 'bg-emerald-500') : 'bg-slate-200'}`} />)}</div>
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">{checks.map(([ok, l]) => <li key={l} className={ok ? 'text-emerald-600' : 'text-slate-400'}>{ok ? '✓' : '○'} {l}</li>)}</ul>
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">{checks.map(([ok, l]) => <li key={l} className={ok ? 'text-emerald-700' : 'text-slate-400'}>{ok ? '✓' : '○'} {l}</li>)}</ul>
         </div>
         <ErrorBox msg={err} />
         <button className="btn-primary btn-lg w-full" disabled={busy || score < 4}>{busy ? 'Creating account…' : 'Create account'}</button>
@@ -190,7 +192,7 @@ export function Reset() {
         <div>
           <label className="label" htmlFor="pw">New password</label>
           <PasswordInput id="pw" value={password} onChange={setPassword} autoComplete="new-password" />
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">{checks.map(([ok, l]) => <li key={l} className={ok ? 'text-emerald-600' : 'text-slate-400'}>{ok ? '✓' : '○'} {l}</li>)}</ul>
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">{checks.map(([ok, l]) => <li key={l} className={ok ? 'text-emerald-700' : 'text-slate-400'}>{ok ? '✓' : '○'} {l}</li>)}</ul>
         </div>
         <ErrorBox msg={err} />
         <button className="btn-primary btn-lg w-full" disabled={checks.some(([ok]) => !ok)}>Update password</button>
@@ -218,7 +220,7 @@ export function VerifyEmail() {
   return (
     <div className="mx-auto max-w-md py-10 text-center">
       {state === 'working' && <Spinner />}
-      {state === 'ok' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-600"><Icon name="checkCircle" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Email confirmed</h1><p className="mt-2 text-slate-500">Thanks! Your email address is verified.</p><Link to="/" className="btn-primary mt-6">Continue shopping</Link></>)}
+      {state === 'ok' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="checkCircle" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Email confirmed</h1><p className="mt-2 text-slate-500">Thanks! Your email address is verified.</p><Link to="/" className="btn-primary mt-6">Continue shopping</Link></>)}
       {state === 'bad' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-red-100 text-red-600"><Icon name="alert" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Link expired or invalid</h1><p className="mt-2 text-slate-500">Sign in and use “Resend email” at the top of any page to get a new link.</p><Link to="/login" className="btn-primary mt-6">Sign in</Link></>)}
     </div>
   );

@@ -4,6 +4,7 @@ import { Icon, type IconName } from '../components/icons';
 import { Breadcrumbs, ErrorBox } from '../components/ui';
 import { useApp } from '../context/app';
 import { api } from '../lib/api';
+import { BRAND } from '../lib/brand';
 
 const P = ({ children }: { children: React.ReactNode }) => <p className="leading-relaxed text-slate-600">{children}</p>;
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-8 text-xl font-bold first:mt-0">{children}</h2>;
@@ -46,7 +47,7 @@ function ContactForm() {
     }
   };
 
-  if (sent) return <div className="card p-8 text-center"><div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-emerald-600"><Icon name="checkCircle" className="h-8 w-8" /></div><h3 className="text-lg font-bold">Message sent</h3><p className="mt-1 text-slate-500">Thanks! We'll get back to you within one business day.</p></div>;
+  if (sent) return <div className="card p-8 text-center"><div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="checkCircle" className="h-8 w-8" /></div><h3 className="text-lg font-bold">Message sent</h3><p className="mt-1 text-slate-500">Thanks! We'll get back to you within one business day.</p></div>;
   return (
     <form className="card space-y-4 p-6" onSubmit={submit}>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -67,7 +68,7 @@ const PAGES: Record<string, { title: string; lead: string; icon: IconName; body:
     title: 'About us', icon: 'store', lead: 'Online shopping that is effortless, honest and reliable.',
     body: (
       <>
-        <P>Shop started with a simple idea: buying online should feel as good as the product you receive. We work directly with trusted brands so you get genuine products at fair prices, and we handle every order with care from the warehouse to your doorstep.</P>
+        <P>{BRAND.name} started with a simple idea: buying online should feel as good as the product you receive. We work directly with trusted brands so you get genuine products at fair prices, and we handle every order with care from the warehouse to your doorstep.</P>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {([['award', 'Genuine products', 'Sourced directly from brands and authorised distributors.'], ['truck', 'Fast delivery', 'Orders leave our warehouse within 24 hours.'], ['headset', 'Real support', 'A human replies to every message within a business day.']] as [IconName, string, string][]).map(([ic, t, d]) => (
             <div key={t} className="card p-5"><span className="mb-3 grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon name={ic} className="h-5 w-5" /></span><div className="font-bold">{t}</div><p className="mt-1 text-sm text-slate-500">{d}</p></div>
@@ -104,7 +105,7 @@ const PAGES: Record<string, { title: string; lead: string; icon: IconName; body:
   shipping: { title: 'Shipping & delivery', icon: 'truck', lead: 'How and when your order reaches you.', body: <><H>Delivery times</H><P>Orders are dispatched within 24 hours and usually arrive in 3–6 business days, depending on your pincode.</P><H>Delivery charges</H><P>Delivery is free on orders of ₹999 and above; otherwise a flat ₹49 fee applies. Coupons are applied before this threshold is checked.</P><H>Tracking</H><P>When your order ships we email you the courier name and tracking number, which also appear on your order page.</P></> },
   returns: { title: 'Returns & refunds', icon: 'refresh', lead: 'Easy returns within 7 days of delivery.', body: <><H>Eligibility</H><P>Return any unused item in its original packaging within 7 days of delivery. Items that arrive damaged, defective or different from what you ordered are always eligible.</P><H>How to return</H><P>Open the order in your account and choose "Return items". Our team reviews each request, usually within one business day, and arranges a pickup.</P><H>Refunds</H><P>Prepaid orders are refunded to the original payment method. Cash on Delivery refunds are sent by bank transfer. Refunds reach you within 5–7 business days.</P></> },
   privacy: { title: 'Privacy policy', icon: 'shield', lead: 'What we collect, why, and the control you have.', body: <><H>What we collect</H><P>Only what we need to process your orders: your name, contact details, delivery address and order history.</P><H>Payments</H><P>Payments are processed by Razorpay. We never see or store your card details.</P><H>Your control</H><P>From Account → Security you can download a copy of your data or delete your account at any time. Order records are retained in anonymised form for accounting and tax purposes. We never sell your personal data.</P></> },
-  terms: { title: 'Terms of service', icon: 'info', lead: 'The ground rules for using Shop.', body: <><P>By using this site you agree to our policies on orders, payments, returns and acceptable use.</P><P>Prices and availability may change without notice. We reserve the right to cancel orders affected by pricing errors, with a full refund.</P></> },
+  terms: { title: 'Terms of service', icon: 'info', lead: `The ground rules for using ${BRAND.name}.`, body: <><P>By using this site you agree to our policies on orders, payments, returns and acceptable use.</P><P>Prices and availability may change without notice. We reserve the right to cancel orders affected by pricing errors, with a full refund.</P></> },
 };
 
 export function StaticPage({ slug }: { slug: string }) {

@@ -1,4 +1,4 @@
-# Shop — E-commerce platform
+# Kartora — E-commerce platform
 
 Full-stack store with a **customer storefront** and an **admin panel**, Razorpay payments, and a security-focused test suite.
 
@@ -69,6 +69,20 @@ Demo accounts (from the seed; the admin uses your `ADMIN_EMAIL` / `ADMIN_PASSWOR
 | Customer | customer@shop.test   | Customer@12345   |
 
 Coupons seeded: `WELCOME10` (10% up to ₹500, min ₹500) and `FLAT200` (₹200 off over ₹2,000).
+
+## Branding
+
+The store name, logo and icons live in one place so they are easy to change:
+
+| What | Where |
+|---|---|
+| Name, tagline, page titles | `client/src/lib/brand.ts` |
+| Logo component | `client/src/components/Logo.tsx` (same artwork as `client/public/favicon.svg`) |
+| Favicon, app icons, social share image, web manifest | `client/public/` (`favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `og-image.png`, `site.webmanifest`) |
+| Name used in emails and authenticator apps | `SITE_NAME` env var on the server |
+| Link-preview (Open Graph) image URL | `SITE_URL` env var at build time (Vercel fills it in automatically from your production domain) |
+
+The name "Kartora" has **not** been trademark-cleared: check IP India / your domain registrar before launching under it.
 
 ## Features
 

@@ -10,6 +10,7 @@ import { authLimiter } from '../middleware/security.js';
 import { AppError, conflict } from '../lib/errors.js';
 import { email, parse, password, text } from '../lib/validate.js';
 import { sendMail } from '../lib/mailer.js';
+import { audit } from '../lib/audit.js';
 import { decrypt, encrypt, sha256 } from '../lib/crypto.js';
 import { generateRecoveryCodes, generateSecret, normalizeRecovery, otpauthUrl, verifyTotp } from '../lib/totp.js';
 import { recomputeRating } from './account.js';
@@ -40,6 +41,7 @@ const appUrl = () => config.clientOrigins[0];
 
 async function registerFailure(user: User) {
   const fails = user.failedLogins + 1;
+  if (fails >= MAX_FAILS) await audit(user.id, 'ACCOUNT_LOCKED', 'User', user.id, { minutes: LOCK_MINUTES });
   await prisma.user.update({
     where: { id: user.id },
     data: fails >= MAX_FAILS
@@ -74,7 +76,7 @@ async function issueVerification(user: User) {
   await sendMail(
     user.email,
     'Confirm your email address',
-    `Hi ${user.name},\n\nWelcome to Shop! Please confirm your email address (link valid for 24 hours):\n${appUrl()}/verify-email?token=${token}\n\nIf you did not create this account, you can ignore this email.\n\n— Shop`,
+    `Hi ${user.name},\n\nWelcome to ${config.siteName}! Please confirm your email address (link valid for 24 hours):\n${appUrl()}/verify-email?token=${token}\n\nIf you did not create this account, you can ignore this email.\n\n— ${config.siteName}`,
   );
 }
 
@@ -130,6 +132,7 @@ authRouter.post('/login', credentialLimiter, async (req, res) => {
     await prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
   }
   setAuthCookie(res, signToken(user.id, user.tokenVersion));
+  if (user.role === 'ADMIN') await audit(user.id, 'ADMIN_LOGIN', 'User', user.id, { ip: req.ip });
   res.json({ user: publicUser(user) });
 });
 
@@ -142,6 +145,7 @@ authRouter.post('/logout', (_req, res) => {
 authRouter.post('/logout-all', authenticate, async (req, res) => {
   const u = await prisma.user.update({ where: { id: req.user!.id }, data: { tokenVersion: { increment: 1 } } });
   setAuthCookie(res, signToken(u.id, u.tokenVersion));
+  await audit(u.id, 'SESSIONS_REVOKED', 'User', u.id);
   res.json({ ok: true });
 });
 
@@ -166,6 +170,7 @@ authRouter.post('/change-password', credentialLimiter, authenticate, async (req,
   });
   // Invalidate all other sessions, keep this one signed in.
   setAuthCookie(res, signToken(updated.id, updated.tokenVersion));
+  await audit(u.id, 'PASSWORD_CHANGED', 'User', u.id);
   res.json({ ok: true });
 });
 
@@ -183,8 +188,8 @@ authRouter.post('/forgot-password', credentialLimiter, async (req, res) => {
     });
     await sendMail(
       user.email,
-      'Reset your Shop password',
-      `Hi ${user.name},\n\nUse this link to choose a new password (valid for 1 hour):\n${appUrl()}/reset-password?token=${token}\n\nIf you did not ask for this, you can ignore this email; your password stays the same.\n\n— Shop`,
+      `Reset your ${config.siteName} password`,
+      `Hi ${user.name},\n\nUse this link to choose a new password (valid for 1 hour):\n${appUrl()}/reset-password?token=${token}\n\nIf you did not ask for this, you can ignore this email; your password stays the same.\n\n— ${config.siteName}`,
     );
   }
   // Same response AND similar timing whether or not the account exists (no user enumeration):
@@ -214,6 +219,7 @@ authRouter.post('/reset-password', credentialLimiter, async (req, res) => {
       emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
     },
   });
+  await audit(user.id, 'PASSWORD_RESET', 'User', user.id);
   res.json({ ok: true });
 });
 
@@ -243,7 +249,7 @@ authRouter.post('/2fa/setup', credentialLimiter, authenticate, async (req, res) 
   if (u.totpEnabled) throw conflict('Two-factor authentication is already enabled');
   const secret = generateSecret();
   await prisma.user.update({ where: { id: u.id }, data: { totpSecret: encrypt(secret) } });
-  res.json({ secret, otpauthUrl: otpauthUrl(secret, u.email, 'Shop') });
+  res.json({ secret, otpauthUrl: otpauthUrl(secret, u.email, config.siteName) });
 });
 
 /** Step 2: prove the app works by entering a code. Returns one-time recovery codes (shown only once). */
@@ -265,6 +271,7 @@ authRouter.post('/2fa/enable', credentialLimiter, authenticate, async (req, res)
     },
   });
   setAuthCookie(res, signToken(updated.id, updated.tokenVersion));
+  await audit(u.id, 'MFA_ENABLED', 'User', u.id);
   res.json({ ok: true, recoveryCodes: recovery });
 });
 
@@ -273,6 +280,7 @@ authRouter.post('/2fa/disable', credentialLimiter, authenticate, async (req, res
   const u = await requirePasswordAndCode(req.user!.id, b.password, b.code);
   if (!u.totpEnabled) throw new AppError(400, 'Two-factor authentication is not enabled');
   await prisma.user.update({ where: { id: u.id }, data: { totpEnabled: false, totpSecret: null, totpLastStep: 0, recoveryCodes: '[]' } });
+  await audit(u.id, 'MFA_DISABLED', 'User', u.id);
   res.json({ ok: true });
 });
 
@@ -337,6 +345,7 @@ authRouter.delete('/me', credentialLimiter, authenticate, async (req, res) => {
   ]);
   for (const pid of reviewed) await recomputeRating(pid);
   await prisma.newsletterSubscriber.deleteMany({ where: { email: u.email } });
+  await audit(u.id, 'ACCOUNT_DELETED', 'User', u.id);
   res.clearCookie(COOKIE, { path: '/' });
   res.json({ ok: true });
 });

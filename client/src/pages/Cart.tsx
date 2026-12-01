@@ -49,9 +49,9 @@ export default function Cart() {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3">
                     <Link to={`/products/${i.product.slug}`} className="line-clamp-2 font-semibold hover:text-brand-700">{i.product.name}</Link>
-                    <div className="shrink-0 text-right"><div className="font-display text-lg font-bold">{money(i.product.price * i.quantity)}</div>{off > 0 && <div className="text-xs text-slate-400 line-through">{money(i.product.mrp * i.quantity)}</div>}</div>
+                    <div className="shrink-0 text-right"><div className="font-display text-lg font-bold">{money(i.product.price * i.quantity)}</div>{off > 0 && <div className="text-xs text-slate-500 line-through">{money(i.product.mrp * i.quantity)}</div>}</div>
                   </div>
-                  <div className="mt-1 text-sm text-slate-500">{money(i.product.price)} each{off > 0 && <span className="ml-2 font-semibold text-emerald-600">{off}% off</span>}</div>
+                  <div className="mt-1 text-sm text-slate-500">{money(i.product.price)} each{off > 0 && <span className="ml-2 font-semibold text-emerald-700">{off}% off</span>}</div>
                   {!i.available && <div className="mt-1 flex items-center gap-1 text-sm font-medium text-red-600"><Icon name="alert" className="h-4 w-4" /> Only {i.product.stock} available, please reduce the quantity</div>}
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                     <div className="inline-flex items-center rounded-xl border border-slate-300">
@@ -83,16 +83,16 @@ export default function Cart() {
           )}
           <dl className="space-y-2.5 text-sm">
             <div className="flex justify-between"><dt className="text-slate-500">Subtotal ({cart.count} items)</dt><dd className="font-medium">{money(cart.subtotal)}</dd></div>
-            {savings > 0 && <div className="flex justify-between text-emerald-600"><dt>You save</dt><dd className="font-medium">−{money(savings)}</dd></div>}
+            {savings > 0 && <div className="flex justify-between text-emerald-700"><dt>You save</dt><dd className="font-medium">−{money(savings)}</dd></div>}
             <div className="flex justify-between"><dt className="text-slate-500">Delivery</dt><dd className="font-medium">{shipping === 0 ? 'Free' : money(shipping)}</dd></div>
             <div className="flex justify-between border-t border-slate-200 pt-3 text-base"><dt className="font-bold">Total</dt><dd className="font-display text-xl font-extrabold">{money(cart.subtotal + shipping)}</dd></div>
           </dl>
           <p className="text-xs text-slate-400">Have a coupon? You can apply it at checkout.</p>
           <button className="btn-primary btn-lg w-full" disabled={blocked} onClick={() => nav('/checkout')}><Icon name="lock" className="h-4 w-4" /> Proceed to checkout</button>
           <ul className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-500">
-            <li><Icon name="shieldCheck" className="mx-auto mb-1 h-5 w-5 text-emerald-600" />Secure checkout</li>
-            <li><Icon name="refresh" className="mx-auto mb-1 h-5 w-5 text-emerald-600" />7-day returns</li>
-            <li><Icon name="truck" className="mx-auto mb-1 h-5 w-5 text-emerald-600" />Fast delivery</li>
+            <li><Icon name="shieldCheck" className="mx-auto mb-1 h-5 w-5 text-emerald-700" />Secure checkout</li>
+            <li><Icon name="refresh" className="mx-auto mb-1 h-5 w-5 text-emerald-700" />7-day returns</li>
+            <li><Icon name="truck" className="mx-auto mb-1 h-5 w-5 text-emerald-700" />Fast delivery</li>
           </ul>
         </aside>
       </div>

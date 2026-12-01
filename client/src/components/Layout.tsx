@@ -4,7 +4,9 @@ import { useApp } from '../context/app';
 import { api } from '../lib/api';
 import { money } from '../lib/format';
 import { clearSearches, pushSearch, readSearches } from '../lib/recent';
+import { BRAND } from '../lib/brand';
 import CartDrawer from './CartDrawer';
+import Logo from './Logo';
 import { Icon } from './icons';
 import ThemeToggle from './ThemeToggle';
 import { Drawer, Img, useAsync } from './ui';
@@ -22,7 +24,7 @@ function AnnouncementBar() {
   });
   if (hidden) return null;
   return (
-    <div data-announcement className="relative bg-ink-900 text-white/90">
+    <div data-announcement role="region" aria-label="Announcement" className="relative bg-ink-900 text-white/90">
       <div className="container-x flex items-center justify-center gap-2 py-2 pr-8 text-center text-xs sm:text-[13px]">
         <Icon name="truck" className="hidden h-4 w-4 text-brand-200 sm:block" />
         <span>Free delivery over <b>₹999</b> · Use code <b className="rounded bg-white/10 px-1.5 py-0.5 tracking-wide">WELCOME10</b> for 10% off your first order</span>
@@ -320,10 +322,7 @@ function Header({ searching, setSearching }: { searching: boolean; setSearching:
         >
           <button className="btn-ghost !px-2.5 lg:hidden" onClick={() => setMobile(true)} aria-label="Open menu"><Icon name="menu" /></button>
 
-          <Link to="/" className="flex items-center gap-2.5" aria-label="Shop home">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-extrabold text-white shadow-sm">S</span>
-            <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">Shop</span>
-          </Link>
+          <Logo />
 
           <nav className="ml-8 hidden items-center gap-1 lg:flex" aria-label="Main">
             <NavLink to="/" end className={linkCls}>Home</NavLink>
@@ -398,10 +397,7 @@ function Footer() {
       <Newsletter />
       <div className="container-x grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg font-extrabold text-white">S</span>
-            <span className="font-display text-xl font-extrabold">Shop</span>
-          </div>
+          <Logo />
           <p className="mt-3 max-w-sm text-sm text-slate-500">Quality products, fair prices and fast, reliable delivery across India. Shop with confidence: secure payments, easy returns and real support.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {['UPI', 'Visa', 'Mastercard', 'RuPay', 'NetBanking', 'COD'].map((p) => <span key={p} className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-500">{p}</span>)}
@@ -421,7 +417,7 @@ function Footer() {
       </div>
       <div className="border-t border-slate-100">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-5 text-xs text-slate-400 sm:flex-row">
-          <span>© {new Date().getFullYear()} Shop. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</span>
           <span className="inline-flex items-center gap-1.5"><Icon name="lock" className="h-3.5 w-3.5" /> Payments secured by Razorpay · 256-bit encryption</span>
         </div>
       </div>

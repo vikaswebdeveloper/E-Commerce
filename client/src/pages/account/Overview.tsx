@@ -66,7 +66,7 @@ export default function Overview() {
           <div>
             <label className="label" htmlFor="pe">Email</label>
             <input id="pe" className="input" value={user?.email} disabled />
-            <p className={`mt-1.5 flex items-center gap-1 text-xs ${user?.emailVerified ? 'text-emerald-600' : 'text-amber-600'}`}><Icon name={user?.emailVerified ? 'checkCircle' : 'alert'} className="h-3.5 w-3.5" />{user?.emailVerified ? 'Verified' : 'Not verified yet. Check your inbox.'}</p>
+            <p className={`mt-1.5 flex items-center gap-1 text-xs ${user?.emailVerified ? 'text-emerald-700' : 'text-amber-700'}`}><Icon name={user?.emailVerified ? 'checkCircle' : 'alert'} className="h-3.5 w-3.5" />{user?.emailVerified ? 'Verified' : 'Not verified yet. Check your inbox.'}</p>
           </div>
           <div className="sm:col-span-2"><ErrorBox msg={err} /></div>
           <div><button className="btn-dark">Save changes</button></div>

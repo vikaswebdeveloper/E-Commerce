@@ -31,7 +31,7 @@ export default function AdminCoupons() {
       <div className="card overflow-x-auto">
         {loading ? <Spinner /> : (
           <table className="w-full min-w-[720px]">
-            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Code</th><th className="th">Discount</th><th className="th">Min order</th><th className="th">Used</th><th className="th">Expires</th><th className="th">Status</th><th className="th" /></tr></thead>
+            <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Code</th><th className="th">Discount</th><th className="th">Min order</th><th className="th">Used</th><th className="th">Expires</th><th className="th">Status</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {data.coupons.map((c: any) => (
                 <tr key={c.id}>

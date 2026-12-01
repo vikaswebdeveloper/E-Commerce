@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '../db.js';
-import { mockPayments } from '../config.js';
+import { config, mockPayments } from '../config.js';
 import { authenticate } from '../middleware/auth.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { parse } from '../lib/validate.js';
@@ -60,7 +60,7 @@ paymentsRouter.post('/verify', authenticate, async (req, res) => {
     await sendMail(
       req.user!.email,
       `Payment received for order #${order.id.slice(-8).toUpperCase()}`,
-      `Thanks! We received your payment of ₹${order.total / 100} for order #${order.id.slice(-8).toUpperCase()}.\n\nWe'll let you know when it ships.\n\n— Shop`,
+      `Thanks! We received your payment of ₹${order.total / 100} for order #${order.id.slice(-8).toUpperCase()}.\n\nWe'll let you know when it ships.\n\n— ${config.siteName}`,
     );
   }
   const fresh = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
