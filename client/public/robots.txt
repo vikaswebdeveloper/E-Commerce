@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+# Private or transactional areas: nothing useful to index
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /api/

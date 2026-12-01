@@ -6,6 +6,7 @@ import { couponLimiter } from '../middleware/security.js';
 import { conflict, notFound } from '../lib/errors.js';
 import { id, parse, parseImages, text } from '../lib/validate.js';
 import { computeDiscount, computeShipping } from '../services/pricing.js';
+import { productView } from '../services/orders.js';
 
 export const accountRouter = Router();
 
@@ -77,7 +78,7 @@ wishRouter.get('/', async (req, res) => {
     include: { product: true },
     orderBy: { createdAt: 'desc' },
   });
-  res.json({ items: rows.map((r) => ({ id: r.id, product: { ...r.product, images: parseImages(r.product.images) } })) });
+  res.json({ items: rows.map((r) => ({ id: r.id, product: productView(r.product) })) });
 });
 
 wishRouter.post('/:productId', async (req, res) => {

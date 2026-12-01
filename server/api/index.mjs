@@ -32,9 +32,9 @@ var __export = (target, all) => {
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    for (let key2 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key2) && key2 !== except)
+        __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
   }
   return to;
 };
@@ -176,8 +176,8 @@ var require_common = __commonJS({
       createDebug.enabled = enabled;
       createDebug.humanize = require_ms();
       createDebug.destroy = destroy;
-      Object.keys(env3).forEach((key) => {
-        createDebug[key] = env3[key];
+      Object.keys(env3).forEach((key2) => {
+        createDebug[key2] = env3[key2];
       });
       createDebug.names = [];
       createDebug.skips = [];
@@ -612,13 +612,13 @@ var require_node = __commonJS({
       }
     } catch (error63) {
     }
-    exports.inspectOpts = Object.keys(process.env).filter((key) => {
-      return /^debug_/i.test(key);
-    }).reduce((obj, key) => {
-      const prop = key.substring(6).toLowerCase().replace(/_([a-z])/g, (_, k5) => {
+    exports.inspectOpts = Object.keys(process.env).filter((key2) => {
+      return /^debug_/i.test(key2);
+    }).reduce((obj, key2) => {
+      const prop = key2.substring(6).toLowerCase().replace(/_([a-z])/g, (_, k5) => {
         return k5.toUpperCase();
       });
-      let val = process.env[key];
+      let val = process.env[key2];
       if (/^(yes|on|true|enabled)$/i.test(val)) {
         val = true;
       } else if (/^(no|off|false|disabled)$/i.test(val)) {
@@ -817,11 +817,11 @@ var require_depd = __commonJS({
           break;
         }
       }
-      var key = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
-      if (key !== void 0 && key in this._warned) {
+      var key2 = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
+      if (key2 !== void 0 && key2 in this._warned) {
         return;
       }
-      this._warned[key] = true;
+      this._warned[key2] = true;
       var msg = message;
       if (!msg) {
         msg = callSite === depSite || !callSite.name ? defaultMessage(depSite) : defaultMessage(callSite);
@@ -1275,9 +1275,9 @@ var require_http_errors = __commonJS({
         err.expose = status < 500;
         err.status = err.statusCode = status;
       }
-      for (var key in props) {
-        if (key !== "status" && key !== "statusCode") {
-          err[key] = props[key];
+      for (var key2 in props) {
+        if (key2 !== "status" && key2 !== "statusCode") {
+          err[key2] = props[key2];
         }
       }
       return err;
@@ -1483,17 +1483,17 @@ var require_safer = __commonJS({
     var buffer = __require("buffer");
     var Buffer3 = buffer.Buffer;
     var safer = {};
-    var key;
-    for (key in buffer) {
-      if (!buffer.hasOwnProperty(key)) continue;
-      if (key === "SlowBuffer" || key === "Buffer") continue;
-      safer[key] = buffer[key];
+    var key2;
+    for (key2 in buffer) {
+      if (!buffer.hasOwnProperty(key2)) continue;
+      if (key2 === "SlowBuffer" || key2 === "Buffer") continue;
+      safer[key2] = buffer[key2];
     }
     var Safer = safer.Buffer = {};
-    for (key in Buffer3) {
-      if (!Buffer3.hasOwnProperty(key)) continue;
-      if (key === "allocUnsafe" || key === "allocUnsafeSlow") continue;
-      Safer[key] = Buffer3[key];
+    for (key2 in Buffer3) {
+      if (!Buffer3.hasOwnProperty(key2)) continue;
+      if (key2 === "allocUnsafe" || key2 === "allocUnsafeSlow") continue;
+      Safer[key2] = Buffer3[key2];
     }
     safer.Buffer.prototype = Buffer3.prototype;
     if (!Safer.from || Safer.from === Uint8Array.from) {
@@ -1596,9 +1596,9 @@ var require_merge_exports = __commonJS({
     "use strict";
     var hasOwn2 = typeof Object.hasOwn === "undefined" ? Function.call.bind(Object.prototype.hasOwnProperty) : Object.hasOwn;
     function mergeModules(target, module2) {
-      for (var key in module2) {
-        if (hasOwn2(module2, key)) {
-          target[key] = module2[key];
+      for (var key2 in module2) {
+        if (hasOwn2(module2, key2)) {
+          target[key2] = module2[key2];
         }
       }
     }
@@ -5192,8 +5192,8 @@ var require_lib = __commonJS({
             enc = codecDef;
             break;
           case "object":
-            for (var key in codecDef) {
-              codecOptions[key] = codecDef[key];
+            for (var key2 in codecDef) {
+              codecOptions[key2] = codecDef[key2];
             }
             if (!codecOptions.encodingName) {
               codecOptions.encodingName = enc;
@@ -5723,7 +5723,7 @@ var require_dist = __commonJS({
             continue parameter;
           if (code === EQ) {
             const keyEnd = trailingOWS(header, keyStart, index);
-            const key = header.slice(keyStart, keyEnd).toLowerCase();
+            const key2 = header.slice(keyStart, keyEnd).toLowerCase();
             index = skipOWS(header, index + 1, len);
             if (index < len && header.charCodeAt(index) === DQUOTE) {
               index++;
@@ -5732,8 +5732,8 @@ var require_dist = __commonJS({
                 const code2 = header.charCodeAt(index++);
                 if (code2 === DQUOTE) {
                   index = skipValue(header, index, len, stopChar);
-                  if (parameters[key] === void 0)
-                    parameters[key] = value;
+                  if (parameters[key2] === void 0)
+                    parameters[key2] = value;
                   break;
                 }
                 if (code2 === BSLASH && index < len) {
@@ -5746,9 +5746,9 @@ var require_dist = __commonJS({
             }
             const valueStart = index;
             index = skipValue(header, index, len, stopChar);
-            if (parameters[key] === void 0) {
+            if (parameters[key2] === void 0) {
               const valueEnd = trailingOWS(header, valueStart, index);
-              parameters[key] = header.slice(valueStart, valueEnd);
+              parameters[key2] = header.slice(valueStart, valueEnd);
             }
             continue parameter;
           }
@@ -15759,9 +15759,9 @@ var require_json = __commonJS({
     function normalizeJsonSyntaxError(error63, obj) {
       const keys = Object.getOwnPropertyNames(error63);
       for (let i5 = 0; i5 < keys.length; i5++) {
-        const key = keys[i5];
-        if (key !== "stack" && key !== "message") {
-          delete error63[key];
+        const key2 = keys[i5];
+        if (key2 !== "stack" && key2 !== "message") {
+          delete error63[key2];
         }
       }
       error63.stack = obj.stack.replace(error63.message, obj.message);
@@ -16216,9 +16216,9 @@ var require_object_inspect = __commonJS({
             mapParts.push(inspect(mapStep.value[0], obj, true) + " => " + inspect(mapStep.value[1], obj));
           }
         } else if (mapForEach) {
-          mapForEach.call(obj, function(value, key) {
+          mapForEach.call(obj, function(value, key2) {
             if (mapParts.length < maxCollectionLength) {
-              mapParts.push(inspect(key, obj, true) + " => " + inspect(value, obj));
+              mapParts.push(inspect(key2, obj, true) + " => " + inspect(value, obj));
             }
           });
         }
@@ -16367,11 +16367,11 @@ var require_object_inspect = __commonJS({
       }
       return false;
     }
-    var hasOwn2 = Object.prototype.hasOwnProperty || function(key) {
-      return key in this;
+    var hasOwn2 = Object.prototype.hasOwnProperty || function(key2) {
+      return key2 in this;
     };
-    function has(obj, key) {
-      return hasOwn2.call(obj, key);
+    function has(obj, key2) {
+      return hasOwn2.call(obj, key2);
     }
     function toStr(obj) {
       return objectToString.call(obj);
@@ -16389,8 +16389,8 @@ var require_object_inspect = __commonJS({
       var getter = typedArrayLengths[toStr(obj)];
       return getter ? getter.call(obj) : obj.length;
     }
-    function getterOf(obj, key) {
-      var descriptor = Object.getOwnPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null;
+    function getterOf(obj, key2) {
+      var descriptor = Object.getOwnPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key2) : null;
       return descriptor && typeof descriptor.get === "function" ? descriptor.get : null;
     }
     function moreItems(count) {
@@ -16701,22 +16701,22 @@ var require_object_inspect = __commonJS({
           symMap["$" + syms[k5]] = syms[k5];
         }
       }
-      for (var key in obj) {
-        if (!has(obj, key)) {
+      for (var key2 in obj) {
+        if (!has(obj, key2)) {
           continue;
         }
-        if (isArr && String(Number(key)) === key && key < obj.length) {
+        if (isArr && String(Number(key2)) === key2 && key2 < obj.length) {
           continue;
         }
-        if (typedLength !== null && String(Number(key)) === key && key < typedLength) {
+        if (typedLength !== null && String(Number(key2)) === key2 && key2 < typedLength) {
           continue;
         }
-        if (hasShammedSymbols && symMap["$" + key] instanceof Symbol) {
+        if (hasShammedSymbols && symMap["$" + key2] instanceof Symbol) {
           continue;
-        } else if ($test.call(/[^\w$]/, key)) {
-          xs.push(inspect(key, obj) + ": " + inspect(obj[key], obj));
+        } else if ($test.call(/[^\w$]/, key2)) {
+          xs.push(inspect(key2, obj) + ": " + inspect(obj[key2], obj));
         } else {
-          xs.push(key + ": " + inspect(obj[key], obj));
+          xs.push(key2 + ": " + inspect(obj[key2], obj));
         }
       }
       if (typeof gOPS === "function") {
@@ -16737,11 +16737,11 @@ var require_side_channel_list = __commonJS({
     "use strict";
     var inspect = require_object_inspect();
     var $TypeError = require_type();
-    var listGetNode = function(list2, key, isDelete) {
+    var listGetNode = function(list2, key2, isDelete) {
       var prev = list2;
       var curr;
       for (; (curr = prev.next) != null; prev = curr) {
-        if (curr.key === key) {
+        if (curr.key === key2) {
           prev.next = curr.next;
           if (!isDelete) {
             curr.next = /** @type {NonNullable<typeof list.next>} */
@@ -16752,60 +16752,60 @@ var require_side_channel_list = __commonJS({
         }
       }
     };
-    var listGet = function(objects, key) {
+    var listGet = function(objects, key2) {
       if (!objects) {
         return void 0;
       }
-      var node2 = listGetNode(objects, key);
+      var node2 = listGetNode(objects, key2);
       return node2 && node2.value;
     };
-    var listSet = function(objects, key, value) {
-      var node2 = listGetNode(objects, key);
+    var listSet = function(objects, key2, value) {
+      var node2 = listGetNode(objects, key2);
       if (node2) {
         node2.value = value;
       } else {
         objects.next = /** @type {import('./list.d.ts').ListNode<typeof value, typeof key>} */
         {
           // eslint-disable-line no-param-reassign, no-extra-parens
-          key,
+          key: key2,
           next: objects.next,
           value
         };
       }
     };
-    var listHas = function(objects, key) {
+    var listHas = function(objects, key2) {
       if (!objects) {
         return false;
       }
-      return !!listGetNode(objects, key);
+      return !!listGetNode(objects, key2);
     };
-    var listDelete = function(objects, key) {
+    var listDelete = function(objects, key2) {
       if (objects) {
-        return listGetNode(objects, key, true);
+        return listGetNode(objects, key2, true);
       }
     };
     module.exports = function getSideChannelList() {
       var $o;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key));
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key2));
           }
         },
-        "delete": function(key) {
-          var deletedNode = listDelete($o, key);
+        "delete": function(key2) {
+          var deletedNode = listDelete($o, key2);
           if (deletedNode && $o && !$o.next) {
             $o = void 0;
           }
           return !!deletedNode;
         },
-        get: function(key) {
-          return listGet($o, key);
+        get: function(key2) {
+          return listGet($o, key2);
         },
-        has: function(key) {
-          return listHas($o, key);
+        has: function(key2) {
+          return listHas($o, key2);
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$o) {
             $o = {
               next: void 0
@@ -16814,7 +16814,7 @@ var require_side_channel_list = __commonJS({
           listSet(
             /** @type {NonNullable<typeof $o>} */
             $o,
-            key,
+            key2,
             value
           );
         }
@@ -17660,14 +17660,14 @@ var require_side_channel_map = __commonJS({
     function getSideChannelMap() {
       var $m;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key));
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key2));
           }
         },
-        "delete": function(key) {
+        "delete": function(key2) {
           if ($m) {
-            var result = $mapDelete($m, key);
+            var result = $mapDelete($m, key2);
             if ($mapSize($m) === 0) {
               $m = void 0;
             }
@@ -17675,22 +17675,22 @@ var require_side_channel_map = __commonJS({
           }
           return false;
         },
-        get: function(key) {
+        get: function(key2) {
           if ($m) {
-            return $mapGet($m, key);
+            return $mapGet($m, key2);
           }
         },
-        has: function(key) {
+        has: function(key2) {
           if ($m) {
-            return $mapHas($m, key);
+            return $mapHas($m, key2);
           }
           return false;
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$m) {
             $m = new $Map();
           }
-          $mapSet($m, key, value);
+          $mapSet($m, key2, value);
         }
       };
       return channel;
@@ -17718,50 +17718,50 @@ var require_side_channel_weakmap = __commonJS({
         var $wm;
         var $m;
         var channel = {
-          assert: function(key) {
-            if (!channel.has(key)) {
-              throw new $TypeError("Side channel does not contain " + inspect(key));
+          assert: function(key2) {
+            if (!channel.has(key2)) {
+              throw new $TypeError("Side channel does not contain " + inspect(key2));
             }
           },
-          "delete": function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          "delete": function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapDelete($wm, key);
+                return $weakMapDelete($wm, key2);
               }
             } else if (getSideChannelMap) {
               if ($m) {
-                return $m["delete"](key);
+                return $m["delete"](key2);
               }
             }
             return false;
           },
-          get: function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          get: function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapGet($wm, key);
+                return $weakMapGet($wm, key2);
               }
             }
-            return $m && $m.get(key);
+            return $m && $m.get(key2);
           },
-          has: function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          has: function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapHas($wm, key);
+                return $weakMapHas($wm, key2);
               }
             }
-            return !!$m && $m.has(key);
+            return !!$m && $m.has(key2);
           },
-          set: function(key, value) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          set: function(key2, value) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if (!$wm) {
                 $wm = new $WeakMap();
               }
-              $weakMapSet($wm, key, value);
+              $weakMapSet($wm, key2, value);
             } else if (getSideChannelMap) {
               if (!$m) {
                 $m = getSideChannelMap();
               }
-              $m.set(key, value);
+              $m.set(key2, value);
             }
           }
         };
@@ -17784,26 +17784,26 @@ var require_side_channel = __commonJS({
     module.exports = function getSideChannel() {
       var $channelData;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            var keyDesc = key && Object(key) === key ? "the given object key" : inspect(key);
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            var keyDesc = key2 && Object(key2) === key2 ? "the given object key" : inspect(key2);
             throw new $TypeError("Side channel does not contain " + keyDesc);
           }
         },
-        "delete": function(key) {
-          return !!$channelData && $channelData["delete"](key);
+        "delete": function(key2) {
+          return !!$channelData && $channelData["delete"](key2);
         },
-        get: function(key) {
-          return $channelData && $channelData.get(key);
+        get: function(key2) {
+          return $channelData && $channelData.get(key2);
         },
-        has: function(key) {
-          return !!$channelData && $channelData.has(key);
+        has: function(key2) {
+          return !!$channelData && $channelData.has(key2);
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$channelData) {
             $channelData = makeChannel();
           }
-          $channelData.set(key, value);
+          $channelData.set(key2, value);
         }
       };
       return channel;
@@ -17907,16 +17907,16 @@ var require_utils2 = __commonJS({
       }
       return obj;
     };
-    var setProperty = function setProperty2(obj, key, value) {
-      if (key === "__proto__" && defineProperty) {
-        defineProperty(obj, key, {
+    var setProperty = function setProperty2(obj, key2, value) {
+      if (key2 === "__proto__" && defineProperty) {
+        defineProperty(obj, key2, {
           configurable: true,
           enumerable: true,
           value,
           writable: true
         });
       } else {
-        obj[key] = value;
+        obj[key2] = value;
       }
     };
     var maxNumericIndex = function maxNumericIndex2(obj, min) {
@@ -18033,25 +18033,25 @@ var require_utils2 = __commonJS({
         }
         return target;
       }
-      return Object.keys(source).reduce(function(acc, key) {
-        var value = source[key];
-        if (has.call(acc, key)) {
-          setProperty(acc, key, merge4(acc[key], value, options));
+      return Object.keys(source).reduce(function(acc, key2) {
+        var value = source[key2];
+        if (has.call(acc, key2)) {
+          setProperty(acc, key2, merge4(acc[key2], value, options));
         } else {
-          setProperty(acc, key, value);
+          setProperty(acc, key2, value);
         }
         if (isOverflow(source) && !isOverflow(acc)) {
           markOverflow(acc, maxNumericIndex(acc, getMaxIndex(source)));
         }
         if (isOverflow(acc)) {
-          var keyNum = parseInt(key, 10);
-          if (String(keyNum) === key && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
+          var keyNum = parseInt(key2, 10);
+          if (String(keyNum) === key2 && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
             setMaxIndex(acc, keyNum);
           }
         }
         if (isConflict(acc)) {
-          var conflictKey = parseInt(key, 10);
-          if (String(conflictKey) === key && conflictKey > getConflictIndex(acc)) {
+          var conflictKey = parseInt(key2, 10);
+          if (String(conflictKey) === key2 && conflictKey > getConflictIndex(acc)) {
             markConflict(acc, conflictKey);
           }
         }
@@ -18059,8 +18059,8 @@ var require_utils2 = __commonJS({
       }, mergeTarget);
     };
     var assign = function assignSingleSource(target, source) {
-      return Object.keys(source).reduce(function(acc, key) {
-        setProperty(acc, key, source[key]);
+      return Object.keys(source).reduce(function(acc, key2) {
+        setProperty(acc, key2, source[key2]);
         return acc;
       }, target);
     };
@@ -18190,10 +18190,10 @@ var require_utils2 = __commonJS({
         var obj = item.obj[item.prop];
         var keys = Object.keys(obj);
         for (var j5 = 0; j5 < keys.length; ++j5) {
-          var key = keys[j5];
-          var val = obj[key];
+          var key2 = keys[j5];
+          var val = obj[key2];
           if (typeof val === "object" && val !== null && !refs.has(val)) {
-            queue[queue.length] = { obj, prop: key };
+            queue[queue.length] = { obj, prop: key2 };
             refs.set(val, true);
           }
         }
@@ -18275,8 +18275,8 @@ var require_stringify = __commonJS({
         return prefix + "[]";
       },
       comma: "comma",
-      indices: function indices(prefix, key) {
-        return prefix + "[" + key + "]";
+      indices: function indices(prefix, key2) {
+        return prefix + "[" + key2 + "]";
       },
       repeat: function repeat(prefix) {
         return prefix;
@@ -18388,12 +18388,12 @@ var require_stringify = __commonJS({
         return formatter(encoder2 && !encodeValuesOnly ? encoder2(adjustedPrefix, defaults.encoder, charset, "key", format2) : adjustedPrefix) + "[]";
       }
       for (var j5 = 0; j5 < objKeys.length; ++j5) {
-        var key = objKeys[j5];
-        var value = typeof key === "object" && key && typeof key.value !== "undefined" ? key.value : obj[key];
+        var key2 = objKeys[j5];
+        var value = typeof key2 === "object" && key2 && typeof key2.value !== "undefined" ? key2.value : obj[key2];
         if (skipNulls && value === null) {
           continue;
         }
-        var encodedKey = allowDots && encodeDotInKeys ? String(key).replace(/\./g, "%2E") : String(key);
+        var encodedKey = allowDots && encodeDotInKeys ? String(key2).replace(/\./g, "%2E") : String(key2);
         var keyPrefix = isArray(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjustedPrefix, encodedKey) : adjustedPrefix : adjustedPrefix + (allowDots ? "." + encodedKey : "[" + encodedKey + "]");
         sideChannel.set(object2, step);
         var valueSideChannel = getSideChannel();
@@ -18513,15 +18513,15 @@ var require_stringify = __commonJS({
       }
       var sideChannel = getSideChannel();
       for (var i5 = 0; i5 < objKeys.length; ++i5) {
-        var key = objKeys[i5];
-        if (typeof key === "undefined" || key === null) {
+        var key2 = objKeys[i5];
+        if (typeof key2 === "undefined" || key2 === null) {
           continue;
         }
-        var value = obj[key];
+        var value = obj[key2];
         if (options.skipNulls && value === null) {
           continue;
         }
-        var encodedKey = options.encodeDotInKeys ? String(key).replace(/\./g, "%2E") : String(key);
+        var encodedKey = options.encodeDotInKeys ? String(key2).replace(/\./g, "%2E") : String(key2);
         pushToArray(keys, stringify(
           value,
           encodedKey,
@@ -18703,19 +18703,19 @@ var require_parse = __commonJS({
         var bracketEqualsPos = part.indexOf("]=");
         var pos = bracketEqualsPos === -1 ? part.indexOf("=") : bracketEqualsPos + 1;
         var isEmptyBracketKey = pos > 1 && part.slice(pos - 2, pos) === "[]";
-        var key;
+        var key2;
         var val;
         if (pos === -1) {
-          key = options.decoder(part, defaults.decoder, charset, "key");
+          key2 = options.decoder(part, defaults.decoder, charset, "key");
           val = options.strictNullHandling ? null : "";
         } else {
-          key = options.decoder(part.slice(0, pos), defaults.decoder, charset, "key");
-          if (key !== null) {
+          key2 = options.decoder(part.slice(0, pos), defaults.decoder, charset, "key");
+          if (key2 !== null) {
             val = utils.maybeMap(
               parseArrayValue(
                 part.slice(pos + 1),
                 options,
-                isArray(obj[key]) && (options.duplicates === "combine" || isEmptyBracketKey) ? obj[key].length : 0
+                isArray(obj[key2]) && (options.duplicates === "combine" || isEmptyBracketKey) ? obj[key2].length : 0
               ),
               function(encodedVal) {
                 return options.decoder(encodedVal, defaults.decoder, charset, "value");
@@ -18734,25 +18734,25 @@ var require_parse = __commonJS({
         if (options.comma && isArray(val) && val.length > options.arrayLimit) {
           val = utils.combine([], val, options.arrayLimit, options.plainObjects, options.throwOnLimitExceeded);
         }
-        if (key !== null) {
-          var existing = has.call(obj, key);
+        if (key2 !== null) {
+          var existing = has.call(obj, key2);
           if (existing && (options.duplicates === "combine" || isEmptyBracketKey)) {
-            obj[key] = utils.combine(
-              obj[key],
+            obj[key2] = utils.combine(
+              obj[key2],
               val,
               options.arrayLimit,
               options.plainObjects,
               options.throwOnLimitExceeded
             );
           } else if (!existing || options.duplicates === "last") {
-            obj[key] = val;
+            obj[key2] = val;
           }
         }
       }
       return obj;
     };
-    var stripWrappingBrackets = function stripWrappingBrackets2(key) {
-      return key.charAt(0) === "[" && key.charAt(key.length - 1) === "]" ? key.slice(1, -1) : key;
+    var stripWrappingBrackets = function stripWrappingBrackets2(key2) {
+      return key2.charAt(0) === "[" && key2.charAt(key2.length - 1) === "]" ? key2.slice(1, -1) : key2;
     };
     var parseObject = function(chain2, val, options, valuesParsed) {
       var currentArrayLength = 0;
@@ -18800,11 +18800,11 @@ var require_parse = __commonJS({
       }
       return leaf;
     };
-    var topLevelDotsToBrackets = function topLevelDotsToBrackets2(key) {
+    var topLevelDotsToBrackets = function topLevelDotsToBrackets2(key2) {
       var result = "";
       var depth = 0;
-      for (var i5 = 0; i5 < key.length; i5 += 1) {
-        var cu = key.charCodeAt(i5);
+      for (var i5 = 0; i5 < key2.length; i5 += 1) {
+        var cu = key2.charCodeAt(i5);
         if (cu === 91) {
           depth += 1;
           result += "[";
@@ -18813,33 +18813,33 @@ var require_parse = __commonJS({
             depth -= 1;
           }
           result += "]";
-        } else if (cu === 46 && depth === 0 && i5 + 1 < key.length && key.charCodeAt(i5 + 1) !== 46 && key.charCodeAt(i5 + 1) !== 91) {
+        } else if (cu === 46 && depth === 0 && i5 + 1 < key2.length && key2.charCodeAt(i5 + 1) !== 46 && key2.charCodeAt(i5 + 1) !== 91) {
           var start = i5 + 1;
           var j5 = start;
-          while (j5 < key.length && key.charCodeAt(j5) !== 46 && key.charCodeAt(j5) !== 91) {
+          while (j5 < key2.length && key2.charCodeAt(j5) !== 46 && key2.charCodeAt(j5) !== 91) {
             j5 += 1;
           }
-          result += "[" + key.slice(start, j5) + "]";
+          result += "[" + key2.slice(start, j5) + "]";
           i5 = j5 - 1;
         } else {
-          result += key.charAt(i5);
+          result += key2.charAt(i5);
         }
       }
       return result;
     };
     var splitKeyIntoSegments = function splitKeyIntoSegments2(originalKey, options) {
-      var key = options.allowDots ? topLevelDotsToBrackets(originalKey) : originalKey;
+      var key2 = options.allowDots ? topLevelDotsToBrackets(originalKey) : originalKey;
       if (options.depth <= 0) {
-        if (!options.plainObjects && has.call(Object.prototype, stripWrappingBrackets(key))) {
+        if (!options.plainObjects && has.call(Object.prototype, stripWrappingBrackets(key2))) {
           if (!options.allowPrototypes) {
             return;
           }
         }
-        return [key];
+        return [key2];
       }
       var segments = [];
-      var first = key.indexOf("[");
-      var parent = first >= 0 ? key.slice(0, first) : key;
+      var first = key2.indexOf("[");
+      var parent = first >= 0 ? key2.slice(0, first) : key2;
       if (parent) {
         if (!options.plainObjects && has.call(Object.prototype, parent)) {
           if (!options.allowPrototypes) {
@@ -18848,7 +18848,7 @@ var require_parse = __commonJS({
         }
         segments[segments.length] = parent;
       }
-      var n3 = key.length;
+      var n3 = key2.length;
       var open2 = first;
       var collected = 0;
       while (open2 >= 0 && collected < options.depth) {
@@ -18856,7 +18856,7 @@ var require_parse = __commonJS({
         var i5 = open2 + 1;
         var close = -1;
         while (i5 < n3 && close < 0) {
-          var cu = key.charCodeAt(i5);
+          var cu = key2.charCodeAt(i5);
           if (cu === 91) {
             level += 1;
           } else if (cu === 93) {
@@ -18868,23 +18868,23 @@ var require_parse = __commonJS({
           i5 += 1;
         }
         if (close < 0) {
-          segments[segments.length] = "[" + key.slice(open2) + "]";
+          segments[segments.length] = "[" + key2.slice(open2) + "]";
           return segments;
         }
-        var seg = key.slice(open2, close + 1);
+        var seg = key2.slice(open2, close + 1);
         var content = seg.slice(1, -1);
         if (!options.plainObjects && has.call(Object.prototype, content) && !options.allowPrototypes) {
           return;
         }
         segments[segments.length] = seg;
         collected += 1;
-        open2 = key.indexOf("[", close + 1);
+        open2 = key2.indexOf("[", close + 1);
       }
       if (open2 >= 0) {
         if (options.strictDepth === true) {
           throw new RangeError("Input depth exceeded depth option of " + options.depth + " and strictDepth is true");
         }
-        segments[segments.length] = "[" + key.slice(open2) + "]";
+        segments[segments.length] = "[" + key2.slice(open2) + "]";
       }
       return segments;
     };
@@ -18958,8 +18958,8 @@ var require_parse = __commonJS({
       var obj = options.plainObjects ? { __proto__: null } : {};
       var keys = Object.keys(tempObj);
       for (var i5 = 0; i5 < keys.length; ++i5) {
-        var key = keys[i5];
-        var newObj = parseKeys(key, tempObj[key], options, typeof str === "string");
+        var key2 = keys[i5];
+        var newObj = parseKeys(key2, tempObj[key2], options, typeof str === "string");
         obj = utils.merge(obj, newObj, options);
       }
       if (options.allowSparse === true) {
@@ -19359,8 +19359,8 @@ var require_finalhandler = __commonJS({
         res.removeHeader("Content-Encoding");
         res.removeHeader("Content-Language");
         res.removeHeader("Content-Range");
-        for (const [key, value] of Object.entries(headers ?? {})) {
-          res.setHeader(key, value);
+        for (const [key2, value] of Object.entries(headers ?? {})) {
+          res.setHeader(key2, value);
         }
         res.setHeader("Content-Security-Policy", "default-src 'none'");
         res.setHeader("X-Content-Type-Options", "nosniff");
@@ -19482,14 +19482,14 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports, module) {
     "use strict";
     module.exports = etag;
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     var Stats = __require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash3 = crypto8.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash3 = crypto10.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash3 + '"';
     }
@@ -20398,12 +20398,12 @@ var require_utils3 = __commonJS({
           index = str.lastIndexOf(";", splitIndex - 1) + 1;
           continue;
         }
-        var key = str.slice(index, splitIndex).trim();
+        var key2 = str.slice(index, splitIndex).trim();
         var value = str.slice(splitIndex + 1, endIndex).trim();
-        if (key === "q") {
+        if (key2 === "q") {
           ret.quality = parseFloat(value);
         } else {
-          ret.params[key] = value;
+          ret.params[key2] = value;
         }
         index = endIndex + 1;
       }
@@ -20805,10 +20805,10 @@ var require_dist2 = __commonJS({
     function match(path3, options = {}) {
       const { decode: decode3 = decodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
       const { regexp, keys } = pathToRegexp(path3, options);
-      const decoders = keys.map((key) => {
+      const decoders = keys.map((key2) => {
         if (decode3 === false)
           return NOOP_VALUE;
-        if (key.type === "param")
+        if (key2.type === "param")
           return decode3;
         return (value) => value.split(delimiter).map(decode3);
       });
@@ -20821,9 +20821,9 @@ var require_dist2 = __commonJS({
         for (let i5 = 1; i5 < m3.length; i5++) {
           if (m3[i5] === void 0)
             continue;
-          const key = keys[i5 - 1];
+          const key2 = keys[i5 - 1];
           const decoder = decoders[i5 - 1];
-          params[key.name] = decoder(m3[i5]);
+          params[key2.name] = decoder(m3[i5]);
         }
         return { path: path4, params };
       };
@@ -21144,8 +21144,8 @@ var require_layer = __commonJS({
             }
             const params = {};
             for (let i5 = 1; i5 < match.length; i5++) {
-              const key = keys[i5 - 1];
-              const prop = key.name;
+              const key2 = keys[i5 - 1];
+              const prop = key2.name;
               const val = decodeParam(match[i5]);
               if (val !== void 0) {
                 params[prop] = val;
@@ -21463,11 +21463,11 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module.exports = Router9;
+    module.exports = Router10;
     module.exports.Route = Route;
-    function Router9(options) {
-      if (!(this instanceof Router9)) {
-        return new Router9(options);
+    function Router10(options) {
+      if (!(this instanceof Router10)) {
+        return new Router10(options);
       }
       const opts2 = options || {};
       function router(req, res, next) {
@@ -21481,9 +21481,9 @@ var require_router = __commonJS({
       router.stack = [];
       return router;
     }
-    Router9.prototype = function() {
+    Router10.prototype = function() {
     };
-    Router9.prototype.param = function param(name, fn) {
+    Router10.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -21503,7 +21503,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router9.prototype.handle = function handle(req, res, callback) {
+    Router10.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -21637,7 +21637,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router9.prototype.use = function use(handler) {
+    Router10.prototype.use = function use(handler) {
       let offset = 0;
       let path3 = "/";
       if (typeof handler !== "function") {
@@ -21670,7 +21670,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router9.prototype.route = function route(path3) {
+    Router10.prototype.route = function route(path3) {
       const route2 = new Route(path3);
       const layer = new Layer(path3, {
         sensitive: this.caseSensitive,
@@ -21684,7 +21684,7 @@ var require_router = __commonJS({
       this.stack.push(layer);
       return route2;
     };
-    Router9.prototype.listRoutes = function listRoutes() {
+    Router10.prototype.listRoutes = function listRoutes() {
       const routes = [];
       for (const layer of this.stack) {
         const route = layer.route;
@@ -21704,7 +21704,7 @@ var require_router = __commonJS({
       return routes;
     };
     methods.concat("all").forEach(function(method) {
-      Router9.prototype[method] = function(path3) {
+      Router10.prototype[method] = function(path3) {
         const route = this.route(path3);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21764,7 +21764,7 @@ var require_router = __commonJS({
       }
       let i5 = 0;
       let paramIndex = 0;
-      let key;
+      let key2;
       let paramVal;
       let paramCallbacks;
       let paramCalled;
@@ -21776,18 +21776,18 @@ var require_router = __commonJS({
           return done();
         }
         paramIndex = 0;
-        key = keys[i5++];
-        paramVal = req.params[key];
-        paramCallbacks = params[key];
-        paramCalled = called[key];
+        key2 = keys[i5++];
+        paramVal = req.params[key2];
+        paramCallbacks = params[key2];
+        paramCalled = called[key2];
         if (paramVal === void 0 || !paramCallbacks) {
           return param();
         }
         if (paramCalled && (paramCalled.match === paramVal || paramCalled.error && paramCalled.error !== "route")) {
-          req.params[key] = paramCalled.value;
+          req.params[key2] = paramCalled.value;
           return param(paramCalled.error);
         }
-        called[key] = paramCalled = {
+        called[key2] = paramCalled = {
           error: null,
           match: paramVal,
           value: paramVal
@@ -21796,7 +21796,7 @@ var require_router = __commonJS({
       }
       function paramCallback(err) {
         const fn = paramCallbacks[paramIndex++];
-        paramCalled.value = req.params[key];
+        paramCalled.value = req.params[key2];
         if (err) {
           paramCalled.error = err;
           param(err);
@@ -21810,11 +21810,11 @@ var require_router = __commonJS({
             layer,
             handler: fn,
             route: req[matchedRoute],
-            param: key
-          }, paramCallback, paramVal, key);
+            param: key2
+          }, paramCallback, paramVal, key2);
           return;
         }
-        callParam(fn, req, res, paramCallback, paramVal, key);
+        callParam(fn, req, res, paramCallback, paramVal, key2);
       }
       param();
     }
@@ -21878,7 +21878,7 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve = __require("node:path").resolve;
     var once = require_once();
-    var Router9 = require_router();
+    var Router10 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app = exports = module.exports = {};
@@ -21894,7 +21894,7 @@ var require_application = __commonJS({
         enumerable: true,
         get: function getrouter() {
           if (router === null) {
-            router = new Router9({
+            router = new Router10({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
@@ -23003,7 +23003,7 @@ var require_dist3 = __commonJS({
             continue parameter;
           if (char === EQ) {
             const keyEnd = trailingOWS(header, keyStart, index);
-            const key = header.slice(keyStart, keyEnd).toLowerCase();
+            const key2 = header.slice(keyStart, keyEnd).toLowerCase();
             index = skipOWS(header, index + 1, len);
             if (index < len && header.charCodeAt(index) === DQUOTE) {
               index++;
@@ -23013,8 +23013,8 @@ var require_dist3 = __commonJS({
                   const code = header.charCodeAt(index++);
                   if (code === DQUOTE) {
                     index = parseToken(header, index, len);
-                    if (parameters[key] === void 0)
-                      parameters[key] = value2;
+                    if (parameters[key2] === void 0)
+                      parameters[key2] = value2;
                     break;
                   }
                   if (code === /* % */
@@ -23046,8 +23046,8 @@ var require_dist3 = __commonJS({
                   const code = header.charCodeAt(index++);
                   if (code === DQUOTE) {
                     index = parseToken(header, index, len);
-                    if (parameters[key] === void 0)
-                      parameters[key] = value2;
+                    if (parameters[key2] === void 0)
+                      parameters[key2] = value2;
                     break;
                   }
                   if (code === BSLASH && index < len) {
@@ -23063,10 +23063,10 @@ var require_dist3 = __commonJS({
             index = parseToken(header, index, len);
             const valueEnd = trailingOWS(header, valueStart, index);
             const value = header.slice(valueStart, valueEnd);
-            if (parameters[key] === void 0) {
-              parameters[key] = value;
-              if (extended2 && key.charCodeAt(key.length - 1) === ASTERISK) {
-                const normalizedKey = key.slice(0, -1);
+            if (parameters[key2] === void 0) {
+              parameters[key2] = value;
+              if (extended2 && key2.charCodeAt(key2.length - 1) === ASTERISK) {
+                const normalizedKey = key2.slice(0, -1);
                 const decoded = decodeExtended(value);
                 if (decoded !== void 0)
                   parameters[normalizedKey] = decoded;
@@ -23248,17 +23248,17 @@ var require_dist3 = __commonJS({
 // node_modules/express/node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/express/node_modules/cookie-signature/index.js"(exports) {
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     exports.sign = function(val, secret2) {
       if ("string" != typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if (null == secret2) throw new TypeError("Secret key must be provided.");
-      return val + "." + crypto8.createHmac("sha256", secret2).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto10.createHmac("sha256", secret2).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports.unsign = function(input2, secret2) {
       if ("string" != typeof input2) throw new TypeError("Signed cookie string must be provided.");
       if (null == secret2) throw new TypeError("Secret key must be provided.");
       var tentativeValue = input2.slice(0, input2.lastIndexOf(".")), expectedInput = exports.sign(tentativeValue, secret2), expectedBuffer = Buffer.from(expectedInput), inputBuffer = Buffer.from(input2);
-      return expectedBuffer.length === inputBuffer.length && crypto8.timingSafeEqual(expectedBuffer, inputBuffer) ? tentativeValue : false;
+      return expectedBuffer.length === inputBuffer.length && crypto10.timingSafeEqual(expectedBuffer, inputBuffer) ? tentativeValue : false;
     };
   }
 });
@@ -23298,8 +23298,8 @@ var require_cookie = __commonJS({
         }
         var keyStartIdx = startIndex(str, index, eqIdx);
         var keyEndIdx = endIndex(str, eqIdx, keyStartIdx);
-        var key = str.slice(keyStartIdx, keyEndIdx);
-        if (!__hasOwnProperty.call(obj, key)) {
+        var key2 = str.slice(keyStartIdx, keyEndIdx);
+        if (!__hasOwnProperty.call(obj, key2)) {
           var valStartIdx = startIndex(str, eqIdx + 1, endIdx);
           var valEndIdx = endIndex(str, endIdx, valStartIdx);
           if (str.charCodeAt(valStartIdx) === 34 && str.charCodeAt(valEndIdx - 1) === 34) {
@@ -23307,7 +23307,7 @@ var require_cookie = __commonJS({
             valEndIdx--;
           }
           var val = str.slice(valStartIdx, valEndIdx);
-          obj[key] = tryDecode(val, dec);
+          obj[key2] = tryDecode(val, dec);
         }
         index = endIdx + 1;
       } while (index < len);
@@ -23905,8 +23905,8 @@ var require_send = __commonJS({
     function setHeaders(res, headers) {
       var keys = Object.keys(headers);
       for (var i5 = 0; i5 < keys.length; i5++) {
-        var key = keys[i5];
-        res.setHeader(key, headers[key]);
+        var key2 = keys[i5];
+        res.setHeader(key2, headers[key2]);
       }
     }
   }
@@ -24204,9 +24204,9 @@ var require_response = __commonJS({
       if (opts2 && opts2.headers) {
         var keys = Object.keys(opts2.headers);
         for (var i5 = 0; i5 < keys.length; i5++) {
-          var key = keys[i5];
-          if (key.toLowerCase() !== "content-disposition") {
-            headers[key] = opts2.headers[key];
+          var key2 = keys[i5];
+          if (key2.toLowerCase() !== "content-disposition") {
+            headers[key2] = opts2.headers[key2];
           }
         }
       }
@@ -24225,11 +24225,11 @@ var require_response = __commonJS({
       var keys = Object.keys(obj).filter(function(v) {
         return v !== "default";
       });
-      var key = keys.length > 0 ? req.accepts(keys) : false;
+      var key2 = keys.length > 0 ? req.accepts(keys) : false;
       this.vary("Accept");
-      if (key) {
-        this.set("Content-Type", normalizeType(key).value);
-        obj[key](req, this, next);
+      if (key2) {
+        this.set("Content-Type", normalizeType(key2).value);
+        obj[key2](req, this, next);
       } else if (obj.default) {
         obj.default(req, this, next);
       } else {
@@ -24268,8 +24268,8 @@ var require_response = __commonJS({
         }
         this.setHeader(field, value);
       } else {
-        for (var key in field) {
-          this.set(key, field[key]);
+        for (var key2 in field) {
+          this.set(key2, field[key2]);
         }
       }
       return this;
@@ -24567,7 +24567,7 @@ var require_express = __commonJS({
     var EventEmitter = __require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router9 = require_router();
+    var Router10 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -24589,8 +24589,8 @@ var require_express = __commonJS({
     exports.application = proto;
     exports.request = req;
     exports.response = res;
-    exports.Route = Router9.Route;
-    exports.Router = Router9;
+    exports.Route = Router10.Route;
+    exports.Router = Router10;
     exports.json = bodyParser.json;
     exports.raw = bodyParser.raw;
     exports.static = require_serve_static();
@@ -24658,9 +24658,9 @@ var require_object_assign = __commonJS({
       var symbols;
       for (var s2 = 1; s2 < arguments.length; s2++) {
         from = Object(arguments[s2]);
-        for (var key in from) {
-          if (hasOwnProperty.call(from, key)) {
-            to[key] = from[key];
+        for (var key2 in from) {
+          if (hasOwnProperty.call(from, key2)) {
+            to[key2] = from[key2];
           }
         }
         if (getOwnPropertySymbols) {
@@ -24888,11 +24888,11 @@ var require_lib3 = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature2 = __commonJS({
   "node_modules/cookie-signature/index.js"(exports) {
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     exports.sign = function(val, secret2) {
       if ("string" != typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if ("string" != typeof secret2) throw new TypeError("Secret string must be provided.");
-      return val + "." + crypto8.createHmac("sha256", secret2).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto10.createHmac("sha256", secret2).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports.unsign = function(val, secret2) {
       if ("string" != typeof val) throw new TypeError("Signed cookie string must be provided.");
@@ -24901,7 +24901,7 @@ var require_cookie_signature2 = __commonJS({
       return sha1(mac3) == sha1(val) ? str : false;
     };
     function sha1(str) {
-      return crypto8.createHash("sha1").update(str).digest("hex");
+      return crypto10.createHash("sha1").update(str).digest("hex");
     }
   }
 });
@@ -24951,13 +24951,13 @@ var require_cookie_parser = __commonJS({
     }
     function JSONCookies(obj) {
       var cookies = Object.keys(obj);
-      var key;
+      var key2;
       var val;
       for (var i5 = 0; i5 < cookies.length; i5++) {
-        key = cookies[i5];
-        val = JSONCookie(obj[key]);
+        key2 = cookies[i5];
+        val = JSONCookie(obj[key2]);
         if (val) {
-          obj[key] = val;
+          obj[key2] = val;
         }
       }
       return obj;
@@ -24981,16 +24981,16 @@ var require_cookie_parser = __commonJS({
     function signedCookies(obj, secret2) {
       var cookies = Object.keys(obj);
       var dec;
-      var key;
+      var key2;
       var ret = /* @__PURE__ */ Object.create(null);
       var val;
       for (var i5 = 0; i5 < cookies.length; i5++) {
-        key = cookies[i5];
-        val = obj[key];
+        key2 = cookies[i5];
+        val = obj[key2];
         dec = signedCookie(val, secret2);
         if (val !== dec) {
-          ret[key] = dec;
-          delete obj[key];
+          ret[key2] = dec;
+          delete obj[key2];
         }
       }
       return ret;
@@ -27601,7 +27601,7 @@ var require_media_typer2 = __commonJS({
       }
       var index = string4.indexOf(";");
       var type = index !== -1 ? string4.substr(0, index) : string4;
-      var key;
+      var key2;
       var match;
       var obj = splitType(type);
       var params = {};
@@ -27612,12 +27612,12 @@ var require_media_typer2 = __commonJS({
           throw new TypeError("invalid parameter format");
         }
         index += match[0].length;
-        key = match[1].toLowerCase();
+        key2 = match[1].toLowerCase();
         value = match[2];
         if (value[0] === '"') {
           value = value.substr(1, value.length - 2).replace(qescRegExp, "$1");
         }
-        params[key] = value;
+        params[key2] = value;
       }
       if (index !== -1 && index !== string4.length) {
         throw new TypeError("invalid parameter format");
@@ -40129,25 +40129,25 @@ var require_parse_path = __commonJS({
     var reFirstKey = /^[^\[]*/;
     var reDigitPath = /^\[(\d+)\]/;
     var reNormalPath = /^\[([^\]]+)\]/;
-    function parsePath(key) {
+    function parsePath(key2) {
       function failure2() {
-        return [{ type: "object", key, last: true }];
+        return [{ type: "object", key: key2, last: true }];
       }
-      var firstKey = reFirstKey.exec(key)[0];
+      var firstKey = reFirstKey.exec(key2)[0];
       if (!firstKey) return failure2();
-      var len = key.length;
+      var len = key2.length;
       var pos = firstKey.length;
       var tail = { type: "object", key: firstKey };
       var steps = [tail];
       while (pos < len) {
         var m3;
-        if (key[pos] === "[" && key[pos + 1] === "]") {
+        if (key2[pos] === "[" && key2[pos + 1] === "]") {
           pos += 2;
           tail.append = true;
           if (pos !== len) return failure2();
           continue;
         }
-        m3 = reDigitPath.exec(key.substring(pos));
+        m3 = reDigitPath.exec(key2.substring(pos));
         if (m3 !== null) {
           pos += m3[0].length;
           tail.nextType = "array";
@@ -40155,7 +40155,7 @@ var require_parse_path = __commonJS({
           steps.push(tail);
           continue;
         }
-        m3 = reNormalPath.exec(key.substring(pos));
+        m3 = reNormalPath.exec(key2.substring(pos));
         if (m3 !== null) {
           pos += m3[0].length;
           tail.nextType = "object";
@@ -40240,8 +40240,8 @@ var require_append_field = __commonJS({
   "node_modules/append-field/index.js"(exports, module) {
     var parsePath = require_parse_path();
     var setValue = require_set_value();
-    function appendField(store, key, value) {
-      var steps = parsePath(key);
+    function appendField(store, key2, value) {
+      var steps = parsePath(key2);
       steps.reduce(function(context, step) {
         return setValue(context, step, context[step.key], value);
       }, store);
@@ -40418,11 +40418,11 @@ var require_remove_uploaded_files = __commonJS({
 var require_validate_limits = __commonJS({
   "node_modules/multer/lib/validate-limits.js"(exports, module) {
     function validateLimits(limits) {
-      Object.keys(limits).forEach(function(key) {
-        var value = limits[key];
+      Object.keys(limits).forEach(function(key2) {
+        var value = limits[key2];
         if (value == null) return;
         if (Number.isInteger(value) && value >= 0 || value === Infinity) return;
-        throw new TypeError("Expected limits." + key + " to be a non-negative integer or Infinity");
+        throw new TypeError("Expected limits." + key2 + " to be a non-negative integer or Infinity");
       });
     }
     module.exports = validateLimits;
@@ -40491,9 +40491,9 @@ var require_make_middleware = __commonJS({
           }
         }
         var busboyLimits = {};
-        var key;
-        for (key in limits) {
-          busboyLimits[key] = limits[key];
+        var key2;
+        for (key2 in limits) {
+          busboyLimits[key2] = limits[key2];
         }
         var fieldSize = limits && typeof limits.fieldSize === "number" ? limits.fieldSize : DEFAULT_FIELD_SIZE;
         if (isFinite(fieldSize)) {
@@ -40764,7 +40764,7 @@ var require_disk = __commonJS({
     var fs2 = __require("fs");
     var os = __require("os");
     var path3 = __require("path");
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     var pipeline = __require("stream").pipeline;
     var MulterError = require_multer_error();
     var openStreams = /* @__PURE__ */ new WeakMap();
@@ -40776,7 +40776,7 @@ var require_disk = __commonJS({
       if (flush2.onClosed) flush2.onClosed();
     }
     function getFilename(req, file2, cb) {
-      crypto8.randomBytes(16, function(err, raw) {
+      crypto10.randomBytes(16, function(err, raw) {
         cb(err, err ? void 0 : raw.toString("hex"));
       });
     }
@@ -41023,8 +41023,8 @@ var require_safe_buffer = __commonJS({
     var buffer = __require("buffer");
     var Buffer3 = buffer.Buffer;
     function copyProps(src, dst) {
-      for (var key in src) {
-        dst[key] = src[key];
+      for (var key2 in src) {
+        dst[key2] = src[key2];
       }
     }
     if (Buffer3.from && Buffer3.alloc && Buffer3.allocUnsafe && Buffer3.allocUnsafeSlow) {
@@ -41325,70 +41325,70 @@ var require_buffer_equal_constant_time = __commonJS({
 var require_jwa = __commonJS({
   "node_modules/jwa/index.js"(exports, module) {
     var Buffer3 = require_safe_buffer().Buffer;
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
     var util = __require("util");
     var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
     var MSG_INVALID_SECRET = "secret must be a string or buffer";
     var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
     var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
-    var supportsKeyObjects = typeof crypto8.createPublicKey === "function";
+    var supportsKeyObjects = typeof crypto10.createPublicKey === "function";
     if (supportsKeyObjects) {
       MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
       MSG_INVALID_SECRET += "or a KeyObject";
     }
-    function checkIsPublicKey(key) {
-      if (Buffer3.isBuffer(key)) {
+    function checkIsPublicKey(key2) {
+      if (Buffer3.isBuffer(key2)) {
         return;
       }
-      if (typeof key === "string") {
+      if (typeof key2 === "string") {
         return;
       }
       if (!supportsKeyObjects) {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key !== "object") {
+      if (typeof key2 !== "object") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key.type !== "string") {
+      if (typeof key2.type !== "string") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key.asymmetricKeyType !== "string") {
+      if (typeof key2.asymmetricKeyType !== "string") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
-      if (typeof key.export !== "function") {
+      if (typeof key2.export !== "function") {
         throw typeError(MSG_INVALID_VERIFIER_KEY);
       }
     }
-    function checkIsPrivateKey(key) {
-      if (Buffer3.isBuffer(key)) {
+    function checkIsPrivateKey(key2) {
+      if (Buffer3.isBuffer(key2)) {
         return;
       }
-      if (typeof key === "string") {
+      if (typeof key2 === "string") {
         return;
       }
-      if (typeof key === "object") {
+      if (typeof key2 === "object") {
         return;
       }
       throw typeError(MSG_INVALID_SIGNER_KEY);
     }
-    function checkIsSecretKey(key) {
-      if (Buffer3.isBuffer(key)) {
+    function checkIsSecretKey(key2) {
+      if (Buffer3.isBuffer(key2)) {
         return;
       }
-      if (typeof key === "string") {
-        return key;
+      if (typeof key2 === "string") {
+        return key2;
       }
       if (!supportsKeyObjects) {
         throw typeError(MSG_INVALID_SECRET);
       }
-      if (typeof key !== "object") {
+      if (typeof key2 !== "object") {
         throw typeError(MSG_INVALID_SECRET);
       }
-      if (key.type !== "secret") {
+      if (key2.type !== "secret") {
         throw typeError(MSG_INVALID_SECRET);
       }
-      if (typeof key.export !== "function") {
+      if (typeof key2.export !== "function") {
         throw typeError(MSG_INVALID_SECRET);
       }
     }
@@ -41422,17 +41422,17 @@ var require_jwa = __commonJS({
       return function sign4(thing, secret2) {
         checkIsSecretKey(secret2);
         thing = normalizeInput(thing);
-        var hmac2 = crypto8.createHmac("sha" + bits, secret2);
-        var sig = (hmac2.update(thing), hmac2.digest("base64"));
+        var hmac3 = crypto10.createHmac("sha" + bits, secret2);
+        var sig = (hmac3.update(thing), hmac3.digest("base64"));
         return fromBase642(sig);
       };
     }
     var bufferEqual;
-    var timingSafeEqual = "timingSafeEqual" in crypto8 ? function timingSafeEqual2(a5, b6) {
+    var timingSafeEqual = "timingSafeEqual" in crypto10 ? function timingSafeEqual2(a5, b6) {
       if (a5.byteLength !== b6.byteLength) {
         return false;
       }
-      return crypto8.timingSafeEqual(a5, b6);
+      return crypto10.timingSafeEqual(a5, b6);
     } : function timingSafeEqual2(a5, b6) {
       if (!bufferEqual) {
         bufferEqual = require_buffer_equal_constant_time();
@@ -41449,7 +41449,7 @@ var require_jwa = __commonJS({
       return function sign4(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto8.createSign("RSA-SHA" + bits);
+        var signer = crypto10.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign(privateKey, "base64"));
         return fromBase642(sig);
       };
@@ -41459,7 +41459,7 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase643(signature);
-        var verifier = crypto8.createVerify("RSA-SHA" + bits);
+        var verifier = crypto10.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify(publicKey, signature, "base64");
       };
@@ -41468,11 +41468,11 @@ var require_jwa = __commonJS({
       return function sign4(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto8.createSign("RSA-SHA" + bits);
+        var signer = crypto10.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign({
           key: privateKey,
-          padding: crypto8.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto8.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto10.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto10.constants.RSA_PSS_SALTLEN_DIGEST
         }, "base64"));
         return fromBase642(sig);
       };
@@ -41482,12 +41482,12 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase643(signature);
-        var verifier = crypto8.createVerify("RSA-SHA" + bits);
+        var verifier = crypto10.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify({
           key: publicKey,
-          padding: crypto8.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto8.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto10.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto10.constants.RSA_PSS_SALTLEN_DIGEST
         }, signature, "base64");
       };
     }
@@ -42806,27 +42806,27 @@ var require_lrucache = __commonJS({
         this.max = 1e3;
         this.map = /* @__PURE__ */ new Map();
       }
-      get(key) {
-        const value = this.map.get(key);
+      get(key2) {
+        const value = this.map.get(key2);
         if (value === void 0) {
           return void 0;
         } else {
-          this.map.delete(key);
-          this.map.set(key, value);
+          this.map.delete(key2);
+          this.map.set(key2, value);
           return value;
         }
       }
-      delete(key) {
-        return this.map.delete(key);
+      delete(key2) {
+        return this.map.delete(key2);
       }
-      set(key, value) {
-        const deleted = this.delete(key);
+      set(key2, value) {
+        const deleted = this.delete(key2);
         if (!deleted && value !== void 0) {
           if (this.map.size >= this.max) {
             const firstKey = this.map.keys().next().value;
             this.delete(firstKey);
           }
-          this.map.set(key, value);
+          this.map.set(key2, value);
         }
         return this;
       }
@@ -44127,9 +44127,9 @@ var require_validateAsymmetricKey = __commonJS({
       ES384: "secp384r1",
       ES512: "secp521r1"
     };
-    module.exports = function(algorithm, key) {
-      if (!algorithm || !key) return;
-      const keyType = key.asymmetricKeyType;
+    module.exports = function(algorithm, key2) {
+      if (!algorithm || !key2) return;
+      const keyType = key2.asymmetricKeyType;
       if (!keyType) return;
       const allowedAlgorithms = allowedAlgorithmsForKeys[keyType];
       if (!allowedAlgorithms) {
@@ -44141,7 +44141,7 @@ var require_validateAsymmetricKey = __commonJS({
       if (ASYMMETRIC_KEY_DETAILS_SUPPORTED) {
         switch (keyType) {
           case "ec":
-            const keyCurve = key.asymmetricKeyDetails.namedCurve;
+            const keyCurve = key2.asymmetricKeyDetails.namedCurve;
             const allowedCurve = allowedCurves[algorithm];
             if (keyCurve !== allowedCurve) {
               throw new Error(`"alg" parameter "${algorithm}" requires curve "${allowedCurve}".`);
@@ -44150,7 +44150,7 @@ var require_validateAsymmetricKey = __commonJS({
           case "rsa-pss":
             if (RSA_PSS_KEY_DETAILS_SUPPORTED) {
               const length = parseInt(algorithm.slice(-3), 10);
-              const { hashAlgorithm, mgf1HashAlgorithm, saltLength } = key.asymmetricKeyDetails;
+              const { hashAlgorithm, mgf1HashAlgorithm, saltLength } = key2.asymmetricKeyDetails;
               if (hashAlgorithm !== `sha${length}` || mgf1HashAlgorithm !== hashAlgorithm) {
                 throw new Error(`Invalid key for this operation, its RSA-PSS parameters do not meet the requirements of "alg" ${algorithm}.`);
               }
@@ -44445,8 +44445,8 @@ var require_lodash = __commonJS({
       return result;
     }
     function baseValues(object2, props) {
-      return arrayMap(props, function(key) {
-        return object2[key];
+      return arrayMap(props, function(key2) {
+        return object2[key2];
       });
     }
     function overArg(func, transform2) {
@@ -44463,9 +44463,9 @@ var require_lodash = __commonJS({
     function arrayLikeKeys(value, inherited) {
       var result = isArray(value) || isArguments(value) ? baseTimes(value.length, String) : [];
       var length = result.length, skipIndexes = !!length;
-      for (var key in value) {
-        if ((inherited || hasOwnProperty.call(value, key)) && !(skipIndexes && (key == "length" || isIndex(key, length)))) {
-          result.push(key);
+      for (var key2 in value) {
+        if ((inherited || hasOwnProperty.call(value, key2)) && !(skipIndexes && (key2 == "length" || isIndex(key2, length)))) {
+          result.push(key2);
         }
       }
       return result;
@@ -44475,9 +44475,9 @@ var require_lodash = __commonJS({
         return nativeKeys(object2);
       }
       var result = [];
-      for (var key in Object(object2)) {
-        if (hasOwnProperty.call(object2, key) && key != "constructor") {
-          result.push(key);
+      for (var key2 in Object(object2)) {
+        if (hasOwnProperty.call(object2, key2) && key2 != "constructor") {
+          result.push(key2);
         }
       }
       return result;
@@ -44860,15 +44860,15 @@ var require_sign2 = __commonJS({
       if (!isPlainObject2(object2)) {
         throw new Error('Expected "' + parameterName + '" to be a plain object.');
       }
-      Object.keys(object2).forEach(function(key) {
-        const validator = schema[key];
+      Object.keys(object2).forEach(function(key2) {
+        const validator = schema[key2];
         if (!validator) {
           if (!allowUnknown) {
-            throw new Error('"' + key + '" is not allowed in "' + parameterName + '"');
+            throw new Error('"' + key2 + '" is not allowed in "' + parameterName + '"');
           }
           return;
         }
-        if (!validator.isValid(object2[key])) {
+        if (!validator.isValid(object2[key2])) {
           throw new Error(validator.message);
         }
       });
@@ -45001,13 +45001,13 @@ var require_sign2 = __commonJS({
           return failure2(new Error('"expiresIn" should be a number of seconds or string representing a timespan eg: "1d", "20h", 60'));
         }
       }
-      Object.keys(options_to_payload).forEach(function(key) {
-        const claim2 = options_to_payload[key];
-        if (typeof options[key] !== "undefined") {
+      Object.keys(options_to_payload).forEach(function(key2) {
+        const claim2 = options_to_payload[key2];
+        if (typeof options[key2] !== "undefined") {
           if (typeof payload[claim2] !== "undefined") {
-            return failure2(new Error('Bad "options.' + key + '" option. The payload already has an "' + claim2 + '" property.'));
+            return failure2(new Error('Bad "options.' + key2 + '" option. The payload already has an "' + claim2 + '" property.'));
           }
-          payload[claim2] = options[key];
+          payload[claim2] = options[key2];
         }
       });
       const encoding = options.encoding || "utf8";
@@ -53977,9 +53977,9 @@ var require_abort = __commonJS({
       Object.keys(state2.jobs).forEach(clean2.bind(state2));
       state2.jobs = {};
     }
-    function clean2(key) {
-      if (typeof this.jobs[key] == "function") {
-        this.jobs[key]();
+    function clean2(key2) {
+      if (typeof this.jobs[key2] == "function") {
+        this.jobs[key2]();
       }
     }
   }
@@ -53992,26 +53992,26 @@ var require_iterate = __commonJS({
     var abort = require_abort();
     module.exports = iterate;
     function iterate(list2, iterator, state2, callback) {
-      var key = state2["keyedList"] ? state2["keyedList"][state2.index] : state2.index;
-      state2.jobs[key] = runJob(iterator, key, list2[key], function(error63, output2) {
-        if (!(key in state2.jobs)) {
+      var key2 = state2["keyedList"] ? state2["keyedList"][state2.index] : state2.index;
+      state2.jobs[key2] = runJob(iterator, key2, list2[key2], function(error63, output2) {
+        if (!(key2 in state2.jobs)) {
           return;
         }
-        delete state2.jobs[key];
+        delete state2.jobs[key2];
         if (error63) {
           abort(state2);
         } else {
-          state2.results[key] = output2;
+          state2.results[key2] = output2;
         }
         callback(error63, state2.results);
       });
     }
-    function runJob(iterator, key, item, callback) {
+    function runJob(iterator, key2, item, callback) {
       var aborter;
       if (iterator.length == 2) {
         aborter = iterator(item, async(callback));
       } else {
-        aborter = iterator(item, key, async(callback));
+        aborter = iterator(item, key2, async(callback));
       }
       return aborter;
     }
@@ -54208,7 +54208,7 @@ var require_form_data = __commonJS({
     var parseUrl2 = __require("url").parse;
     var fs2 = __require("fs");
     var Stream = __require("stream").Stream;
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     var mime = require_mime_types3();
     var asynckit = require_asynckit();
     var setToStringTag = require_es_set_tostringtag();
@@ -54417,7 +54417,7 @@ var require_form_data = __commonJS({
       return Buffer.concat([dataBuffer, Buffer.from(this._lastBoundary())]);
     };
     FormData2.prototype._generateBoundary = function() {
-      this._boundary = "--------------------------" + crypto8.randomBytes(12).toString("hex");
+      this._boundary = "--------------------------" + crypto10.randomBytes(12).toString("hex");
     };
     FormData2.prototype.getLengthSync = function() {
       var knownLength = this._overheadLength + this._valueLength;
@@ -54938,10 +54938,10 @@ var require_agent = __commonJS({
     }
     function omit2(obj, ...keys) {
       const ret = {};
-      let key;
-      for (key in obj) {
-        if (!keys.includes(key)) {
-          ret[key] = obj[key];
+      let key2;
+      for (key2 in obj) {
+        if (!keys.includes(key2)) {
+          ret[key2] = obj[key2];
         }
       }
       return ret;
@@ -55426,8 +55426,8 @@ var require_follow_redirects = __commonJS({
     }
     function spreadUrlObject(urlObject, target) {
       var spread = target || {};
-      for (var key of preservedUrlFields) {
-        spread[key] = urlObject[key];
+      for (var key2 of preservedUrlFields) {
+        spread[key2] = urlObject[key2];
       }
       if (spread.hostname.startsWith("[")) {
         spread.hostname = spread.hostname.slice(1, -1);
@@ -55507,7 +55507,7 @@ var require_axios = __commonJS({
   "node_modules/axios/dist/node/axios.cjs"(exports, module) {
     "use strict";
     var FormData$1 = require_form_data();
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     var url2 = __require("url");
     var HttpsProxyAgent = require_dist5();
     var http = __require("http");
@@ -55725,24 +55725,24 @@ var require_axios = __commonJS({
         }
         const keys = allOwnKeys ? Object.getOwnPropertyNames(obj) : Object.keys(obj);
         const len = keys.length;
-        let key;
+        let key2;
         for (i5 = 0; i5 < len; i5++) {
-          key = keys[i5];
-          fn.call(null, obj[key], key, obj);
+          key2 = keys[i5];
+          fn.call(null, obj[key2], key2, obj);
         }
       }
     }
-    function findKey2(obj, key) {
+    function findKey2(obj, key2) {
       if (isBuffer(obj)) {
         return null;
       }
-      key = key.toLowerCase();
+      key2 = key2.toLowerCase();
       const keys = Object.keys(obj);
       let i5 = keys.length;
       let _key2;
       while (i5-- > 0) {
         _key2 = keys[i5];
-        if (key === _key2.toLowerCase()) {
+        if (key2 === _key2.toLowerCase()) {
           return _key2;
         }
       }
@@ -55760,18 +55760,18 @@ var require_axios = __commonJS({
       } = isContextDefined(this) && this || {};
       const result = {};
       const lowerCaseKeys = caseless ? /* @__PURE__ */ Object.create(null) : null;
-      const assignValue = (val, key) => {
-        if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      const assignValue = (val, key2) => {
+        if (key2 === "__proto__" || key2 === "constructor" || key2 === "prototype") {
           return;
         }
-        let targetKey = key;
-        if (lowerCaseKeys && typeof key === "string") {
-          const lowerKey = key.toLowerCase();
+        let targetKey = key2;
+        if (lowerCaseKeys && typeof key2 === "string") {
+          const lowerKey = key2.toLowerCase();
           const knownKey = lowerCaseKeys[lowerKey];
           if (knownKey !== void 0 && hasOwnProperty(result, knownKey)) {
             targetKey = knownKey;
           } else {
-            lowerCaseKeys[lowerKey] = key;
+            lowerCaseKeys[lowerKey] = key2;
           }
         }
         const existing = hasOwnProperty(result, targetKey) ? result[targetKey] : void 0;
@@ -55807,9 +55807,9 @@ var require_axios = __commonJS({
     var extend2 = (a5, b6, thisArg, {
       allOwnKeys
     } = {}) => {
-      forEach(b6, (val, key) => {
+      forEach(b6, (val, key2) => {
         if (thisArg && isFunction$1(val)) {
-          Object.defineProperty(a5, key, {
+          Object.defineProperty(a5, key2, {
             // Null-proto descriptor so a polluted Object.prototype.get cannot
             // hijack defineProperty's accessor-vs-data resolution.
             __proto__: null,
@@ -55819,7 +55819,7 @@ var require_axios = __commonJS({
             configurable: true
           });
         } else {
-          Object.defineProperty(a5, key, {
+          Object.defineProperty(a5, key2, {
             __proto__: null,
             value: val,
             writable: true,
@@ -55896,9 +55896,9 @@ var require_axios = __commonJS({
         seen.add(source);
         const prototype2 = getPrototypeOf(source);
         if (isPrototypeBoundary(source, prototype2, source === thing)) break;
-        Object.getOwnPropertyNames(source).forEach((key) => {
-          const index = +key;
-          if (Number.isInteger(index) && index >= 0 && index < i5 && String(index) === key && hasOwnProperty(source, key)) {
+        Object.getOwnPropertyNames(source).forEach((key2) => {
+          const index = +key2;
+          if (Number.isInteger(index) && index >= 0 && index < i5 && String(index) === key2 && hasOwnProperty(source, key2)) {
             indexes.add(index);
           }
         });
@@ -56012,9 +56012,9 @@ var require_axios = __commonJS({
               }
             } else {
               target = isArray(source) ? [] : {};
-              forEach(source, (value, key) => {
+              forEach(source, (value, key2) => {
                 const reducedValue = visit2(value);
-                !isUndefined(reducedValue) && (target[key] = reducedValue);
+                !isUndefined(reducedValue) && (target[key2] = reducedValue);
               });
             }
             visited.delete(source);
@@ -56118,25 +56118,25 @@ var require_axios = __commonJS({
     var ignoreDuplicateOf = utils$1.toObjectSet(["age", "authorization", "content-length", "content-type", "etag", "expires", "from", "host", "if-modified-since", "if-unmodified-since", "last-modified", "location", "max-forwards", "proxy-authorization", "referer", "retry-after", "user-agent"]);
     var parseHeaders = (rawHeaders) => {
       const parsed = /* @__PURE__ */ Object.create(null);
-      let key;
+      let key2;
       let val;
       let i5;
       rawHeaders && rawHeaders.split("\n").forEach(function parser(line) {
         i5 = line.indexOf(":");
-        key = line.substring(0, i5).trim().toLowerCase();
+        key2 = line.substring(0, i5).trim().toLowerCase();
         val = line.substring(i5 + 1).trim();
-        const hasKey = utils$1.hasOwnProp(parsed, key);
-        if (!key || hasKey && utils$1.hasOwnProp(ignoreDuplicateOf, key)) {
+        const hasKey = utils$1.hasOwnProp(parsed, key2);
+        if (!key2 || hasKey && utils$1.hasOwnProp(ignoreDuplicateOf, key2)) {
           return;
         }
-        if (key === "set-cookie") {
+        if (key2 === "set-cookie") {
           if (hasKey) {
-            parsed[key].push(val);
+            parsed[key2].push(val);
           } else {
-            parsed[key] = [val];
+            parsed[key2] = [val];
           }
         } else {
-          parsed[key] = hasKey ? parsed[key] + ", " + val : val;
+          parsed[key2] = hasKey ? parsed[key2] + ", " + val : val;
         }
       });
       return parsed;
@@ -56328,9 +56328,9 @@ var require_axios = __commonJS({
           if (!lHeader) {
             return;
           }
-          const key = utils$1.findKey(self2, lHeader);
-          if (!key || self2[key] === void 0 || _rewrite === true || _rewrite === void 0 && self2[key] !== false) {
-            self2[headerSlot(key || _header)] = normalizeValue(_value);
+          const key2 = utils$1.findKey(self2, lHeader);
+          if (!key2 || self2[key2] === void 0 || _rewrite === true || _rewrite === void 0 && self2[key2] !== false) {
+            self2[headerSlot(key2 || _header)] = normalizeValue(_value);
           }
         }
         const setHeaders = (headers, _rewrite) => utils$1.forEach(headers, (_value, _header) => setHeader(_value, _header, _rewrite));
@@ -56339,17 +56339,17 @@ var require_axios = __commonJS({
         } else if (utils$1.isString(header) && (header = header.trim()) && !isValidHeaderName(header)) {
           setHeaders(parseHeaders(header), valueOrRewrite);
         } else if (utils$1.isObject(header) && utils$1.isSafeIterable(header)) {
-          let obj = /* @__PURE__ */ Object.create(null), dest, key;
+          let obj = /* @__PURE__ */ Object.create(null), dest, key2;
           for (const entry of header) {
             if (!utils$1.isArray(entry)) {
               throw new TypeError("Object iterator must return a key-value pair");
             }
-            key = entry[0];
-            if (utils$1.hasOwnProp(obj, key)) {
-              dest = obj[key];
-              obj[key] = utils$1.isArray(dest) ? [...dest, entry[1]] : [dest, entry[1]];
+            key2 = entry[0];
+            if (utils$1.hasOwnProp(obj, key2)) {
+              dest = obj[key2];
+              obj[key2] = utils$1.isArray(dest) ? [...dest, entry[1]] : [dest, entry[1]];
             } else {
-              obj[key] = entry[1];
+              obj[key2] = entry[1];
             }
           }
           setHeaders(obj, valueOrRewrite);
@@ -56361,9 +56361,9 @@ var require_axios = __commonJS({
       get(header, parser) {
         header = normalizeHeader(header);
         if (header) {
-          const key = utils$1.findKey(this, header);
-          if (key) {
-            const value = this[key];
+          const key2 = utils$1.findKey(this, header);
+          if (key2) {
+            const value = this[key2];
             if (!parser) {
               return value;
             }
@@ -56371,7 +56371,7 @@ var require_axios = __commonJS({
               return parseTokens(value);
             }
             if (utils$1.isFunction(parser)) {
-              return parser.call(this, value, key);
+              return parser.call(this, value, key2);
             }
             if (utils$1.isRegExp(parser)) {
               return parser.exec(value);
@@ -56383,8 +56383,8 @@ var require_axios = __commonJS({
       has(header, matcher) {
         header = normalizeHeader(header);
         if (header) {
-          const key = utils$1.findKey(this, header);
-          return !!(key && this[key] !== void 0 && (!matcher || matchHeaderValue(this, this[key], key, matcher)));
+          const key2 = utils$1.findKey(this, header);
+          return !!(key2 && this[key2] !== void 0 && (!matcher || matchHeaderValue(this, this[key2], key2, matcher)));
         }
         return false;
       }
@@ -56394,9 +56394,9 @@ var require_axios = __commonJS({
         function deleteHeader(_header) {
           _header = normalizeHeader(_header);
           if (_header) {
-            const key = utils$1.findKey(self2, _header);
-            if (key && (!matcher || matchHeaderValue(self2, self2[key], key, matcher))) {
-              delete self2[key];
+            const key2 = utils$1.findKey(self2, _header);
+            if (key2 && (!matcher || matchHeaderValue(self2, self2[key2], key2, matcher))) {
+              delete self2[key2];
               deleted = true;
             }
           }
@@ -56413,9 +56413,9 @@ var require_axios = __commonJS({
         let i5 = keys.length;
         let deleted = false;
         while (i5--) {
-          const key = keys[i5];
-          if (!matcher || matchHeaderValue(this, this[key], key, matcher, true)) {
-            delete this[key];
+          const key2 = keys[i5];
+          if (!matcher || matchHeaderValue(this, this[key2], key2, matcher, true)) {
+            delete this[key2];
             deleted = true;
           }
         }
@@ -56425,9 +56425,9 @@ var require_axios = __commonJS({
         const self2 = this;
         const headers = /* @__PURE__ */ Object.create(null);
         utils$1.forEach(this, (value, header) => {
-          const key = utils$1.findKey(headers, header);
-          if (key) {
-            self2[key] = normalizeValue(value);
+          const key2 = utils$1.findKey(headers, header);
+          if (key2) {
+            self2[key2] = normalizeValue(value);
             delete self2[header];
             return;
           }
@@ -56494,8 +56494,8 @@ var require_axios = __commonJS({
     AxiosHeaders.accessor(["Content-Type", "Content-Length", "Accept", "Accept-Encoding", "User-Agent", "Authorization"]);
     utils$1.reduceDescriptors(AxiosHeaders.prototype, ({
       value
-    }, key) => {
-      let mapped = key[0].toUpperCase() + key.slice(1);
+    }, key2) => {
+      let mapped = key2[0].toUpperCase() + key2.slice(1);
       return {
         get: () => value,
         set(headerValue) {
@@ -56544,10 +56544,10 @@ var require_axios = __commonJS({
             return source;
           }
           result = /* @__PURE__ */ Object.create(null);
-          for (const [key, value] of Object.entries(source)) {
-            const reducedValue = lowerKeys.has(key.toLowerCase()) ? REDACTED : visit2(value);
+          for (const [key2, value] of Object.entries(source)) {
+            const reducedValue = lowerKeys.has(key2.toLowerCase()) ? REDACTED : visit2(value);
             if (!utils$1.isUndefined(reducedValue)) {
-              result[key] = reducedValue;
+              result[key2] = reducedValue;
             }
           }
         }
@@ -56701,12 +56701,12 @@ var require_axios = __commonJS({
     function isVisitable(thing) {
       return utils$1.isPlainObject(thing) || utils$1.isArray(thing);
     }
-    function removeBrackets(key) {
-      return utils$1.endsWith(key, "[]") ? key.slice(0, -2) : key;
+    function removeBrackets(key2) {
+      return utils$1.endsWith(key2, "[]") ? key2.slice(0, -2) : key2;
     }
-    function renderKey(path4, key, dots) {
-      if (!path4) return key;
-      return path4.concat(key).map(function each(token, i5) {
+    function renderKey(path4, key2, dots) {
+      if (!path4) return key2;
+      return path4.concat(key2).map(function each(token, i5) {
         token = removeBrackets(token);
         return !dots && i5 ? "[" + token + "]" : token;
       }).join(dots ? "." : "");
@@ -56781,22 +56781,22 @@ var require_axios = __commonJS({
           return currentValue;
         });
       }
-      function defaultVisitor(value, key, path4) {
+      function defaultVisitor(value, key2, path4) {
         let arr = value;
         if (utils$1.isReactNative(formData) && utils$1.isReactNativeBlob(value)) {
-          formData.append(renderKey(path4, key, dots), convertValue(value));
+          formData.append(renderKey(path4, key2, dots), convertValue(value));
           return false;
         }
         if (value && !path4 && typeof value === "object") {
-          if (utils$1.endsWith(key, "{}")) {
-            key = metaTokens ? key : key.slice(0, -2);
+          if (utils$1.endsWith(key2, "{}")) {
+            key2 = metaTokens ? key2 : key2.slice(0, -2);
             value = stringifyWithDepthLimit(value, 1);
-          } else if (utils$1.isArray(value) && isFlatArray(value) || (utils$1.isFileList(value) || utils$1.endsWith(key, "[]")) && (arr = utils$1.toArray(value))) {
-            key = removeBrackets(key);
+          } else if (utils$1.isArray(value) && isFlatArray(value) || (utils$1.isFileList(value) || utils$1.endsWith(key2, "[]")) && (arr = utils$1.toArray(value))) {
+            key2 = removeBrackets(key2);
             arr.forEach(function each(el, index) {
               !(utils$1.isUndefined(el) || el === null) && formData.append(
                 // eslint-disable-next-line no-nested-ternary
-                indexes === true ? renderKey([key], index, dots) : indexes === null ? key : key + "[]",
+                indexes === true ? renderKey([key2], index, dots) : indexes === null ? key2 : key2 + "[]",
                 convertValue(el)
               );
             });
@@ -56806,7 +56806,7 @@ var require_axios = __commonJS({
         if (isVisitable(value)) {
           return true;
         }
-        formData.append(renderKey(path4, key, dots), convertValue(value));
+        formData.append(renderKey(path4, key2, dots), convertValue(value));
         return false;
       }
       const exposedHelpers = Object.assign(predicates, {
@@ -56821,10 +56821,10 @@ var require_axios = __commonJS({
           throw new Error("Circular reference detected in " + path4.join("."));
         }
         stack.push(value);
-        utils$1.forEach(value, function each(el, key) {
-          const result = !(utils$1.isUndefined(el) || el === null) && visitor.call(formData, el, utils$1.isString(key) ? key.trim() : key, path4, exposedHelpers);
+        utils$1.forEach(value, function each(el, key2) {
+          const result = !(utils$1.isUndefined(el) || el === null) && visitor.call(formData, el, utils$1.isString(key2) ? key2.trim() : key2, path4, exposedHelpers);
           if (result === true) {
-            build2(el, path4 ? path4.concat(key) : [key], depth + 1);
+            build2(el, path4 ? path4.concat(key2) : [key2], depth + 1);
           }
         });
         stack.pop();
@@ -57044,18 +57044,18 @@ var require_axios = __commonJS({
     var URLSearchParams2 = url2.URLSearchParams;
     var ALPHA = "abcdefghijklmnopqrstuvwxyz";
     var DIGIT = "0123456789";
-    var ALPHABET = {
+    var ALPHABET2 = {
       DIGIT,
       ALPHA,
       ALPHA_DIGIT: ALPHA + ALPHA.toUpperCase() + DIGIT
     };
-    var generateString = (size = 16, alphabet = ALPHABET.ALPHA_DIGIT) => {
+    var generateString = (size = 16, alphabet = ALPHABET2.ALPHA_DIGIT) => {
       let str = "";
       const {
         length
       } = alphabet;
       const randomValues = new Uint32Array(size);
-      crypto8.randomFillSync(randomValues);
+      crypto10.randomFillSync(randomValues);
       for (let i5 = 0; i5 < size; i5++) {
         str += alphabet[randomValues[i5] % length];
       }
@@ -57068,7 +57068,7 @@ var require_axios = __commonJS({
         FormData: FormData$1,
         Blob: typeof Blob !== "undefined" && Blob || null
       },
-      ALPHABET,
+      ALPHABET: ALPHABET2,
       generateString,
       protocols: ["http", "https", "file", "data"]
     };
@@ -57094,9 +57094,9 @@ var require_axios = __commonJS({
     };
     function toURLEncodedForm(data, options) {
       return toFormData(data, new platform2.classes.URLSearchParams(), {
-        visitor: function(value, key, path4, helpers) {
+        visitor: function(value, key2, path4, helpers) {
           if (platform2.isNode && utils$1.isBuffer(value)) {
-            this.append(key, value.toString("base64"));
+            this.append(key2, value.toString("base64"));
             return false;
           }
           return helpers.defaultVisitor.apply(this, arguments);
@@ -57125,24 +57125,24 @@ var require_axios = __commonJS({
       const keys = Object.keys(arr);
       let i5;
       const len = keys.length;
-      let key;
+      let key2;
       for (i5 = 0; i5 < len; i5++) {
-        key = keys[i5];
-        obj[key] = arr[key];
+        key2 = keys[i5];
+        obj[key2] = arr[key2];
       }
       return obj;
     }
     function normalizeArray(value) {
       if (!utils$1.isArray(value)) return value;
       const keys = Object.keys(value);
-      return keys.length !== value.length || keys.some((key, index) => key !== String(index)) ? arrayToObject(value) : value;
+      return keys.length !== value.length || keys.some((key2, index) => key2 !== String(index)) ? arrayToObject(value) : value;
     }
     function normalizeArrays(obj) {
       const pending = [obj];
       while (pending.length) {
         const target = pending.pop();
-        Object.keys(target).forEach((key) => {
-          const value = target[key] = normalizeArray(target[key]);
+        Object.keys(target).forEach((key2) => {
+          const value = target[key2] = normalizeArray(target[key2]);
           if (utils$1.isArray(value) || utils$1.isPlainObject(value)) {
             pending.push(value);
           }
@@ -57186,7 +57186,7 @@ var require_axios = __commonJS({
       return null;
     }
     var methodList = Object.freeze(["get", "delete", "head", "options", "post", "put", "patch", "purge", "link", "unlink", "query"]);
-    var own2 = (obj, key) => obj != null && utils$1.hasOwnProp(obj, key) ? obj[key] : void 0;
+    var own2 = (obj, key2) => obj != null && utils$1.hasOwnProp(obj, key2) ? obj[key2] : void 0;
     function stringifySafely(rawValue, parser, encoder2) {
       if (utils$1.isString(rawValue)) {
         try {
@@ -57457,8 +57457,8 @@ var require_axios = __commonJS({
         return !hostname3.endsWith(parsedProxyHostname);
       });
     }
-    function getEnv(key) {
-      return process.env[key.toLowerCase()] || process.env[key.toUpperCase()] || "";
+    function getEnv(key2) {
+      return process.env[key2.toLowerCase()] || process.env[key2.toUpperCase()] || "";
     }
     var VERSION = "1.21.1";
     function parseProtocol(url3) {
@@ -57507,9 +57507,9 @@ var require_axios = __commonJS({
         headers.set(formHeaders);
         return;
       }
-      Object.entries(formHeaders || {}).forEach(([key, val]) => {
-        if (FORM_DATA_CONTENT_HEADERS.includes(key.toLowerCase())) {
-          headers.set(key, val);
+      Object.entries(formHeaders || {}).forEach(([key2, val]) => {
+        if (FORM_DATA_CONTENT_HEADERS.includes(key2.toLowerCase())) {
+          headers.set(key2, val);
         }
       });
     }
@@ -58503,9 +58503,9 @@ var require_axios = __commonJS({
       }
     }
     function getTunnelingAgent(agentOptions, userHttpsAgent) {
-      const key = agentOptions.protocol + "//" + agentOptions.hostname + ":" + (agentOptions.port || "") + "#" + (agentOptions.auth || "");
+      const key2 = agentOptions.protocol + "//" + agentOptions.hostname + ":" + (agentOptions.port || "") + "#" + (agentOptions.auth || "");
       const cache5 = userHttpsAgent ? tunnelingAgentCacheUser.get(userHttpsAgent) || tunnelingAgentCacheUser.set(userHttpsAgent, /* @__PURE__ */ new Map()).get(userHttpsAgent) : tunnelingAgentCache;
-      let agent = cache5.get(key);
+      let agent = cache5.get(key2);
       if (agent) return agent;
       const merged = userHttpsAgent && userHttpsAgent.options ? {
         ...userHttpsAgent.options,
@@ -58522,7 +58522,7 @@ var require_axios = __commonJS({
         });
       };
       agent[kAxiosInstalledTunnel] = true;
-      cache5.set(key, agent);
+      cache5.set(key2, agent);
       return agent;
     }
     var supportedProtocols = platform2.protocols.map((protocol) => {
@@ -58610,7 +58610,7 @@ var require_axios = __commonJS({
       }
       if (proxy) {
         const isProxyURL = proxy instanceof URL;
-        const readProxyField = (key) => isProxyURL || utils$1.hasOwnProp(proxy, key) ? proxy[key] : void 0;
+        const readProxyField = (key2) => isProxyURL || utils$1.hasOwnProp(proxy, key2) ? proxy[key2] : void 0;
         const proxyUsername = readProxyField("username");
         const proxyPassword = readProxyField("password");
         let proxyAuth = utils$1.hasOwnProp(proxy, "auth") ? proxy.auth : void 0;
@@ -58783,7 +58783,7 @@ var require_axios = __commonJS({
     };
     var httpAdapter = isHttpAdapterSupported && function httpAdapter2(config3) {
       return wrapAsync(async function dispatchHttpRequest(resolve, reject, onDone) {
-        const own3 = (key) => utils$1.getSafeProp(config3, key);
+        const own3 = (key2) => utils$1.getSafeProp(config3, key2);
         const transitional = own3("transitional") || transitionalDefaults;
         let data = own3("data");
         let lookup = own3("lookup");
@@ -59457,14 +59457,14 @@ var require_axios = __commonJS({
         });
         const keys = Object.keys(value);
         if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) {
-          Object.getOwnPropertySymbols(value).forEach((key) => {
-            const descriptor = Object.getOwnPropertyDescriptor(value, key);
-            if (descriptor && descriptor.enumerable) keys.push(key);
+          Object.getOwnPropertySymbols(value).forEach((key2) => {
+            const descriptor = Object.getOwnPropertyDescriptor(value, key2);
+            if (descriptor && descriptor.enumerable) keys.push(key2);
           });
         }
-        keys.forEach((key) => {
-          if (key === "__proto__" || key === "constructor" || key === "prototype") {
-            const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        keys.forEach((key2) => {
+          if (key2 === "__proto__" || key2 === "constructor" || key2 === "prototype") {
+            const descriptor = Object.getOwnPropertyDescriptor(value, key2);
             if (descriptor && utils$1.hasOwnProp(descriptor, "value")) {
               pending.push({
                 value: descriptor.value
@@ -59472,7 +59472,7 @@ var require_axios = __commonJS({
             }
           } else {
             pending.push({
-              value: value[key]
+              value: value[key2]
             });
           }
         });
@@ -59524,12 +59524,12 @@ var require_axios = __commonJS({
         const baseKeys = new Set(ownEnumerableKeys(base));
         const sourceKeys = new Set(ownEnumerableKeys(source));
         const keys = /* @__PURE__ */ new Set([...baseKeys, ...sourceKeys]);
-        keys.forEach((key) => {
-          if (key === "__proto__" || key === "constructor" || key === "prototype") return;
-          const hasSource = sourceKeys.has(key);
-          const value = hasSource ? source[key] : void 0;
-          const previous = (!hasSource || utils$1.isPlainObject(value)) && baseKeys.has(key) ? base[key] : void 0;
-          target[key] = hasSource ? copy(previous, value) : copy(void 0, previous);
+        keys.forEach((key2) => {
+          if (key2 === "__proto__" || key2 === "constructor" || key2 === "prototype") return;
+          const hasSource = sourceKeys.has(key2);
+          const value = hasSource ? source[key2] : void 0;
+          const previous = (!hasSource || utils$1.isPlainObject(value)) && baseKeys.has(key2) ? base[key2] : void 0;
+          target[key2] = hasSource ? copy(previous, value) : copy(void 0, previous);
         });
       }
       assertParamsAcyclic(result);
@@ -59664,7 +59664,7 @@ var require_axios = __commonJS({
     var readCookie = (name) => cookies.read(name);
     function resolveConfig(config3, readXsrfCookie = readCookie) {
       const newConfig = mergeConfig({}, config3);
-      const own3 = (key) => utils$1.hasOwnProp(newConfig, key) ? newConfig[key] : void 0;
+      const own3 = (key2) => utils$1.hasOwnProp(newConfig, key2) ? newConfig[key2] : void 0;
       const data = own3("data");
       let withXSRFToken = own3("withXSRFToken");
       const xsrfHeaderName = own3("xsrfHeaderName");
@@ -59893,8 +59893,8 @@ var require_axios = __commonJS({
         const sendRequest = () => {
           if (!request) return;
           if ("setRequestHeader" in request) {
-            utils$1.forEach(toByteStringHeaderObject(requestHeaders), function setRequestHeader(val, key) {
-              request.setRequestHeader(key, val);
+            utils$1.forEach(toByteStringHeaderObject(requestHeaders), function setRequestHeader(val, key2) {
+              request.setRequestHeader(key2, val);
             });
           }
           request.send(requestData || null);
@@ -60153,12 +60153,12 @@ var require_axios = __commonJS({
         if (utils$1.isFunction(platform2.generateString)) {
           boundary = "axios-" + platform2.generateString(36, "0123456789abcdef");
         } else {
-          const crypto9 = utils$1.global.crypto;
-          if (!crypto9 || !utils$1.isFunction(crypto9.getRandomValues)) {
+          const crypto11 = utils$1.global.crypto;
+          if (!crypto11 || !utils$1.isFunction(crypto11.getRandomValues)) {
             throw new AxiosError("Random byte generation is not supported", AxiosError.ERR_NOT_SUPPORT);
           }
           const random = new Uint8Array(18);
-          crypto9.getRandomValues(random);
+          crypto11.getRandomValues(random);
           boundary = "axios-" + Array.from(random, (value) => ("0" + value.toString(16)).slice(-2)).join("");
         }
       }
@@ -60319,7 +60319,7 @@ var require_axios = __commonJS({
         } = resolveConfig(config3);
         const hasMaxContentLength = utils$1.isNumber(maxContentLength) && maxContentLength > -1;
         const hasMaxBodyLength = utils$1.isNumber(maxBodyLength) && maxBodyLength > -1;
-        const own3 = (key) => utils$1.hasOwnProp(config3, key) ? config3[key] : void 0;
+        const own3 = (key2) => utils$1.hasOwnProp(config3, key2) ? config3[key2] : void 0;
         let _fetch = envFetch || fetch;
         responseType = responseType ? (responseType + "").toLowerCase() : "text";
         let composedSignal = composeSignals([signal, cancelToken && cancelToken.toAbortSignal()], timeout);
@@ -60447,9 +60447,9 @@ var require_axios = __commonJS({
             credentials: isCredentialsSupported ? withCredentials : void 0
           });
           if (isRequestSupported) {
-            utils$1.forEach(requestDefaults, (value, key) => {
-              if (resolvedOptions[key] === void 0) {
-                resolvedOptions[key] = value;
+            utils$1.forEach(requestDefaults, (value, key2) => {
+              if (resolvedOptions[key2] === void 0) {
+                resolvedOptions[key2] = value;
               }
             });
             if (resolvedOptions.signal === void 0) {
@@ -60572,9 +60572,9 @@ var require_axios = __commonJS({
     var getFetch = (config3) => {
       const env3 = /* @__PURE__ */ Object.create(null);
       const configuredEnv = config3 && utils$1.hasOwnProp(config3, "env") && config3.env;
-      ["fetch", "Request", "Response", "Blob"].forEach((key) => {
-        if (configuredEnv && utils$1.hasOwnProp(configuredEnv, key)) {
-          env3[key] = configuredEnv[key];
+      ["fetch", "Request", "Response", "Blob"].forEach((key2) => {
+        if (configuredEnv && utils$1.hasOwnProp(configuredEnv, key2)) {
+          env3[key2] = configuredEnv[key2];
         }
       });
       const {
@@ -61170,9 +61170,9 @@ var require_axios = __commonJS({
       SslHandshakeFailed: 525,
       InvalidSslCertificate: 526
     };
-    Object.entries(HttpStatusCode).forEach(([key, value]) => {
+    Object.entries(HttpStatusCode).forEach(([key2, value]) => {
       if (HttpStatusCode[value] === void 0) {
-        HttpStatusCode[value] = key;
+        HttpStatusCode[value] = key2;
       }
     });
     function createInstance(defaultConfig) {
@@ -61245,7 +61245,7 @@ var require_razorpay_utils = __commonJS({
         return o4 && "function" == typeof Symbol && o4.constructor === Symbol && o4 !== Symbol.prototype ? "symbol" : typeof o4;
       }, _typeof(o3);
     }
-    var crypto8 = __require("crypto");
+    var crypto10 = __require("crypto");
     function getDateInSecs(date6) {
       return +new Date(date6) / 1e3;
     }
@@ -61270,8 +61270,8 @@ var require_razorpay_utils = __commonJS({
     function normalizeNotes() {
       var notes = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
       var normalizedNotes = {};
-      for (var key in notes) {
-        normalizedNotes["notes[".concat(key, "]")] = notes[key];
+      for (var key2 in notes) {
+        normalizedNotes["notes[".concat(key2, "]")] = notes[key2];
       }
       return normalizedNotes;
     }
@@ -61282,12 +61282,12 @@ var require_razorpay_utils = __commonJS({
       return new Error("\n".concat(summary, "\n") + "Expected(".concat(_typeof(expectedVal), ")\n").concat(prettify(expectedVal), "\n\n") + "Got(".concat(_typeof(gotVal), ")\n").concat(prettify(gotVal)));
     }
     function validateWebhookSignature(body, signature, secret2) {
-      var crypto9 = __require("crypto");
+      var crypto11 = __require("crypto");
       if (!isDefined(body) || !isDefined(signature) || !isDefined(secret2)) {
         throw Error("Invalid Parameters: Please give request body,signature sent in X-Razorpay-Signature header and webhook secret from dashboard as parameters");
       }
       body = body.toString();
-      var expectedSignature = crypto9.createHmac("sha256", secret2).update(body).digest("hex");
+      var expectedSignature = crypto11.createHmac("sha256", secret2).update(body).digest("hex");
       return expectedSignature === signature;
     }
     function validatePaymentVerification() {
@@ -61318,13 +61318,13 @@ var require_razorpay_utils = __commonJS({
       var params = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
       var secret2 = arguments.length > 1 ? arguments[1] : void 0;
       var jsonStr = JSON.stringify(params);
-      return encrypt(jsonStr, secret2);
+      return encrypt2(jsonStr, secret2);
     }
-    function encrypt(dataToEncrypt, secret2) {
+    function encrypt2(dataToEncrypt, secret2) {
       try {
         var keyBytes = Buffer.from(secret2.slice(0, 16), "utf8");
-        var iv = crypto8.randomBytes(12);
-        var cipher = crypto8.createCipheriv("aes-128-gcm", keyBytes, iv);
+        var iv = crypto10.randomBytes(12);
+        var cipher = crypto10.createCipheriv("aes-128-gcm", keyBytes, iv);
         var encryptedData = cipher.update(dataToEncrypt, "utf8");
         encryptedData = Buffer.concat([encryptedData, cipher["final"]()]);
         var authTag = cipher.getAuthTag();
@@ -64362,13 +64362,13 @@ var init_stringUnionSelector = __esm({
       SelectorType3["ENV"] = "env";
       SelectorType3["CONFIG"] = "shared config entry";
     })(SelectorType || (SelectorType = {}));
-    stringUnionSelector = (obj, key, union2, type) => {
-      if (!(key in obj)) {
+    stringUnionSelector = (obj, key2, union2, type) => {
+      if (!(key2 in obj)) {
         return void 0;
       }
-      const value = obj[key].toUpperCase();
+      const value = obj[key2].toUpperCase();
       if (!Object.values(union2).includes(value)) {
-        throw new TypeError(`Cannot load ${type} '${key}'. Expected one of ${Object.values(union2)}, got '${obj[key]}'.`);
+        throw new TypeError(`Cannot load ${type} '${key2}'. Expected one of ${Object.values(union2)}, got '${obj[key2]}'.`);
       }
       return value;
     };
@@ -64922,17 +64922,17 @@ function parseQueryString(querystring) {
   querystring = querystring.replace(/^\?/, "");
   if (querystring) {
     for (const pair of querystring.split("&")) {
-      let [key, value = null] = pair.split("=");
-      key = decodeURIComponent(key);
+      let [key2, value = null] = pair.split("=");
+      key2 = decodeURIComponent(key2);
       if (value) {
         value = decodeURIComponent(value);
       }
-      if (!(key in query)) {
-        query[key] = value;
-      } else if (Array.isArray(query[key])) {
-        query[key].push(value);
+      if (!(key2 in query)) {
+        query[key2] = value;
+      } else if (Array.isArray(query[key2])) {
+        query[key2].push(value);
       } else {
-        query[key] = [query[key], value];
+        query[key2] = [query[key2], value];
       }
     }
   }
@@ -66022,17 +66022,17 @@ var init_memoize = __esm({
 var booleanSelector;
 var init_booleanSelector = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/util-config-provider/booleanSelector.js"() {
-    booleanSelector = (obj, key, type) => {
-      if (!(key in obj)) {
+    booleanSelector = (obj, key2, type) => {
+      if (!(key2 in obj)) {
         return void 0;
       }
-      if (obj[key] === "true") {
+      if (obj[key2] === "true") {
         return true;
       }
-      if (obj[key] === "false") {
+      if (obj[key2] === "false") {
         return false;
       }
-      throw new Error(`Cannot load ${type} "${key}". Expected "true" or "false", got ${obj[key]}.`);
+      throw new Error(`Cannot load ${type} "${key2}". Expected "true" or "false", got ${obj[key2]}.`);
     };
   }
 });
@@ -66041,13 +66041,13 @@ var init_booleanSelector = __esm({
 var numberSelector;
 var init_numberSelector = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/util-config-provider/numberSelector.js"() {
-    numberSelector = (obj, key, type) => {
-      if (!(key in obj)) {
+    numberSelector = (obj, key2, type) => {
+      if (!(key2 in obj)) {
         return void 0;
       }
-      const numberValue = parseInt(obj[key], 10);
+      const numberValue = parseInt(obj[key2], 10);
       if (Number.isNaN(numberValue)) {
-        throw new TypeError(`Cannot load ${type} '${key}'. Expected number, got '${obj[key]}'.`);
+        throw new TypeError(`Cannot load ${type} '${key2}'. Expected number, got '${obj[key2]}'.`);
       }
       return numberValue;
     };
@@ -66155,15 +66155,15 @@ var init_getConfigData = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getConfigData.js"() {
     import_types2 = __toESM(require_dist_cjs());
     init_constants2();
-    getConfigData = (data) => Object.entries(data).filter(([key]) => {
-      const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR);
+    getConfigData = (data) => Object.entries(data).filter(([key2]) => {
+      const indexOfSeparator = key2.indexOf(CONFIG_PREFIX_SEPARATOR);
       if (indexOfSeparator === -1) {
         return false;
       }
-      return Object.values(import_types2.IniSectionType).includes(key.substring(0, indexOfSeparator));
-    }).reduce((acc, [key, value]) => {
-      const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR);
-      const updatedKey = key.substring(0, indexOfSeparator) === import_types2.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
+      return Object.values(import_types2.IniSectionType).includes(key2.substring(0, indexOfSeparator));
+    }).reduce((acc, [key2, value]) => {
+      const indexOfSeparator = key2.indexOf(CONFIG_PREFIX_SEPARATOR);
+      const updatedKey = key2.substring(0, indexOfSeparator) === import_types2.IniSectionType.PROFILE ? key2.substring(indexOfSeparator + 1) : key2;
       acc[updatedKey] = value;
       return acc;
     }, {
@@ -66239,8 +66239,8 @@ var init_parseIni = __esm({
                 currentSubSection = void 0;
               }
               map4[currentSection] = map4[currentSection] || {};
-              const key = currentSubSection ? [currentSubSection, name].join(CONFIG_PREFIX_SEPARATOR) : name;
-              map4[currentSection][key] = value;
+              const key2 = currentSubSection ? [currentSubSection, name].join(CONFIG_PREFIX_SEPARATOR) : name;
+              map4[currentSection][key2] = value;
             }
           }
         }
@@ -66316,7 +66316,7 @@ var init_getSsoSessionData = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSsoSessionData.js"() {
     import_types4 = __toESM(require_dist_cjs());
     init_loadSharedConfigFiles();
-    getSsoSessionData = (data) => Object.entries(data).filter(([key]) => key.startsWith(import_types4.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
+    getSsoSessionData = (data) => Object.entries(data).filter(([key2]) => key2.startsWith(import_types4.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key2, value]) => ({ ...acc, [key2.substring(key2.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
   }
 });
 
@@ -66340,11 +66340,11 @@ var init_mergeConfigFiles = __esm({
     mergeConfigFiles = (...files) => {
       const merged = {};
       for (const file2 of files) {
-        for (const [key, values] of Object.entries(file2)) {
-          if (merged[key] !== void 0) {
-            Object.assign(merged[key], values);
+        for (const [key2, values] of Object.entries(file2)) {
+          if (merged[key2] !== void 0) {
+            Object.assign(merged[key2], values);
           } else {
-            merged[key] = values;
+            merged[key2] = values;
           }
         }
       }
@@ -66823,7 +66823,7 @@ var init_circularReplacer = __esm({
   "node_modules/@smithy/core/dist-es/submodules/client/util-waiter/circularReplacer.js"() {
     getCircularReplacer = () => {
       const seen = /* @__PURE__ */ new WeakSet();
-      return (key, value) => {
+      return (key2, value) => {
         if (typeof value === "object" && value !== null) {
           if (seen.has(value)) {
             return "[Circular]";
@@ -67942,7 +67942,7 @@ function schemaLogFilter(schema, data) {
       return SENSITIVE_STRING;
     }
     if (typeof data === "object") {
-      return Object.fromEntries(Object.entries(data).map(([key, value]) => [key, schemaLogFilter(valueSchema, value)]));
+      return Object.fromEntries(Object.entries(data).map(([key2, value]) => [key2, schemaLogFilter(valueSchema, value)]));
     }
   } else if (ns.isStructSchema() && typeof data === "object") {
     const object2 = data;
@@ -68458,14 +68458,14 @@ var init_get_value_from_text_node = __esm({
     init_transport();
     getValueFromTextNode = (obj) => {
       const textNodeName = "#text";
-      for (const key in obj) {
-        if (!hasOwn(obj, key)) {
+      for (const key2 in obj) {
+        if (!hasOwn(obj, key2)) {
           continue;
         }
-        if (obj[key][textNodeName] !== void 0) {
-          obj[key] = obj[key][textNodeName];
-        } else if (typeof obj[key] === "object" && obj[key] !== null) {
-          obj[key] = getValueFromTextNode(obj[key]);
+        if (obj[key2][textNodeName] !== void 0) {
+          obj[key2] = obj[key2][textNodeName];
+        } else if (typeof obj[key2] === "object" && obj[key2] !== null) {
+          obj[key2] = getValueFromTextNode(obj[key2]);
         }
       }
       return obj;
@@ -68520,15 +68520,15 @@ function map3(arg0, arg1, arg2) {
       instructions = arg1;
     }
   }
-  for (const key in instructions) {
-    if (!hasOwn(instructions, key)) {
+  for (const key2 in instructions) {
+    if (!hasOwn(instructions, key2)) {
       continue;
     }
-    if (!Array.isArray(instructions[key])) {
-      target[key] = instructions[key];
+    if (!Array.isArray(instructions[key2])) {
+      target[key2] = instructions[key2];
       continue;
     }
-    applyInstruction(target, null, instructions, key);
+    applyInstruction(target, null, instructions, key2);
   }
   return target;
 }
@@ -68545,23 +68545,23 @@ var init_object_mapping = __esm({
     };
     take = (source, instructions) => {
       const out = {};
-      for (const key in instructions) {
-        if (!hasOwn(instructions, key)) {
+      for (const key2 in instructions) {
+        if (!hasOwn(instructions, key2)) {
           continue;
         }
-        applyInstruction(out, source, instructions, key);
+        applyInstruction(out, source, instructions, key2);
       }
       return out;
     };
     mapWithFilter = (target, filter, instructions) => {
-      return map3(target, Object.entries(instructions).reduce((_instructions, [key, value]) => {
+      return map3(target, Object.entries(instructions).reduce((_instructions, [key2, value]) => {
         if (Array.isArray(value)) {
-          _instructions[key] = value;
+          _instructions[key2] = value;
         } else {
           if (typeof value === "function") {
-            _instructions[key] = [filter, value()];
+            _instructions[key2] = [filter, value()];
           } else {
-            _instructions[key] = [filter, value];
+            _instructions[key2] = [filter, value];
           }
         }
         return _instructions;
@@ -68637,14 +68637,14 @@ var init_serde_json = __esm({
       }
       if (typeof obj === "object") {
         const target = {};
-        for (const key in obj) {
-          if (!hasOwn(obj, key)) {
+        for (const key2 in obj) {
+          if (!hasOwn(obj, key2)) {
             continue;
           }
-          if (obj[key] == null) {
+          if (obj[key2] == null) {
             continue;
           }
-          target[key] = _json(obj[key]);
+          target[key2] = _json(obj[key2]);
         }
         return target;
       }
@@ -69027,7 +69027,7 @@ var init_getResolvedHostname = __esm({
 var getResolvedPartition;
 var init_getResolvedPartition = __esm({
   "node_modules/@smithy/core/dist-es/submodules/config/config-resolver/regionInfo/getResolvedPartition.js"() {
-    getResolvedPartition = (region, { partitionHash }) => Object.keys(partitionHash || {}).find((key) => partitionHash[key].regions.includes(region)) ?? "aws";
+    getResolvedPartition = (region, { partitionHash }) => Object.keys(partitionHash || {}).find((key2) => partitionHash[key2].regions.includes(region)) ?? "aws";
   }
 });
 
@@ -69644,11 +69644,11 @@ var init_EndpointCache = __esm({
         }
       }
       get(endpointParams, resolver) {
-        const key = this.hash(endpointParams);
-        if (key === false) {
+        const key2 = this.hash(endpointParams);
+        if (key2 === false) {
           return resolver();
         }
-        if (!this.data.has(key)) {
+        if (!this.data.has(key2)) {
           if (this.data.size > this.capacity + 10) {
             const keys = this.data.keys();
             let i5 = 0;
@@ -69660,9 +69660,9 @@ var init_EndpointCache = __esm({
               }
             }
           }
-          this.data.set(key, resolver());
+          this.data.set(key2, resolver());
         }
-        return this.data.get(key);
+        return this.data.get(key2);
       }
       size() {
         return this.data.size;
@@ -72121,14 +72121,14 @@ var init_Sha256Js = __esm({
       outer;
       constructor(secret2) {
         if (secret2) {
-          const key = _Sha256Js.normalizeKey(secret2);
+          const key2 = _Sha256Js.normalizeKey(secret2);
           this.inner = new _Sha256Js();
           this.outer = new _Sha256Js();
           const { inner, outer } = this;
           const pad = new Uint8Array(BLOCK * 2);
           for (let i5 = 0; i5 < BLOCK; ++i5) {
-            pad[i5] = 54 ^ key[i5];
-            pad[i5 + BLOCK] = 92 ^ key[i5];
+            pad[i5] = 54 ^ key2[i5];
+            pad[i5 + BLOCK] = 92 ^ key2[i5];
           }
           inner.update(pad.subarray(0, BLOCK));
           outer.update(pad.subarray(BLOCK));
@@ -72207,21 +72207,21 @@ var init_Sha256Js = __esm({
         return out;
       }
       static normalizeKey(secret2) {
-        const key = toUint8Array(secret2);
-        if (key.byteLength > BLOCK) {
+        const key2 = toUint8Array(secret2);
+        if (key2.byteLength > BLOCK) {
           const h5 = new _Sha256Js();
-          h5.update(key);
+          h5.update(key2);
           const out = h5.digestSync();
           const padded = new Uint8Array(BLOCK);
           padded.set(out);
           return padded;
         }
-        if (key.byteLength < BLOCK) {
+        if (key2.byteLength < BLOCK) {
           const padded = new Uint8Array(BLOCK);
-          padded.set(key);
+          padded.set(key2);
           return padded;
         }
-        return key;
+        return key2;
       }
       hashBuffer() {
         this.hashBufferWith(this.state, this.buffer);
@@ -72449,16 +72449,16 @@ var init_Sha256WebCrypto = __esm({
         if (subtle) {
           if (this.secret) {
             this.finished = true;
-            const key = await subtle.importKey("raw", this.secret, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-            const sig = await subtle.sign("HMAC", key, data);
+            const key2 = await subtle.importKey("raw", this.secret, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+            const sig = await subtle.sign("HMAC", key2, data);
             return new Uint8Array(sig);
           }
           const hash3 = await subtle.digest("SHA-256", data);
           return new Uint8Array(hash3);
         }
-        const sha256 = new Sha256Js(this.secret);
-        sha256.update(data);
-        return sha256.digest();
+        const sha2562 = new Sha256Js(this.secret);
+        sha2562.update(data);
+        return sha2562.digest();
       }
       reset() {
         this.pending = [];
@@ -73289,12 +73289,12 @@ var init_EventStreamSerde = __esm({
             };
           }
           let unionMember = "";
-          for (const key in event) {
-            if (!hasOwn(event, key)) {
+          for (const key2 in event) {
+            if (!hasOwn(event, key2)) {
               continue;
             }
-            if (key !== "__type") {
-              unionMember = key;
+            if (key2 !== "__type") {
+              unionMember = key2;
               break;
             }
           }
@@ -73319,12 +73319,12 @@ var init_EventStreamSerde = __esm({
         const initialResponseMarker = /* @__PURE__ */ Symbol("initialResponseMarker");
         const asyncIterable = marshaller.deserialize(response.body, async (event) => {
           let unionMember = "";
-          for (const key in event) {
-            if (!hasOwn(event, key)) {
+          for (const key2 in event) {
+            if (!hasOwn(event, key2)) {
               continue;
             }
-            if (key !== "__type") {
-              unionMember = key;
+            if (key2 !== "__type") {
+              unionMember = key2;
               break;
             }
           }
@@ -73389,11 +73389,11 @@ var init_EventStreamSerde = __esm({
           if (!responseSchema) {
             throw new Error("@smithy::core/protocols - initial-response event encountered in event stream but no response schema given.");
           }
-          for (const key in firstEvent.value) {
-            if (!hasOwn(firstEvent.value, key)) {
+          for (const key2 in firstEvent.value) {
+            if (!hasOwn(firstEvent.value, key2)) {
               continue;
             }
-            initialResponseContainer[key] = firstEvent.value[key];
+            initialResponseContainer[key2] = firstEvent.value[key2];
           }
         }
         return {
@@ -73781,8 +73781,8 @@ var init_HttpBindingProtocol = __esm({
           if (method) {
             request.method = method;
             request.path = request.path === "/" ? path3 : request.path + path3;
-            for (const [key, value] of staticQuery) {
-              query[key] = value;
+            for (const [key2, value] of staticQuery) {
+              query[key2] = value;
             }
           }
         }
@@ -73847,12 +73847,12 @@ var init_HttpBindingProtocol = __esm({
               headers[wireName] = serialized;
             }
           } else if (location === 39) {
-            for (const key in inputMemberValue) {
-              if (!hasOwn(inputMemberValue, key)) {
+            for (const key2 in inputMemberValue) {
+              if (!hasOwn(inputMemberValue, key2)) {
                 continue;
               }
-              const amalgam = wireName + key;
-              headers[amalgam.toLowerCase()] = this.serializeHttpValue(collectionValue, inputMemberValue[key], 38, directSerializer, directSerializer ? collectionValue[0] : [collectionValue[0], { httpHeader: amalgam }]);
+              const amalgam = wireName + key2;
+              headers[amalgam.toLowerCase()] = this.serializeHttpValue(collectionValue, inputMemberValue[key2], 38, directSerializer, directSerializer ? collectionValue[0] : [collectionValue[0], { httpHeader: amalgam }]);
             }
           } else if ((location & 62) === 34) {
             this.serializeQuery(value, inputMemberValue, wireName, query, directSerializer);
@@ -73880,18 +73880,18 @@ var init_HttpBindingProtocol = __esm({
         const [ns, flags, collectionValue] = value;
         const traits = directSerializer ? void 0 : ns.getMergedTraits();
         if (wireName === void 0) {
-          for (const key in data) {
-            if (!hasOwn(data, key) || key in query) {
+          for (const key2 in data) {
+            if (!hasOwn(data, key2) || key2 in query) {
               continue;
             }
             if (!directSerializer) {
               Object.assign(collectionValue[0].getMergedTraits(), {
                 ...traits,
-                httpQuery: key,
+                httpQuery: key2,
                 httpQueryParams: void 0
               });
             }
-            this.serializeQuery(collectionValue, data[key], key, query, directSerializer);
+            this.serializeQuery(collectionValue, data[key2], key2, query, directSerializer);
           }
           return;
         }
@@ -74652,8 +74652,8 @@ var init_httpExtensionConfiguration = __esm({
         httpHandler() {
           return runtimeConfig.requestHandler;
         },
-        updateHttpClientConfig(key, value) {
-          runtimeConfig.requestHandler?.updateHttpClientConfig(key, value);
+        updateHttpClientConfig(key2, value) {
+          runtimeConfig.requestHandler?.updateHttpClientConfig(key2, value);
         },
         httpHandlerConfigs() {
           return runtimeConfig.requestHandler.httpHandlerConfigs();
@@ -74733,15 +74733,15 @@ var init_escape_uri_path = __esm({
 // node_modules/@smithy/core/dist-es/submodules/protocols/querystring-builder/buildQueryString.js
 function buildQueryString(query) {
   const parts = [];
-  for (let key of Object.keys(query).sort()) {
-    const value = query[key];
-    key = escapeUri(key);
+  for (let key2 of Object.keys(query).sort()) {
+    const value = query[key2];
+    key2 = escapeUri(key2);
     if (Array.isArray(value)) {
       for (let i5 = 0, iLen = value.length; i5 < iLen; i5++) {
-        parts.push(`${key}=${escapeUri(value[i5])}`);
+        parts.push(`${key2}=${escapeUri(value[i5])}`);
       }
     } else {
-      let qsEntry = key;
+      let qsEntry = key2;
       if (value || typeof value === "string") {
         qsEntry += `=${escapeUri(value)}`;
       }
@@ -74785,8 +74785,8 @@ var init_UnionSerde = __esm({
         set2.delete("__type");
         this.keys = set2;
       }
-      mark(key) {
-        this.keys.delete(key);
+      mark(key2) {
+        this.keys.delete(key2);
       }
       hasUnknown() {
         return this.keys.size === 1 && Object.keys(this.to).length === 0;
@@ -74825,7 +74825,7 @@ var init_detectBufferParsing = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/protocols/json/jsonReviver.js
-function jsonReviver(key, value, context) {
+function jsonReviver(key2, value, context) {
   if (context?.source) {
     const numericString = context.source;
     if (typeof value === "number") {
@@ -75044,7 +75044,7 @@ var init_parseJsonBody = __esm({
       value.message = value.message ?? value.Message;
       return value;
     };
-    findKey = (object2, key) => Object.keys(object2).find((k5) => k5.toLowerCase() === key.toLowerCase());
+    findKey = (object2, key2) => Object.keys(object2).find((k5) => k5.toLowerCase() === key2.toLowerCase());
     sanitizeErrorCode = (rawValue) => {
       let cleanValue = rawValue;
       if (typeof cleanValue === "number") {
@@ -76257,7 +76257,7 @@ var init_jsonReplacer = __esm({
           throw new Error("@aws-sdk/core/protocols - JsonReplacer exhausted.");
         }
         this.stage = 1;
-        return (key, value) => {
+        return (key2, value) => {
           if (value instanceof NumericValue) {
             const v = `${NUMERIC_CONTROL_CHAR + "nv" + this.counter++}_` + value.string;
             this.values.set(`"${v}"`, value.string);
@@ -76283,8 +76283,8 @@ var init_jsonReplacer = __esm({
         if (this.counter === 0) {
           return json2;
         }
-        for (const [key, value] of this.values) {
-          json2 = json2.replace(key, value);
+        for (const [key2, value] of this.values) {
+          json2 = json2.replace(key2, value);
         }
         return json2;
       }
@@ -76736,8 +76736,8 @@ var init_invoke_store = __esm({
     }
     InvokeStoreBase = class {
       static PROTECTED_KEYS = PROTECTED_KEYS;
-      isProtectedKey(key) {
-        return Object.values(PROTECTED_KEYS).includes(key);
+      isProtectedKey(key2) {
+        return Object.values(PROTECTED_KEYS).includes(key2);
       }
       getRequestId() {
         return this.get(PROTECTED_KEYS.REQUEST_ID) ?? "-";
@@ -76766,15 +76766,15 @@ var init_invoke_store = __esm({
       hasContext() {
         return this.currentContext !== void 0;
       }
-      get(key) {
-        return this.currentContext?.[key];
+      get(key2) {
+        return this.currentContext?.[key2];
       }
-      set(key, value) {
-        if (this.isProtectedKey(key)) {
-          throw new Error(`Cannot modify protected Lambda context field: ${String(key)}`);
+      set(key2, value) {
+        if (this.isProtectedKey(key2)) {
+          throw new Error(`Cannot modify protected Lambda context field: ${String(key2)}`);
         }
         this.currentContext = this.currentContext || {};
-        this.currentContext[key] = value;
+        this.currentContext[key2] = value;
       }
       run(context, fn) {
         this.currentContext = context;
@@ -76795,18 +76795,18 @@ var init_invoke_store = __esm({
       hasContext() {
         return this.als.getStore() !== void 0;
       }
-      get(key) {
-        return this.als.getStore()?.[key];
+      get(key2) {
+        return this.als.getStore()?.[key2];
       }
-      set(key, value) {
-        if (this.isProtectedKey(key)) {
-          throw new Error(`Cannot modify protected Lambda context field: ${String(key)}`);
+      set(key2, value) {
+        if (this.isProtectedKey(key2)) {
+          throw new Error(`Cannot modify protected Lambda context field: ${String(key2)}`);
         }
         const store = this.als.getStore();
         if (!store) {
           throw new Error("No context available");
         }
-        store[key] = value;
+        store[key2] = value;
       }
       run(context, fn) {
         return this.als.run(context, fn);
@@ -77202,13 +77202,13 @@ var init_DefaultIdentityProviderConfig = __esm({
     DefaultIdentityProviderConfig = class {
       authSchemes = /* @__PURE__ */ new Map();
       constructor(config3) {
-        for (const key in config3) {
-          if (!hasOwn(config3, key)) {
+        for (const key2 in config3) {
+          if (!hasOwn(config3, key2)) {
             continue;
           }
-          const value = config3[key];
+          const value = config3[key2];
           if (value !== void 0) {
-            this.authSchemes.set(key, value);
+            this.authSchemes.set(key2, value);
           }
         }
       }
@@ -78613,7 +78613,7 @@ var init_StandardRetryStrategy2 = __esm({
       if (!HttpResponse.isInstance(response)) {
         return;
       }
-      const retryAfterHeaderName = Object.keys(response.headers).find((key) => key.toLowerCase() === "retry-after");
+      const retryAfterHeaderName = Object.keys(response.headers).find((key2) => key2.toLowerCase() === "retry-after");
       if (!retryAfterHeaderName) {
         return;
       }
@@ -78871,8 +78871,8 @@ async function checkFeatures(context, config3, args) {
     if (credentials.accountId) {
       setFeature(context, "RESOLVED_ACCOUNT_ID", "T");
     }
-    for (const [key, value] of Object.entries(credentials.$source ?? {})) {
-      setFeature(context, key, value);
+    for (const [key2, value] of Object.entries(credentials.$source ?? {})) {
+      setFeature(context, key2, value);
     }
   }
 }
@@ -78902,8 +78902,8 @@ var init_constants7 = __esm({
 // node_modules/@aws-sdk/core/dist-es/submodules/client/middleware-user-agent/encode-features.js
 function encodeFeatures(features) {
   let buffer = "";
-  for (const key in features) {
-    const val = features[key];
+  for (const key2 in features) {
+    const val = features[key2];
     if (buffer.length + val.length + 1 <= BYTE_LIMIT) {
       if (buffer.length) {
         buffer += "," + val;
@@ -79479,8 +79479,8 @@ var init_bowser = __esm({
         if (Object.assign) return Object.assign.apply(Object, [obj].concat(assigners));
         var _loop = function _loop2() {
           var assigner = assigners[i5];
-          if (typeof assigner === "object" && assigner !== null) Object.keys(assigner).forEach(function(key) {
-            result[key] = assigner[key];
+          if (typeof assigner === "object" && assigner !== null) Object.keys(assigner).forEach(function(key2) {
+            result[key2] = assigner[key2];
           });
         };
         for (i5 = 0, l3 = assigners.length; i5 < l3; i5 += 1) _loop();
@@ -81053,13 +81053,13 @@ var init_bowser = __esm({
         var platformsAndOSCounter = 0;
         var browsers = {};
         var browsersCounter = 0;
-        Object.keys(checkTree).forEach(function(key) {
-          var currentDefinition = checkTree[key];
+        Object.keys(checkTree).forEach(function(key2) {
+          var currentDefinition = checkTree[key2];
           if (typeof currentDefinition === "string" || Array.isArray(currentDefinition)) {
-            browsers[key] = currentDefinition;
+            browsers[key2] = currentDefinition;
             browsersCounter += 1;
           } else if (typeof currentDefinition === "object") {
-            platformsAndOSes[key] = currentDefinition;
+            platformsAndOSes[key2] = currentDefinition;
             platformsAndOSCounter += 1;
           }
         });
@@ -82362,19 +82362,19 @@ var init_S3ExpressIdentityCache = __esm({
       constructor(data = {}) {
         this.data = data;
       }
-      get(key) {
-        const entry = this.data[key];
+      get(key2) {
+        const entry = this.data[key2];
         if (!entry) {
           return;
         }
         return entry;
       }
-      set(key, entry) {
-        this.data[key] = entry;
+      set(key2, entry) {
+        this.data[key2] = entry;
         return entry;
       }
-      delete(key) {
-        delete this.data[key];
+      delete(key2) {
+        delete this.data[key2];
       }
       clear() {
         this.data = {};
@@ -82385,13 +82385,13 @@ var init_S3ExpressIdentityCache = __esm({
           return;
         }
         const data = this.data;
-        for (const key in data) {
-          const entry = data[key];
+        for (const key2 in data) {
+          const entry = data[key2];
           if (!entry.isRefreshing) {
             const credential = await entry.identity;
             if (credential.expiration) {
-              if (credential.expiration.getTime() < now && data[key] === entry) {
-                delete data[key];
+              if (credential.expiration.getTime() < now && data[key2] === entry) {
+                delete data[key2];
               }
             }
           }
@@ -82501,8 +82501,8 @@ var init_s3Configuration = __esm({
         useAccelerateEndpoint: useAccelerateEndpoint ?? false,
         disableMultiregionAccessPoints: disableMultiregionAccessPoints ?? false,
         followRegionRedirects: followRegionRedirects ?? false,
-        s3ExpressIdentityProvider: s3ExpressIdentityProvider ?? new S3ExpressIdentityProviderImpl(async (key) => s3ClientProvider().send(new CreateSessionCommandCtor({
-          Bucket: key
+        s3ExpressIdentityProvider: s3ExpressIdentityProvider ?? new S3ExpressIdentityProviderImpl(async (key2) => s3ClientProvider().send(new CreateSessionCommandCtor({
+          Bucket: key2
         }))),
         bucketEndpoint: bucketEndpoint ?? false,
         expectContinueHeader: expectContinueHeader ?? 2097152
@@ -82730,23 +82730,23 @@ var require_dist_cjs2 = __commonJS({
     var getCanonicalQuery = ({ query = {} }) => {
       const keys = [];
       const serialized = {};
-      for (const key in query) {
-        if (!hasOwn2(query, key)) {
+      for (const key2 in query) {
+        if (!hasOwn2(query, key2)) {
           continue;
         }
-        if (key.toLowerCase() === SIGNATURE_HEADER) {
+        if (key2.toLowerCase() === SIGNATURE_HEADER) {
           continue;
         }
-        const encodedKey = escapeUri2(key);
+        const encodedKey = escapeUri2(key2);
         keys.push(encodedKey);
-        const value = query[key];
+        const value = query[key2];
         if (typeof value === "string") {
           serialized[encodedKey] = `${encodedKey}=${escapeUri2(value)}`;
         } else if (Array.isArray(value)) {
           serialized[encodedKey] = value.slice(0).reduce((encoded, value2) => encoded.concat([`${encodedKey}=${escapeUri2(value2)}`]), []).sort().join("&");
         }
       }
-      return keys.sort().map((key) => serialized[key]).filter((serialized2) => serialized2).join("&");
+      return keys.sort().map((key2) => serialized[key2]).filter((serialized2) => serialized2).join("&");
     };
     var iso8601 = (time4) => toDate(time4).toISOString().replace(/\.\d{3}Z$/, "Z");
     var toDate = (time4) => {
@@ -82768,9 +82768,9 @@ var require_dist_cjs2 = __commonJS({
       sha256;
       uriEscapePath;
       applyChecksum;
-      constructor({ applyChecksum, credentials, region, service, sha256, uriEscapePath = true }) {
+      constructor({ applyChecksum, credentials, region, service, sha256: sha2562, uriEscapePath = true }) {
         this.service = service;
-        this.sha256 = sha256;
+        this.sha256 = sha2562;
         this.uriEscapePath = uriEscapePath;
         this.applyChecksum = typeof applyChecksum === "boolean" ? applyChecksum : true;
         this.regionProvider = normalizeProvider3(region);
@@ -82837,7 +82837,7 @@ ${toHex2(hashedRequest)}`;
     var cacheQueue = [];
     var createScope = (shortDate, region, service) => `${shortDate}/${region}/${service}/${KEY_TYPE_IDENTIFIER}`;
     var getSigningKey = async (sha256Constructor, credentials, shortDate, region, service) => {
-      const credsHash = await hmac2(sha256Constructor, credentials.secretAccessKey, credentials.accessKeyId);
+      const credsHash = await hmac3(sha256Constructor, credentials.secretAccessKey, credentials.accessKeyId);
       const cacheKey = `${shortDate}:${region}:${service}:${toHex2(credsHash)}:${credentials.sessionToken}`;
       if (cacheKey in signingKeyCache) {
         return signingKeyCache[cacheKey];
@@ -82846,11 +82846,11 @@ ${toHex2(hashedRequest)}`;
       while (cacheQueue.length > MAX_CACHE_SIZE) {
         delete signingKeyCache[cacheQueue.shift()];
       }
-      let key = `AWS4${credentials.secretAccessKey}`;
+      let key2 = `AWS4${credentials.secretAccessKey}`;
       for (const signable of [shortDate, region, service, KEY_TYPE_IDENTIFIER]) {
-        key = await hmac2(sha256Constructor, key, signable);
+        key2 = await hmac3(sha256Constructor, key2, signable);
       }
-      return signingKeyCache[cacheKey] = key;
+      return signingKeyCache[cacheKey] = key2;
     };
     var clearCredentialCache = () => {
       cacheQueue.length = 0;
@@ -82858,7 +82858,7 @@ ${toHex2(hashedRequest)}`;
         delete signingKeyCache[cacheKey];
       });
     };
-    var hmac2 = (ctor, secret2, data) => {
+    var hmac3 = (ctor, secret2, data) => {
       const hash3 = new ctor(secret2);
       hash3.update(toUint8Array2(data));
       return hash3.digest();
@@ -82944,13 +82944,13 @@ ${toHex2(hashedRequest)}`;
     };
     var SignatureV42 = class extends SignatureV4Base {
       headerFormatter = new HeaderFormatter();
-      constructor({ applyChecksum, credentials, region, service, sha256, uriEscapePath = true }) {
+      constructor({ applyChecksum, credentials, region, service, sha256: sha2562, uriEscapePath = true }) {
         super({
           applyChecksum,
           credentials,
           region,
           service,
-          sha256,
+          sha256: sha2562,
           uriEscapePath
         });
       }
@@ -84169,8 +84169,8 @@ var init_UnionSerde2 = __esm({
         set2.delete("__type");
         this.keys = set2;
       }
-      mark(key) {
-        this.keys.delete(key);
+      mark(key2) {
+        this.keys.delete(key2);
       }
       hasUnknown() {
         return this.keys.size === 1 && Object.keys(this.to).length === 0;
@@ -84219,7 +84219,7 @@ var init_XmlShapeDeserializer = __esm({
         this.serdeContext = serdeContext;
         this.stringDeserializer.setSerdeContext(serdeContext);
       }
-      read(schema, bytes, key) {
+      read(schema, bytes, key2) {
         const ns = NormalizedSchema.of(schema);
         const memberSchemas = ns.getMemberSchemas();
         const isEventPayload = ns.isStructSchema() && ns.isMemberSchema() && !!Object.values(memberSchemas).find((memberNs) => {
@@ -84238,7 +84238,7 @@ var init_XmlShapeDeserializer = __esm({
         }
         const xmlString = (this.serdeContext?.utf8Encoder ?? toUtf8)(bytes);
         const parsedObject = this.parseXml(xmlString);
-        return this.readSchema(schema, key ? parsedObject[key] : parsedObject);
+        return this.readSchema(schema, key2 ? parsedObject[key2] : parsedObject);
       }
       readSchema(_schema, value) {
         const ns = NormalizedSchema.of(_schema);
@@ -84281,12 +84281,12 @@ var init_XmlShapeDeserializer = __esm({
             const keyProperty = keyNs.getMergedTraits().xmlName ?? "key";
             const valueProperty = memberNs.getMergedTraits().xmlName ?? "value";
             for (const entry of entries) {
-              const key = entry[keyProperty];
+              const key2 = entry[keyProperty];
               const value2 = entry[valueProperty];
-              if (key === "__proto__") {
+              if (key2 === "__proto__") {
                 writeKey2(buffer);
               }
-              buffer[key] = this.readSchema(memberNs, value2);
+              buffer[key2] = this.readSchema(memberNs, value2);
             }
             return buffer;
           }
@@ -84338,10 +84338,10 @@ var init_XmlShapeDeserializer = __esm({
             throw e5;
           }
           const textNodeName = "#text";
-          const key = Object.keys(parsedObj)[0];
-          const parsedObjToReturn = parsedObj[key];
+          const key2 = Object.keys(parsedObj)[0];
+          const parsedObjToReturn = parsedObj[key2];
           if (parsedObjToReturn[textNodeName]) {
-            parsedObjToReturn[key] = parsedObjToReturn[textNodeName];
+            parsedObjToReturn[key2] = parsedObjToReturn[textNodeName];
             delete parsedObjToReturn[textNodeName];
           }
           return getValueFromTextNode(parsedObjToReturn);
@@ -84445,8 +84445,8 @@ var init_QueryShapeSerializer = __esm({
                 }
                 const traits = member2.getMergedTraits();
                 const suffix = this.getKey("member", traits.xmlName, traits.ec2QueryName);
-                const key = flat ? `${prefix}${i5}` : `${prefix}${suffix}.${i5}`;
-                this.write(member2, item, key);
+                const key2 = flat ? `${prefix}${i5}` : `${prefix}${suffix}.${i5}`;
+                this.write(member2, item, key2);
                 ++i5;
               }
             }
@@ -84464,11 +84464,11 @@ var init_QueryShapeSerializer = __esm({
               }
               const keyTraits = keySchema.getMergedTraits();
               const keySuffix = this.getKey("key", keyTraits.xmlName, keyTraits.ec2QueryName);
-              const key = flat ? `${prefix}${i5}.${keySuffix}` : `${prefix}entry.${i5}.${keySuffix}`;
+              const key2 = flat ? `${prefix}${i5}.${keySuffix}` : `${prefix}entry.${i5}.${keySuffix}`;
               const valTraits = memberSchema.getMergedTraits();
               const valueSuffix = this.getKey("value", valTraits.xmlName, valTraits.ec2QueryName);
               const valueKey = flat ? `${prefix}${i5}.${valueSuffix}` : `${prefix}entry.${i5}.${valueSuffix}`;
-              this.write(keySchema, k5, key);
+              this.write(keySchema, k5, key2);
               this.write(memberSchema, v, valueKey);
               ++i5;
             }
@@ -84482,16 +84482,16 @@ var init_QueryShapeSerializer = __esm({
               }
               const traits = member2.getMergedTraits();
               const suffix = this.getKey(memberName, traits.xmlName, traits.ec2QueryName, "struct");
-              const key = `${prefix}${suffix}`;
-              this.write(member2, value[memberName], key);
+              const key2 = `${prefix}${suffix}`;
+              this.write(member2, value[memberName], key2);
               didWriteMember = true;
             }
             if (!didWriteMember && ns.isUnionSchema()) {
               const { $unknown } = value;
               if (Array.isArray($unknown)) {
                 const [k5, v] = $unknown;
-                const key = `${prefix}${k5}`;
-                this.write(15, v, key);
+                const key2 = `${prefix}${k5}`;
+                this.write(15, v, key2);
               }
             }
           }
@@ -84513,17 +84513,17 @@ var init_QueryShapeSerializer = __esm({
         if (ec2 && ec2QueryName) {
           return ec2QueryName;
         }
-        const key = xmlName ?? memberName;
+        const key2 = xmlName ?? memberName;
         if (capitalizeKeys && keySource === "struct") {
-          return key[0].toUpperCase() + key.slice(1);
+          return key2[0].toUpperCase() + key2.slice(1);
         }
-        return key;
+        return key2;
       }
-      writeKey(key) {
-        if (key.endsWith(".")) {
-          key = key.slice(0, key.length - 1);
+      writeKey(key2) {
+        if (key2.endsWith(".")) {
+          key2 = key2.slice(0, key2.length - 1);
         }
-        this.buffer += `&${extendedEncodeURIComponent(key)}=`;
+        this.buffer += `&${extendedEncodeURIComponent(key2)}=`;
       }
       writeValue(value) {
         this.buffer += extendedEncodeURIComponent(value);
@@ -84847,8 +84847,8 @@ var init_XmlShapeSerializer = __esm({
         const sparse = !!mapValueTraits.sparse;
         const flat = !!mapTraits.xmlFlattened;
         const [xmlnsAttr, xmlns] = this.getXmlnsAttribute(mapMember, parentXmlns);
-        const addKeyValue = (entry, key, val) => {
-          const keyNode = import_xml_builder2.XmlNode.of(keyTag, key);
+        const addKeyValue = (entry, key2, val) => {
+          const keyNode = import_xml_builder2.XmlNode.of(keyTag, key2);
           const [keyXmlnsAttr, keyXmlns] = this.getXmlnsAttribute(mapKeySchema, xmlns);
           if (keyXmlns) {
             keyNode.addAttribute(keyXmlnsAttr, keyXmlns);
@@ -84867,11 +84867,11 @@ var init_XmlShapeSerializer = __esm({
           entry.addChildNode(valueNode);
         };
         if (flat) {
-          for (const key in map4) {
-            const val = map4[key];
+          for (const key2 in map4) {
+            const val = map4[key2];
             if (sparse || val != null) {
               const entry = import_xml_builder2.XmlNode.of(mapTraits.xmlName ?? mapMember.getMemberName());
-              addKeyValue(entry, key, val);
+              addKeyValue(entry, key2, val);
               container.addChildNode(entry);
             }
           }
@@ -84884,11 +84884,11 @@ var init_XmlShapeSerializer = __esm({
             }
             container.addChildNode(mapNode);
           }
-          for (const key in map4) {
-            const val = map4[key];
+          for (const key2 in map4) {
+            const val = map4[key2];
             if (sparse || val != null) {
               const entry = import_xml_builder2.XmlNode.of("entry");
-              addKeyValue(entry, key, val);
+              addKeyValue(entry, key2, val);
               (containerIsMap ? container : mapNode).addChildNode(entry);
             }
           }
@@ -85051,10 +85051,10 @@ var init_AwsRestXmlProtocol = __esm({
         const errorIdentifier = loadRestXmlErrorCode(response, dataObject) ?? "Unknown";
         this.mixin.compose(this.compositeErrorRegistry, errorIdentifier, this.options.defaultNamespace);
         if (dataObject.Error && typeof dataObject.Error === "object") {
-          for (const key of Object.keys(dataObject.Error)) {
-            dataObject[key] = dataObject.Error[key];
-            if (key.toLowerCase() === "message") {
-              dataObject.message = dataObject.Error[key];
+          for (const key2 of Object.keys(dataObject.Error)) {
+            dataObject[key2] = dataObject.Error[key2];
+            if (key2.toLowerCase() === "message") {
+              dataObject.message = dataObject.Error[key2];
             }
           }
         }
@@ -86077,7 +86077,7 @@ var init_resolveAwsSdkSigV4Config = __esm({
         configurable: true
       });
       config3.credentials = inputCredentials;
-      const { signingEscapePath = true, systemClockOffset = config3.systemClockOffset || 0, sha256 } = config3;
+      const { signingEscapePath = true, systemClockOffset = config3.systemClockOffset || 0, sha256: sha2562 } = config3;
       let signer;
       if (config3.signer) {
         signer = normalizeProvider2(config3.signer);
@@ -86097,7 +86097,7 @@ var init_resolveAwsSdkSigV4Config = __esm({
             credentials: config3.credentials,
             region: config3.signingRegion,
             service: config3.signingName,
-            sha256,
+            sha256: sha2562,
             uriEscapePath: signingEscapePath
           };
           const SignerCtor = config3.signerConstructor || import_signature_v4.SignatureV4;
@@ -86120,7 +86120,7 @@ var init_resolveAwsSdkSigV4Config = __esm({
             credentials: config3.credentials,
             region: config3.signingRegion,
             service: config3.signingName,
-            sha256,
+            sha256: sha2562,
             uriEscapePath: signingEscapePath
           };
           const SignerCtor = config3.signerConstructor || import_signature_v4.SignatureV4;
@@ -86985,22 +86985,22 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
           });
         });
       }
-      updateHttpClientConfig(key, value) {
+      updateHttpClientConfig(key2, value) {
         this.config = void 0;
         this.configProvider = this.configProvider.then((config3) => {
-          switch (key) {
+          switch (key2) {
             case /* @__PURE__ */ Symbol.for("logger"):
-              key = "logger";
+              key2 = "logger";
               value = config3.logger ?? value;
               break;
             case /* @__PURE__ */ Symbol.for("@smithy/defaultSocketTimeout"):
-              key = "defaultSocketTimeout";
+              key2 = "defaultSocketTimeout";
               value = resolveDefaultSocketTimeout(config3) ?? value;
               break;
           }
           return {
             ...config3,
-            [key]: value
+            [key2]: value
           };
         });
       }
@@ -87434,18 +87434,18 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
           writeRequestBodyPromise = writeRequestBody(clientHttp2Stream, request, effectiveRequestTimeout);
         });
       }
-      updateHttpClientConfig(key, value) {
+      updateHttpClientConfig(key2, value) {
         this.config = void 0;
         this.configProvider = this.configProvider.then((config3) => {
-          switch (key) {
+          switch (key2) {
             case /* @__PURE__ */ Symbol.for("@smithy/defaultSocketTimeout"):
-              key = "defaultSocketTimeout";
+              key2 = "defaultSocketTimeout";
               value = resolveDefaultSocketTimeout(config3) ?? value;
               break;
           }
           return {
             ...config3,
-            [key]: value
+            [key2]: value
           };
         });
       }
@@ -88724,9 +88724,9 @@ var require_dist_cjs9 = __commonJS({
         throw new TokenProviderError2(`Token is expired. ${REFRESH_MESSAGE}`, false);
       }
     };
-    var validateTokenKey = (key, value, forRefresh = false) => {
+    var validateTokenKey = (key2, value, forRefresh = false) => {
       if (typeof value === "undefined") {
-        throw new TokenProviderError2(`Value not present for '${key}' in SSO Token${forRefresh ? ". Cannot refresh" : ""}. ${REFRESH_MESSAGE}`, false);
+        throw new TokenProviderError2(`Value not present for '${key2}' in SSO Token${forRefresh ? ". Cannot refresh" : ""}. ${REFRESH_MESSAGE}`, false);
       }
     };
     var { writeFile } = promises;
@@ -92667,13 +92667,13 @@ var init_Sha1Js = __esm({
       outer;
       constructor(secret2) {
         if (secret2) {
-          const key = _Sha1Js.normalizeKey(secret2);
+          const key2 = _Sha1Js.normalizeKey(secret2);
           this.inner = new _Sha1Js();
           this.outer = new _Sha1Js();
           const pad = new Uint8Array(BLOCK2 * 2);
           for (let i5 = 0; i5 < BLOCK2; ++i5) {
-            pad[i5] = 54 ^ key[i5];
-            pad[i5 + BLOCK2] = 92 ^ key[i5];
+            pad[i5] = 54 ^ key2[i5];
+            pad[i5 + BLOCK2] = 92 ^ key2[i5];
           }
           this.inner.update(pad.subarray(0, BLOCK2));
           this.outer.update(pad.subarray(BLOCK2));
@@ -92773,17 +92773,17 @@ var init_Sha1Js = __esm({
         return out;
       }
       static normalizeKey(secret2) {
-        const key = toUint8Array(secret2);
-        if (key.byteLength > BLOCK2) {
+        const key2 = toUint8Array(secret2);
+        if (key2.byteLength > BLOCK2) {
           const h5 = new _Sha1Js();
-          h5.update(key);
+          h5.update(key2);
           const digest5 = h5.digestSync();
           const padded2 = new Uint8Array(BLOCK2);
           padded2.set(digest5);
           return padded2;
         }
         const padded = new Uint8Array(BLOCK2);
-        padded.set(key);
+        padded.set(key2);
         return padded;
       }
       hashBuffer(data, offset) {
@@ -92928,8 +92928,8 @@ var init_Sha1WebCrypto = __esm({
         if (subtle2) {
           if (this.secret) {
             this.finished = true;
-            const key = await subtle2.importKey("raw", this.secret, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
-            const sig = await subtle2.sign("HMAC", key, data);
+            const key2 = await subtle2.importKey("raw", this.secret, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+            const sig = await subtle2.sign("HMAC", key2, data);
             return new Uint8Array(sig);
           }
           const hash3 = await subtle2.digest("SHA-1", data);
@@ -93250,13 +93250,13 @@ var init_Sha512Js = __esm({
         }
       }
       initHmac() {
-        const key = this.key;
+        const key2 = this.key;
         this.inner = new _Sha512Js();
         this.outer = new _Sha512Js();
         const pad = new Uint8Array(BLOCK3 * 2);
         for (let i5 = 0; i5 < BLOCK3; ++i5) {
-          pad[i5] = 54 ^ key[i5];
-          pad[i5 + BLOCK3] = 92 ^ key[i5];
+          pad[i5] = 54 ^ key2[i5];
+          pad[i5 + BLOCK3] = 92 ^ key2[i5];
         }
         this.inner.update(pad.subarray(0, BLOCK3));
         this.outer.update(pad.subarray(BLOCK3));
@@ -93291,16 +93291,16 @@ var init_Sha512Js = __esm({
         return out;
       }
       static normalizeKey(secret2) {
-        const key = toUint8Array(secret2);
-        if (key.byteLength > BLOCK3) {
+        const key2 = toUint8Array(secret2);
+        if (key2.byteLength > BLOCK3) {
           const h5 = new _Sha512Js();
-          h5.update(key);
+          h5.update(key2);
           const padded2 = new Uint8Array(BLOCK3);
           padded2.set(h5.digestSync());
           return padded2;
         }
         const padded = new Uint8Array(BLOCK3);
-        padded.set(key);
+        padded.set(key2);
         return padded;
       }
       hashBuffer() {
@@ -93489,8 +93489,8 @@ var init_Sha512WebCrypto = __esm({
       finished = false;
       constructor(secret2) {
         if (secret2 !== void 0) {
-          const key = toUint8Array(secret2);
-          this.secret = key.byteLength === 0 ? new Uint8Array(BLOCK_SIZE) : key;
+          const key2 = toUint8Array(secret2);
+          this.secret = key2.byteLength === 0 ? new Uint8Array(BLOCK_SIZE) : key2;
         }
         if (!subtle3) {
           this.fallback = new Sha512Js(secret2);
@@ -93520,8 +93520,8 @@ var init_Sha512WebCrypto = __esm({
         const data = concatBytes(this.pending);
         if (this.secret) {
           this.finished = true;
-          const key = await subtle3.importKey("raw", this.secret, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
-          const sig = await subtle3.sign("HMAC", key, data);
+          const key2 = await subtle3.importKey("raw", this.secret, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+          const sig = await subtle3.sign("HMAC", key2, data);
           return new Uint8Array(sig);
         }
         const hash3 = await subtle3.digest("SHA-512", data);
@@ -103383,7 +103383,7 @@ var require_dist_cjs16 = __commonJS({
 });
 
 // src/app.ts
-var import_express9 = __toESM(require_express2(), 1);
+var import_express10 = __toESM(require_express2(), 1);
 
 // node_modules/helmet/index.mjs
 var dashify = (str) => str.replace(/[A-Z]/g, (capitalLetter) => "-" + capitalLetter.toLowerCase());
@@ -104024,6 +104024,13 @@ var config = {
   },
   // Protects /api/cron/*. Vercel Cron sends it automatically as "Authorization: Bearer <CRON_SECRET>".
   cronSecret: process.env.CRON_SECRET ?? "",
+  // Optional dedicated key for encrypting 2FA secrets at rest (falls back to a key derived from JWT_SECRET).
+  encryptionKey: process.env.DATA_ENCRYPTION_KEY ?? "",
+  // When "1", customers must confirm their email before they can place an order (recommended in production).
+  requireVerifiedEmail: process.env.REQUIRE_VERIFIED_EMAIL === "1",
+  // When "1", admin accounts must have two-factor authentication enabled to use the admin API.
+  requireAdmin2fa: process.env.REQUIRE_ADMIN_2FA === "1",
+  returnWindowDays: 7,
   freeShippingThreshold: 99900,
   // paise
   shippingFee: 4900,
@@ -104104,8 +104111,8 @@ var MemoryStore = class {
    *
    * @public
    */
-  async get(key) {
-    const client2 = this.current.get(key) ?? this.previous.get(key);
+  async get(key2) {
+    const client2 = this.current.get(key2) ?? this.previous.get(key2);
     if (client2 && client2.resetTime.getTime() <= Date.now()) return void 0;
     return client2;
   }
@@ -104118,8 +104125,8 @@ var MemoryStore = class {
    *
    * @public
    */
-  async increment(key) {
-    const client2 = this.getClient(key);
+  async increment(key2) {
+    const client2 = this.getClient(key2);
     const now = Date.now();
     if (client2.resetTime.getTime() <= now) {
       this.resetClient(client2, now);
@@ -104134,8 +104141,8 @@ var MemoryStore = class {
    *
    * @public
    */
-  async decrement(key) {
-    const client2 = this.getClient(key);
+  async decrement(key2) {
+    const client2 = this.getClient(key2);
     if (client2.totalHits > 0) client2.totalHits--;
   }
   /**
@@ -104145,9 +104152,9 @@ var MemoryStore = class {
    *
    * @public
    */
-  async resetKey(key) {
-    this.current.delete(key);
-    this.previous.delete(key);
+  async resetKey(key2) {
+    this.current.delete(key2);
+    this.previous.delete(key2);
   }
   /**
    * Method to reset everyone's hit counter.
@@ -104193,17 +104200,17 @@ var MemoryStore = class {
    *
    * @returns {Client} - The requested client.
    */
-  getClient(key) {
-    if (this.current.has(key)) return this.current.get(key);
+  getClient(key2) {
+    if (this.current.has(key2)) return this.current.get(key2);
     let client2;
-    if (this.previous.has(key)) {
-      client2 = this.previous.get(key);
-      this.previous.delete(key);
+    if (this.previous.has(key2)) {
+      client2 = this.previous.get(key2);
+      this.previous.delete(key2);
     } else {
       client2 = { totalHits: 0, resetTime: /* @__PURE__ */ new Date() };
       this.resetClient(client2);
     }
-    this.current.set(key, client2);
+    this.current.set(key2, client2);
     return client2;
   }
   /**
@@ -104239,9 +104246,9 @@ var getResetSeconds = (windowMs, resetTime) => {
   }
   return resetSeconds;
 };
-var getPartitionKey = (key) => {
+var getPartitionKey = (key2) => {
   const hash3 = createHash("sha256");
-  hash3.update(key);
+  hash3.update(key2);
   const partitionKey = hash3.digest("hex").slice(0, 12);
   return Buffer2.from(partitionKey).toString("base64");
 };
@@ -104277,11 +104284,11 @@ var setDraft7Headers = (response, info, windowMs) => {
     `limit=${info.limit}, remaining=${info.remaining}, reset=${resetSeconds}`
   );
 };
-var setDraft8Headers = (response, info, windowMs, name, key) => {
+var setDraft8Headers = (response, info, windowMs, name, key2) => {
   if (response.headersSent) return;
   const windowSeconds = Math.ceil(windowMs / 1e3);
   const resetSeconds = getResetSeconds(windowMs, info.resetTime);
-  const partitionKey = getPartitionKey(key);
+  const partitionKey = getPartitionKey(key2);
   const header = `r=${info.remaining}; t=${resetSeconds}`;
   const policy = `q=${info.limit}; w=${windowSeconds}; pk=:${partitionKey}:`;
   response.append("RateLimit", `"${name}"; ${header}`);
@@ -104295,9 +104302,9 @@ var setRetryAfterHeader = (response, info, windowMs, retryAfter) => {
 var omitUndefinedProperties = (passedOptions) => {
   const omittedOptions = /* @__PURE__ */ Object.create(null);
   for (const k5 of Object.keys(passedOptions)) {
-    const key = k5;
-    if (passedOptions[key] !== void 0) {
-      omittedOptions[key] = passedOptions[key];
+    const key2 = k5;
+    if (passedOptions[key2] !== void 0) {
+      omittedOptions[key2] = passedOptions[key2];
     }
   }
   return omittedOptions;
@@ -104439,7 +104446,7 @@ var validations = {
    *
    * @returns {void}
    */
-  singleCount(request, store, key) {
+  singleCount(request, store, key2) {
     let storeKeys = singleCountKeys.get(request);
     if (!storeKeys) {
       storeKeys = /* @__PURE__ */ new Map();
@@ -104451,11 +104458,11 @@ var validations = {
       keys = [];
       storeKeys.set(storeKey, keys);
     }
-    const prefixedKey = `${store.prefix ?? ""}${key}`;
+    const prefixedKey = `${store.prefix ?? ""}${key2}`;
     if (keys.includes(prefixedKey)) {
       throw new ValidationError(
         "ERR_ERL_DOUBLE_COUNT",
-        `The hit count for ${key} was incremented more than once for a single request.`
+        `The hit count for ${key2} was incremented more than once for a single request.`
       );
     }
     keys.push(prefixedKey);
@@ -104575,11 +104582,11 @@ var validations = {
       "delayMs",
       "maxDelayMs"
     );
-    for (const key of Object.keys(passedOptions)) {
-      if (!validOptions.includes(key)) {
+    for (const key2 of Object.keys(passedOptions)) {
+      if (!validOptions.includes(key2)) {
         throw new ValidationError(
           "ERR_ERL_UNKNOWN_OPTION",
-          `Unexpected configuration option: ${key}`
+          `Unexpected configuration option: ${key2}`
           // todo: suggest a valid option with a short levenstein distance?
         );
       }
@@ -104597,11 +104604,11 @@ var validations = {
       (k5) => !["enabled", "disable"].includes(k5)
     );
     supportedValidations.push("default");
-    for (const key of Object.keys(this.enabled)) {
-      if (!supportedValidations.includes(key)) {
+    for (const key2 of Object.keys(this.enabled)) {
+      if (!supportedValidations.includes(key2)) {
         throw new ValidationError(
           "ERR_ERL_UNKNOWN_VALIDATION",
-          `options.validate.${key} is not recognized. Supported validate options are: ${supportedValidations.join(
+          `options.validate.${key2} is not recognized. Supported validate options are: ${supportedValidations.join(
             ", "
           )}.`
         );
@@ -104734,10 +104741,10 @@ var promisifyStore = (passedStore) => {
   }
   const legacyStore = passedStore;
   class PromisifiedStore {
-    async increment(key) {
+    async increment(key2) {
       return new Promise((resolve, reject) => {
         legacyStore.incr(
-          key,
+          key2,
           (error63, totalHits, resetTime) => {
             if (error63) reject(error63);
             resolve({ totalHits, resetTime });
@@ -104745,11 +104752,11 @@ var promisifyStore = (passedStore) => {
         );
       });
     }
-    async decrement(key) {
-      return legacyStore.decrement(key);
+    async decrement(key2) {
+      return legacyStore.decrement(key2);
     }
-    async resetKey(key) {
-      return legacyStore.resetKey(key);
+    async resetKey(key2) {
+      return legacyStore.resetKey(key2);
     }
     /* istanbul ignore next */
     async resetAll() {
@@ -104871,8 +104878,8 @@ var rateLimit = (passedOptions) => {
   const options = getOptionsFromConfig(config3);
   const debug = (0, import_debug.default)("express-rate-limit");
   debug("creating new rate limiter with %o", config3.store.constructor.name);
-  for (const [key, val] of Object.entries(config3))
-    debug("set %s to %o", key, val);
+  for (const [key2, val] of Object.entries(config3))
+    debug("set %s to %o", key2, val);
   config3.validations.creationStack(config3.store);
   config3.validations.unsharedStore(config3.store);
   if (typeof config3.store.init === "function") {
@@ -104908,13 +104915,13 @@ var rateLimit = (passedOptions) => {
         return;
       }
       const augmentedRequest = request;
-      const key = await config3.keyGenerator(request, response);
-      debug("computed key %o", key);
+      const key2 = await config3.keyGenerator(request, response);
+      debug("computed key %o", key2);
       debug("incrementing count");
       let totalHits = 0;
       let resetTime;
       try {
-        const incrementResult = await config3.store.increment(key);
+        const incrementResult = await config3.store.increment(key2);
         totalHits = incrementResult.totalHits;
         if (incrementResult.resetTime && (config3.skipFailedRequests || config3.skipSuccessfulRequests)) {
           resetTime = new Date(incrementResult.resetTime.getTime());
@@ -104933,7 +104940,7 @@ var rateLimit = (passedOptions) => {
         throw error63;
       }
       config3.validations.positiveHits(totalHits);
-      config3.validations.singleCount(request, config3.store, key);
+      config3.validations.singleCount(request, config3.store, key2);
       const retrieveLimit = typeof config3.limit === "function" ? config3.limit(request, response) : config3.limit;
       const limit = await retrieveLimit;
       config3.validations.limit(limit);
@@ -104942,14 +104949,14 @@ var rateLimit = (passedOptions) => {
         used: totalHits,
         remaining: Math.max(limit - totalHits, 0),
         resetTime,
-        key
+        key: key2
       };
       if (debug.enabled) {
-        for (const [key2, val] of Object.entries(info))
+        for (const [key22, val] of Object.entries(info))
           debug(
             "set request.%s.%s to be %o",
             config3.requestPropertyName,
-            key2,
+            key22,
             val
           );
       }
@@ -104982,7 +104989,7 @@ var rateLimit = (passedOptions) => {
             debug("set ietf draft 8 headers");
             debug("set name to %o", name);
             config3.validations.headersResetTime(info.resetTime);
-            setDraft8Headers(response, info, config3.windowMs, name, key);
+            setDraft8Headers(response, info, config3.windowMs, name, key2);
             break;
           }
           default: {
@@ -105001,7 +105008,7 @@ var rateLimit = (passedOptions) => {
             }
             try {
               debug("decrementing count");
-              await config3.store.decrement(key);
+              await config3.store.decrement(key2);
             } catch (error63) {
               config3.logger.error(
                 error63,
@@ -105134,8 +105141,8 @@ var UpstashStore = class {
     }
     return { totalHits: 1, resetTime: new Date(Date.now() + this.windowMs) };
   }
-  async increment(key) {
-    const k5 = this.prefix + key;
+  async increment(key2) {
+    const k5 = this.prefix + key2;
     try {
       const [incr, pttl] = await this.pipeline([["INCR", k5], ["PTTL", k5]]);
       if (incr?.error || typeof incr?.result !== "number") throw new Error(incr?.error ?? "bad INCR result");
@@ -105149,16 +105156,16 @@ var UpstashStore = class {
       return this.failOpen(e5);
     }
   }
-  async decrement(key) {
+  async decrement(key2) {
     try {
-      await this.pipeline([["DECR", this.prefix + key]]);
+      await this.pipeline([["DECR", this.prefix + key2]]);
     } catch (e5) {
       this.failOpen(e5);
     }
   }
-  async resetKey(key) {
+  async resetKey(key2) {
     try {
-      await this.pipeline([["DEL", this.prefix + key]]);
+      await this.pipeline([["DEL", this.prefix + key2]]);
     } catch (e5) {
       this.failOpen(e5);
     }
@@ -105220,7 +105227,7 @@ function errorHandler(err, _req, res, _next) {
 }
 
 // src/routes/auth.ts
-var import_express = __toESM(require_express2(), 1);
+var import_express2 = __toESM(require_express2(), 1);
 
 // node_modules/bcryptjs/index.js
 import nodeCrypto from "crypto";
@@ -106781,19 +106788,19 @@ function _streamtoword(data, offp) {
     word = word << 8 | data[offp] & 255, offp = (offp + 1) % data.length;
   return { key: word, offp };
 }
-function _key(key, P, S2) {
+function _key(key2, P, S2) {
   var offset = 0, lr = [0, 0], plen = P.length, slen = S2.length, sw;
   for (var i5 = 0; i5 < plen; i5++)
-    sw = _streamtoword(key, offset), offset = sw.offp, P[i5] = P[i5] ^ sw.key;
+    sw = _streamtoword(key2, offset), offset = sw.offp, P[i5] = P[i5] ^ sw.key;
   for (i5 = 0; i5 < plen; i5 += 2)
     lr = _encipher(lr, 0, P, S2), P[i5] = lr[0], P[i5 + 1] = lr[1];
   for (i5 = 0; i5 < slen; i5 += 2)
     lr = _encipher(lr, 0, P, S2), S2[i5] = lr[0], S2[i5 + 1] = lr[1];
 }
-function _ekskey(data, key, P, S2) {
+function _ekskey(data, key2, P, S2) {
   var offp = 0, lr = [0, 0], plen = P.length, slen = S2.length, sw;
   for (var i5 = 0; i5 < plen; i5++)
-    sw = _streamtoword(key, offp), offp = sw.offp, P[i5] = P[i5] ^ sw.key;
+    sw = _streamtoword(key2, offp), offp = sw.offp, P[i5] = P[i5] ^ sw.key;
   offp = 0;
   for (i5 = 0; i5 < plen; i5 += 2)
     sw = _streamtoword(data, offp), offp = sw.offp, lr[0] ^= sw.key, sw = _streamtoword(data, offp), offp = sw.offp, lr[1] ^= sw.key, lr = _encipher(lr, 0, P, S2), P[i5] = lr[0], P[i5 + 1] = lr[1];
@@ -106946,7 +106953,7 @@ var bcryptjs_default = {
 };
 
 // src/routes/auth.ts
-import crypto3 from "node:crypto";
+import crypto6 from "node:crypto";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -107671,9 +107678,9 @@ function floatSafeRemainder(val, step) {
   return ratio - roundedRatio;
 }
 var EVALUATING = /* @__PURE__ */ Symbol("evaluating");
-function defineLazy(object2, key, getter) {
+function defineLazy(object2, key2, getter) {
   let value = void 0;
-  Object.defineProperty(object2, key, {
+  Object.defineProperty(object2, key2, {
     get() {
       if (value === EVALUATING) {
         return void 0;
@@ -107685,7 +107692,7 @@ function defineLazy(object2, key, getter) {
       return value;
     },
     set(v) {
-      Object.defineProperty(object2, key, {
+      Object.defineProperty(object2, key2, {
         value: v
         // configurable: true,
       });
@@ -107711,47 +107718,47 @@ function rawShape(def) {
 function sourceShape(schema) {
   return rawShape(schema._zod.def) ?? schema._zod.def.shape;
 }
-function deferProp(target, key, getter) {
-  Object.defineProperty(target, key, {
+function deferProp(target, key2, getter) {
+  Object.defineProperty(target, key2, {
     get() {
       const value = getter();
-      assignProp(this, key, value);
+      assignProp(this, key2, value);
       return value;
     },
     enumerable: true,
     configurable: true
   });
 }
-function putProp(target, key, value) {
-  if (key in target)
-    assignProp(target, key, value);
+function putProp(target, key2, value) {
+  if (key2 in target)
+    assignProp(target, key2, value);
   else
-    target[key] = value;
+    target[key2] = value;
 }
 function mirrorShape(target, source, keys, wrap) {
   const raw = sourceShape(source);
-  for (const key of keys) {
-    const desc = Object.getOwnPropertyDescriptor(raw, key);
+  for (const key2 of keys) {
+    const desc = Object.getOwnPropertyDescriptor(raw, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
-      deferProp(target, key, () => {
-        const value = source._zod.def.shape[key];
-        return wrap ? wrap(value, key) : value;
+      deferProp(target, key2, () => {
+        const value = source._zod.def.shape[key2];
+        return wrap ? wrap(value, key2) : value;
       });
     } else
-      putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp(target, key2, wrap ? wrap(desc.value, key2) : desc.value);
   }
 }
 function mirrorProps(target, source) {
-  for (const key of Reflect.ownKeys(source)) {
-    const desc = Object.getOwnPropertyDescriptor(source, key);
+  for (const key2 of Reflect.ownKeys(source)) {
+    const desc = Object.getOwnPropertyDescriptor(source, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target, key, () => source[key]);
+      deferProp(target, key2, () => source[key2]);
     else
-      putProp(target, key, desc.value);
+      putProp(target, key2, desc.value);
   }
 }
 function mergeDefs(...defs) {
@@ -107768,11 +107775,11 @@ function cloneDef(schema) {
 function getElementAtPath(obj, path3) {
   if (!path3)
     return obj;
-  return path3.reduce((acc, key) => acc?.[key], obj);
+  return path3.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
-  const promises = keys.map((key) => promisesObj[key]);
+  const promises = keys.map((key2) => promisesObj[key2]);
   return Promise.all(promises).then((results) => {
     const resolvedObj = {};
     for (let i5 = 0; i5 < keys.length; i5++) {
@@ -107844,8 +107851,8 @@ function shallowClone(o3) {
 }
 function numKeys(data) {
   let keyCount = 0;
-  for (const key in data) {
-    if (Object.prototype.hasOwnProperty.call(data, key)) {
+  for (const key2 in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key2)) {
       keyCount++;
     }
   }
@@ -107999,12 +108006,12 @@ function pick(schema, mask) {
 function maskedKeys(schema, mask) {
   const raw = sourceShape(schema);
   const keys = [];
-  for (const key of Reflect.ownKeys(mask)) {
-    if (!Object.getOwnPropertyDescriptor(raw, key)?.enumerable) {
-      throw new Error(`Unrecognized key: "${String(key)}"`);
+  for (const key2 of Reflect.ownKeys(mask)) {
+    if (!Object.getOwnPropertyDescriptor(raw, key2)?.enumerable) {
+      throw new Error(`Unrecognized key: "${String(key2)}"`);
     }
-    if (mask[key])
-      keys.push(key);
+    if (mask[key2])
+      keys.push(key2);
   }
   return keys;
 }
@@ -108017,7 +108024,7 @@ function omit(schema, mask) {
   }
   const omitted = new Set(maskedKeys(schema, mask));
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key2) => !omitted.has(key2)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
 function extend(schema, shape) {
@@ -108028,8 +108035,8 @@ function extend(schema, shape) {
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = sourceShape(schema);
-    for (const key of Reflect.ownKeys(shape)) {
-      if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
+    for (const key2 of Reflect.ownKeys(shape)) {
+      if (Object.getOwnPropertyDescriptor(existingShape, key2) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
@@ -108076,15 +108083,15 @@ function partial(Class2, schema, mask, name = "partial") {
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key) => selected && !selected.has(key) ? value : new Class2({ type: "optional", innerType: value })));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key2) => selected && !selected.has(key2) ? value : new Class2({ type: "optional", innerType: value })));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
 }
 function required2(Class2, schema, mask) {
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => (
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key2) => (
     // overwrite with non-optional
-    selected && !selected.has(key) ? value : new Class2({ type: "nonoptional", innerType: value })
+    selected && !selected.has(key2) ? value : new Class2({ type: "nonoptional", innerType: value })
   ));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
 }
@@ -108271,46 +108278,46 @@ var Class = class {
   }
 };
 function members(proto, table) {
-  for (const key in table) {
-    const desc = Object.getOwnPropertyDescriptor(table, key);
+  for (const key2 in table) {
+    const desc = Object.getOwnPropertyDescriptor(table, key2);
     if (desc.get)
-      Object.defineProperty(proto, key, { ...desc, enumerable: false });
+      Object.defineProperty(proto, key2, { ...desc, enumerable: false });
     else
-      defineBound(proto, key, desc.value);
+      defineBound(proto, key2, desc.value);
   }
 }
-function own(inst, key, value, enumerable = true) {
-  Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
+function own(inst, key2, value, enumerable = true) {
+  Object.defineProperty(inst, key2, { configurable: true, writable: true, enumerable, value });
   return value;
 }
-function hide(inst, key, value) {
-  return own(inst, key, value, false);
+function hide(inst, key2, value) {
+  return own(inst, key2, value, false);
 }
 // @__NO_SIDE_EFFECTS__
 function derived(computes, table) {
-  for (const key in computes) {
-    const compute = computes[key];
-    Object.defineProperty(table, key, {
+  for (const key2 in computes) {
+    const compute = computes[key2];
+    Object.defineProperty(table, key2, {
       configurable: true,
       enumerable: true,
       get() {
-        return own(this, key, compute(this));
+        return own(this, key2, compute(this));
       },
       set(value) {
-        own(this, key, value);
+        own(this, key2, value);
       }
     });
   }
   return table;
 }
-function defineBound(proto, key, fn) {
-  Object.defineProperty(proto, key, {
+function defineBound(proto, key2, fn) {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
-      return this == null ? fn : own(this, key, fn.bind(this));
+      return this == null ? fn : own(this, key2, fn.bind(this));
     },
     set(value) {
-      own(this, key, value);
+      own(this, key2, value);
     }
   });
 }
@@ -108327,53 +108334,53 @@ var breaker = {
     return void 0;
   }
 };
-function defineLazyInternal(inst, key, compute) {
+function defineLazyInternal(inst, key2, compute) {
   const proto = Object.getPrototypeOf(inst._zod);
-  if (key in proto && installing !== inst._zod) {
+  if (key2 in proto && installing !== inst._zod) {
     installing = void 0;
     return;
   }
   installing = inst._zod;
-  Object.defineProperty(proto, key, {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
-      Object.defineProperty(this, key, breaker);
+      Object.defineProperty(this, key2, breaker);
       const outer = broke;
       broke = false;
       try {
         const value = compute(this);
         if (broke)
-          delete this[key];
+          delete this[key2];
         else
-          Object.defineProperty(this, key, { configurable: true, writable: true, value });
+          Object.defineProperty(this, key2, { configurable: true, writable: true, value });
         broke = broke || outer;
         return value;
       } catch (err) {
-        delete this[key];
+        delete this[key2];
         broke = broke || outer;
         throw err;
       }
     },
     set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, value });
+      Object.defineProperty(this, key2, { configurable: true, writable: true, value });
     }
   });
 }
-function installLazyProp(inst, key, make, enumerable) {
-  const proto = claim(inst, key);
+function installLazyProp(inst, key2, make, enumerable) {
+  const proto = claim(inst, key2);
   if (!proto)
     return;
-  Object.defineProperty(proto, key, {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     get() {
       const desc = { configurable: true, writable: true, enumerable, value: void 0 };
-      Object.defineProperty(this, key, desc);
+      Object.defineProperty(this, key2, desc);
       desc.value = make(this);
-      Object.defineProperty(this, key, desc);
+      Object.defineProperty(this, key2, desc);
       return desc.value;
     },
     set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value });
+      Object.defineProperty(this, key2, { configurable: true, writable: true, enumerable, value });
     }
   });
 }
@@ -108550,15 +108557,15 @@ var $ZodError = $constructor("$ZodError", initializer);
 var $ZodRealError = $constructor("$ZodError", initializer, void 0, {
   Parent: Error
 });
-function node(obj, key, make) {
-  if (!Object.prototype.hasOwnProperty.call(obj, key)) {
-    if (key === "__proto__") {
-      Object.defineProperty(obj, key, { value: make(), writable: true, enumerable: true, configurable: true });
+function node(obj, key2, make) {
+  if (!Object.prototype.hasOwnProperty.call(obj, key2)) {
+    if (key2 === "__proto__") {
+      Object.defineProperty(obj, key2, { value: make(), writable: true, enumerable: true, configurable: true });
     } else {
-      obj[key] = make();
+      obj[key2] = make();
     }
   }
-  return obj[key];
+  return obj[key2];
 }
 function flattenError(error63, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
@@ -109467,16 +109474,16 @@ var $ZodCheckProperties = /* @__PURE__ */ $constructor("$ZodCheckProperties", (i
       payload.issues.push({ expected: "object", code: "invalid_type", input: payload.value, inst });
       return void 0;
     }
-    entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
+    entries ?? (entries = Reflect.ownKeys(def.shape).map((key2) => [key2, def.shape[key2]]));
     const input2 = payload.value;
     let proms;
-    for (const [key, schema] of entries) {
-      const result = schema._zod.run({ value: input2[key], issues: [] }, {});
+    for (const [key2, schema] of entries) {
+      const result = schema._zod.run({ value: input2[key2], issues: [] }, {});
       if (result instanceof Promise) {
         proms ?? (proms = []);
-        proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key)));
+        proms.push(result.then((result2) => handleCheckPropertyResult(result2, payload, key2)));
       } else {
-        handleCheckPropertyResult(result, payload, key);
+        handleCheckPropertyResult(result, payload, key2);
       }
     }
     if (proms)
@@ -110377,8 +110384,8 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
   };
   capSize(inst, arraySize);
 });
-function handlePropertyResult(result, final, key, input2, optin, optout) {
-  const isPresent = key in input2;
+function handlePropertyResult(result, final, key2, input2, optin, optout) {
+  const isPresent = key2 in input2;
   const isOptionalOut = optout === "optional";
   if (!isPresent && isOptionalOut && optin === "optional") {
     return;
@@ -110387,7 +110394,7 @@ function handlePropertyResult(result, final, key, input2, optin, optout) {
     if (optin !== void 0 && isOptionalOut && !isPresent) {
       return;
     }
-    final.issues.push(...prefixIssues(key, result.issues));
+    final.issues.push(...prefixIssues(key2, result.issues));
   }
   if (!isPresent && optin === void 0) {
     if (!result.issues.length) {
@@ -110395,17 +110402,17 @@ function handlePropertyResult(result, final, key, input2, optin, optout) {
         code: "invalid_type",
         expected: "nonoptional",
         input: void 0,
-        path: [key]
+        path: [key2]
       });
     }
     return;
   }
   if (result.value === void 0) {
     if (isPresent || optin === "defaulted" && !isOptionalOut) {
-      final.value[key] = void 0;
+      final.value[key2] = void 0;
     }
   } else {
-    final.value[key] = result.value;
+    final.value[key2] = result.value;
   }
 }
 var NO_SYMBOL_KEYS = [];
@@ -110438,28 +110445,28 @@ function handleCatchall(proms, input2, payload, ctx, def, inst, abortEarly) {
   const optin = _catchall.optin;
   const optout = _catchall.optout;
   let seen = 0;
-  for (const key in input2) {
+  for (const key2 in input2) {
     if (abortEarly && payload.issues.length !== seen) {
       if (aborted(payload, seen))
         break;
       seen = payload.issues.length;
     }
-    if (keySet.has(key))
+    if (keySet.has(key2))
       continue;
-    if (key === "__proto__") {
+    if (key2 === "__proto__") {
       if (t === "never")
-        unrecognized.push(key);
+        unrecognized.push(key2);
       continue;
     }
     if (t === "never") {
-      unrecognized.push(key);
+      unrecognized.push(key2);
       continue;
     }
-    const r5 = _catchall.run({ value: input2[key], issues: [] }, ctx);
+    const r5 = _catchall.run({ value: input2[key2], issues: [] }, ctx);
     if (r5 instanceof Promise) {
-      proms.push(r5.then((r6) => handlePropertyResult(r6, payload, key, input2, optin, optout)));
+      proms.push(r5.then((r6) => handlePropertyResult(r6, payload, key2, input2, optin, optout)));
     } else {
-      handlePropertyResult(r5, payload, key, input2, optin, optout);
+      handlePropertyResult(r5, payload, key2, input2, optin, optout);
     }
   }
   if (unrecognized.length) {
@@ -110496,16 +110503,16 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   defineLazyInternal(inst, "propValues", (zod) => {
     const shape = zod.def.shape;
     const propValues = {};
-    for (const key in shape) {
-      const field = shape[key]._zod;
+    for (const key2 in shape) {
+      const field = shape[key2]._zod;
       if (field.values) {
-        if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
-          assignProp(propValues, key, /* @__PURE__ */ new Set());
+        if (!Object.prototype.hasOwnProperty.call(propValues, key2)) {
+          assignProp(propValues, key2, /* @__PURE__ */ new Set());
         }
         for (const v of field.values)
-          propValues[key].add(v);
+          propValues[key2].add(v);
         if (field.optin !== void 0)
-          propValues[key].add(void 0);
+          propValues[key2].add(void 0);
       }
     }
     return propValues;
@@ -110532,22 +110539,22 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const shape = value.shape;
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
-    for (const key of value.allKeys) {
+    for (const key2 of value.allKeys) {
       if (abortEarly && payload.issues.length !== seen) {
         if (aborted(payload, seen))
           break;
         seen = payload.issues.length;
       }
-      if (key === "__proto__")
+      if (key2 === "__proto__")
         continue;
-      const el = shape[key];
+      const el = shape[key2];
       const optin = el._zod.optin;
       const optout = el._zod.optout;
-      const r5 = el._zod.run({ value: input2[key], issues: [] }, ctx);
+      const r5 = el._zod.run({ value: input2[key2], issues: [] }, ctx);
       if (r5 instanceof Promise) {
-        proms.push(r5.then((r6) => handlePropertyResult(r6, payload, key, input2, optin, optout)));
+        proms.push(r5.then((r6) => handlePropertyResult(r6, payload, key2, input2, optin, optout)));
       } else {
-        handlePropertyResult(r5, payload, key, input2, optin, optout);
+        handlePropertyResult(r5, payload, key2, input2, optin, optout);
       }
     }
     if (!catchall) {
@@ -110581,17 +110588,17 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     doc.write(`const input = payload.value;`);
     const ids = /* @__PURE__ */ Object.create(null);
     let counter = 0;
-    for (const key of normalized.allKeys) {
-      ids[key] = `key_${counter++}`;
+    for (const key2 of normalized.allKeys) {
+      ids[key2] = `key_${counter++}`;
     }
     doc.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
-    for (const key of normalized.allKeys) {
-      if (key === "__proto__")
+    for (const key2 of normalized.allKeys) {
+      if (key2 === "__proto__")
         continue;
-      const id2 = ids[key];
-      const k5 = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
+      const id2 = ids[key2];
+      const k5 = typeof key2 === "symbol" ? `syms[${syms.indexOf(key2)}]` : esc(key2);
       const isPresent = `${k5} in input`;
-      const schema = shape[key];
+      const schema = shape[key2];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
@@ -110925,21 +110932,21 @@ function mergeValues(a5, b6) {
   }
   if (isPlainObject(a5) && isPlainObject(b6)) {
     const bKeys = Object.keys(b6);
-    const sharedKeys = Object.keys(a5).filter((key) => bKeys.indexOf(key) !== -1);
+    const sharedKeys = Object.keys(a5).filter((key2) => bKeys.indexOf(key2) !== -1);
     const newObj = { ...a5, ...b6 };
     if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
       delete newObj.__proto__;
-    for (const key of sharedKeys) {
-      if (key === "__proto__")
+    for (const key2 of sharedKeys) {
+      if (key2 === "__proto__")
         continue;
-      const sharedValue = mergeValues(a5[key], b6[key]);
+      const sharedValue = mergeValues(a5[key2], b6[key2]);
       if (!sharedValue.valid) {
         return {
           valid: false,
-          mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
+          mergeErrorPath: [key2, ...sharedValue.mergeErrorPath]
         };
       }
-      newObj[key] = sharedValue.data;
+      newObj[key2] = sharedValue.data;
     }
     return { valid: true, data: newObj };
   }
@@ -111098,9 +111105,9 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
     return handleTupleResults(itemResults, payload, items, input2, optoutStart);
   };
 });
-function getTupleOptStart(items, key) {
+function getTupleOptStart(items, key2) {
   for (let i5 = items.length - 1; i5 >= 0; i5--) {
-    const omittable = key === "optin" ? items[i5]._zod.optin !== void 0 : items[i5]._zod.optout === "optional";
+    const omittable = key2 === "optin" ? items[i5]._zod.optin !== void 0 : items[i5]._zod.optout === "optional";
     if (!omittable)
       return i5 + 1;
   }
@@ -111158,12 +111165,12 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
     if (values && !def.partial) {
       payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
       const recordKeys = /* @__PURE__ */ new Set();
-      for (const key of values) {
-        if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
-          recordKeys.add(typeof key === "number" ? key.toString() : key);
-          if (key === "__proto__")
+      for (const key2 of values) {
+        if (typeof key2 === "string" || typeof key2 === "number" || typeof key2 === "symbol") {
+          recordKeys.add(typeof key2 === "number" ? key2.toString() : key2);
+          if (key2 === "__proto__")
             continue;
-          const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+          const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
           if (keyResult instanceof Promise) {
             throw new Error("Async schemas not supported in object keys currently");
           }
@@ -111172,8 +111179,8 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
               code: "invalid_key",
               origin: "record",
               issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config2())),
-              input: key,
-              path: [key],
+              input: key2,
+              path: [key2],
               inst
             });
             continue;
@@ -111181,32 +111188,32 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
           const outKey = keyResult.value;
           if (outKey === "__proto__")
             continue;
-          const result = def.valueType._zod.run({ value: input2[key], issues: [] }, ctx);
+          const result = def.valueType._zod.run({ value: input2[key2], issues: [] }, ctx);
           if (result instanceof Promise) {
             proms.push(result.then((result2) => {
               if (result2.issues.length) {
-                payload.issues.push(...prefixIssues(key, result2.issues));
+                payload.issues.push(...prefixIssues(key2, result2.issues));
               }
               payload.value[outKey] = result2.value;
             }));
           } else {
             if (result.issues.length) {
-              payload.issues.push(...prefixIssues(key, result.issues));
+              payload.issues.push(...prefixIssues(key2, result.issues));
             }
             payload.value[outKey] = result.value;
           }
         }
       }
       let unrecognized;
-      for (const key in input2) {
-        if (!recordKeys.has(key)) {
+      for (const key2 in input2) {
+        if (!recordKeys.has(key2)) {
           if (def.mode === "loose") {
-            if (key === "__proto__")
+            if (key2 === "__proto__")
               continue;
-            payload.value[key] = input2[key];
+            payload.value[key2] = input2[key2];
           } else {
             unrecognized = unrecognized ?? [];
-            unrecognized.push(key);
+            unrecognized.push(key2);
           }
         }
       }
@@ -111222,18 +111229,18 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
     } else {
       payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
       let unrecognized;
-      for (const key of Reflect.ownKeys(input2)) {
-        if (key === "__proto__")
+      for (const key2 of Reflect.ownKeys(input2)) {
+        if (key2 === "__proto__")
           continue;
-        if (!Object.prototype.propertyIsEnumerable.call(input2, key))
+        if (!Object.prototype.propertyIsEnumerable.call(input2, key2))
           continue;
-        let keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+        let keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
         if (keyResult instanceof Promise) {
           throw new Error("Async schemas not supported in object keys currently");
         }
-        const checkNumericKey = typeof key === "string" && number.test(key) && keyResult.issues.length;
+        const checkNumericKey = typeof key2 === "string" && number.test(key2) && keyResult.issues.length;
         if (checkNumericKey) {
-          const retryResult = def.keyType._zod.run({ value: Number(key), issues: [] }, ctx);
+          const retryResult = def.keyType._zod.run({ value: Number(key2), issues: [] }, ctx);
           if (retryResult instanceof Promise) {
             throw new Error("Async schemas not supported in object keys currently");
           }
@@ -111243,17 +111250,17 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
         }
         if (keyResult.issues.length) {
           if (def.mode === "loose") {
-            payload.value[key] = input2[key];
+            payload.value[key2] = input2[key2];
           } else if (values) {
             unrecognized = unrecognized ?? [];
-            unrecognized.push(key);
+            unrecognized.push(key2);
           } else {
             payload.issues.push({
               code: "invalid_key",
               origin: "record",
               issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config2())),
-              input: key,
-              path: [key],
+              input: key2,
+              path: [key2],
               inst
             });
           }
@@ -111262,17 +111269,17 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
         const outKey = keyResult.value;
         if (outKey === "__proto__")
           continue;
-        const result = def.valueType._zod.run({ value: input2[key], issues: [] }, ctx);
+        const result = def.valueType._zod.run({ value: input2[key2], issues: [] }, ctx);
         if (result instanceof Promise) {
           proms.push(result.then((result2) => {
             if (result2.issues.length) {
-              payload.issues.push(...prefixIssues(key, result2.issues));
+              payload.issues.push(...prefixIssues(key2, result2.issues));
             }
             payload.value[outKey] = result2.value;
           }));
         } else {
           if (result.issues.length) {
-            payload.issues.push(...prefixIssues(key, result.issues));
+            payload.issues.push(...prefixIssues(key2, result.issues));
           }
           payload.value[outKey] = result.value;
         }
@@ -111312,20 +111319,20 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
     payload.value = memo2 ? memo2.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
-    for (const [key, value] of input2) {
+    for (const [key2, value] of input2) {
       if (abortEarly && payload.issues.length !== seen) {
         if (aborted(payload, seen))
           break;
         seen = payload.issues.length;
       }
-      const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+      const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
       const valueResult = def.valueType._zod.run({ value, issues: [] }, ctx);
       if (keyResult instanceof Promise || valueResult instanceof Promise) {
         proms.push(Promise.all([keyResult, valueResult]).then(([keyResult2, valueResult2]) => {
-          handleMapResult(keyResult2, valueResult2, payload, key, input2, inst, ctx);
+          handleMapResult(keyResult2, valueResult2, payload, key2, input2, inst, ctx);
         }));
       } else {
-        handleMapResult(keyResult, valueResult, payload, key, input2, inst, ctx);
+        handleMapResult(keyResult, valueResult, payload, key2, input2, inst, ctx);
       }
     }
     if (proms.length)
@@ -111334,10 +111341,10 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
   };
   capSize(inst, mapSize);
 });
-function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) {
+function handleMapResult(keyResult, valueResult, final, key2, input2, inst, ctx) {
   if (keyResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, keyResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, keyResult.issues));
     } else {
       final.issues.push({
         code: "invalid_key",
@@ -111349,15 +111356,15 @@ function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) 
     }
   }
   if (valueResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, valueResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, valueResult.issues));
     } else {
       final.issues.push({
         origin: "map",
         code: "invalid_element",
         input: input2,
         inst,
-        key,
+        key: key2,
         issues: valueResult.issues.map((iss) => finalizeIssue(iss, ctx, config2()))
       });
     }
@@ -112032,8 +112039,8 @@ function isRecursive(inst, stack, resolve) {
   };
   const shape = (sh, spread) => {
     let answer = NONE;
-    for (const key of Reflect.ownKeys(sh)) {
-      const desc = Object.getOwnPropertyDescriptor(sh, key);
+    for (const key2 of Reflect.ownKeys(sh)) {
+      const desc = Object.getOwnPropertyDescriptor(sh, key2);
       if (spread && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
@@ -112129,8 +112136,8 @@ function isRecursive(inst, stack, resolve) {
       break;
     default: {
       kind;
-      for (const key in def) {
-        const desc = Object.getOwnPropertyDescriptor(def, key);
+      for (const key2 in def) {
+        const desc = Object.getOwnPropertyDescriptor(def, key2);
         if (!desc || desc.get)
           continue;
         const value = desc.value;
@@ -120263,11 +120270,11 @@ function generatePropertiesChecks(doc, ctx, def, accessor) {
   }
   doc.write(`if (${accessor} == null) return INVALID;`);
   const shape = def.shape;
-  for (const key of Reflect.ownKeys(shape)) {
-    const keyExpr = typeof key === "symbol" ? addConstant(ctx, key) : esc(key);
+  for (const key2 of Reflect.ownKeys(shape)) {
+    const keyExpr = typeof key2 === "symbol" ? addConstant(ctx, key2) : esc(key2);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${keyExpr}];`);
-    compileChild(doc, ctx, shape[key], inputVar, false);
+    compileChild(doc, ctx, shape[key2], inputVar, false);
   }
 }
 function generatePropertyCheck(doc, ctx, def, accessor) {
@@ -120660,9 +120667,9 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
   const propOutputs = /* @__PURE__ */ new Map();
-  for (const key of allKeys) {
-    const propSchema = propShape[key];
-    const kx = keyExpr(key);
+  for (const key2 of allKeys) {
+    const propSchema = propShape[key2];
+    const kx = keyExpr(key2);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${kx}];`);
     if (propSchema._zod.optin !== void 0) {
@@ -120683,14 +120690,14 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
       } else {
         doc.write(`if (${outputVar2} === INVALID) return INVALID;`);
       }
-      propOutputs.set(key, outputVar2);
+      propOutputs.set(key2, outputVar2);
     } else {
       if (requiresPresenceCheck(propSchema)) {
         doc.write(`if (!(${kx} in ${accessor})) return INVALID;`);
       }
       const outputAccessor = compileChild(doc, ctx, propSchema, inputVar, buildsValue);
       if (outputAccessor !== null)
-        propOutputs.set(key, outputAccessor);
+        propOutputs.set(key2, outputAccessor);
     }
   }
   const catchall = def.catchall;
@@ -121111,9 +121118,9 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
   }
   return outputVar;
 }
-function getTupleOptStart2(items, key) {
+function getTupleOptStart2(items, key2) {
   for (let i5 = items.length - 1; i5 >= 0; i5--) {
-    const omittable = key === "optin" ? items[i5]._zod.optin !== void 0 : items[i5]._zod.optout === "optional";
+    const omittable = key2 === "optin" ? items[i5]._zod.optin !== void 0 : items[i5]._zod.optout === "optional";
     if (!omittable)
       return i5 + 1;
   }
@@ -121243,16 +121250,16 @@ function generateRecordCheck(doc, ctx, schema, accessor) {
   const keyValues = recordDef.partial ? void 0 : def.keyType._zod.values;
   if (keyValues) {
     const inputKeys = [];
-    for (const key of keyValues) {
-      if (!(typeof key === "string" || typeof key === "number" || typeof key === "symbol")) {
-        throw new ZodCompileUnsupportedError(`record key value ${String(key)}`);
+    for (const key2 of keyValues) {
+      if (!(typeof key2 === "string" || typeof key2 === "number" || typeof key2 === "symbol")) {
+        throw new ZodCompileUnsupportedError(`record key value ${String(key2)}`);
       }
-      const inputKey = typeof key === "number" ? key.toString() : key;
+      const inputKey = typeof key2 === "number" ? key2.toString() : key2;
       if (inputKey === "__proto__") {
         throw new ZodCompileUnsupportedError('record key "__proto__"');
       }
       inputKeys.push(inputKey);
-      const keyConst = addConstant(ctx, key);
+      const keyConst = addConstant(ctx, key2);
       const outKey = generateCheck(doc, ctx, def.keyType, keyConst);
       const valueVar = newVar(ctx);
       doc.write(`const ${valueVar} = ${accessor}[${literalPropertyKey(ctx, inputKey)}];`);
@@ -121330,10 +121337,10 @@ function emitOwnKeys(doc, ctx, accessor, kVar, body, onSymbol) {
   });
   doc.write(`}`);
 }
-function literalPropertyKey(ctx, key) {
-  if (typeof key === "string")
-    return esc(key);
-  return addConstant(ctx, key);
+function literalPropertyKey(ctx, key2) {
+  if (typeof key2 === "string")
+    return esc(key2);
+  return addConstant(ctx, key2);
 }
 function generateMapCheck(doc, ctx, schema, accessor) {
   const def = schema._zod.def;
@@ -122562,9 +122569,9 @@ function _stringFormat(Class2, format2, fnOrRegex, _params = {}) {
 // node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
-    for (const key of Reflect.ownKeys(source)) {
-      if (Object.prototype.propertyIsEnumerable.call(source, key)) {
-        assignProp(target, key, source[key]);
+    for (const key2 of Reflect.ownKeys(source)) {
+      if (Object.prototype.propertyIsEnumerable.call(source, key2)) {
+        assignProp(target, key2, source[key2]);
       }
     }
   }
@@ -122710,8 +122717,8 @@ function extractDefs(ctx, schema) {
     if (defId)
       seen.defId = defId;
     const schema2 = seen.schema;
-    for (const key in schema2) {
-      delete schema2[key];
+    for (const key2 in schema2) {
+      delete schema2[key2];
     }
     schema2.$ref = ref;
   };
@@ -122792,8 +122799,8 @@ function foldObjects(members2) {
   for (const member2 of members2) {
     if (typeof member2 !== "object" || member2.type !== "object")
       return null;
-    for (const key in member2) {
-      if (!FOLDABLE_KEYS.has(key))
+    for (const key2 in member2) {
+      if (!FOLDABLE_KEYS.has(key2))
         return null;
     }
     objects.push(member2);
@@ -122801,22 +122808,22 @@ function foldObjects(members2) {
   const properties = {};
   const required3 = /* @__PURE__ */ new Set();
   for (const object2 of objects) {
-    for (const key in object2.properties) {
-      if (Object.prototype.hasOwnProperty.call(properties, key))
+    for (const key2 in object2.properties) {
+      if (Object.prototype.hasOwnProperty.call(properties, key2))
         continue;
       const parts = [];
       for (const other of objects) {
-        const part = other.properties?.[key] ?? undeclaredConstraint(other);
+        const part = other.properties?.[key2] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
         if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
           parts.push(part);
       }
       const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
-      assignProp(properties, key, merged);
+      assignProp(properties, key2, merged);
     }
-    for (const key of object2.required ?? [])
-      required3.add(key);
+    for (const key2 of object2.required ?? [])
+      required3.add(key2);
   }
   const folded = { type: "object", properties };
   if (required3.size)
@@ -122841,8 +122848,8 @@ function foldIntersection(json2) {
   const allOf = json2.allOf;
   if (!Array.isArray(allOf) || allOf.length < 2)
     return;
-  for (const key of FOLDABLE_KEYS)
-    if (key in json2)
+  for (const key2 of FOLDABLE_KEYS)
+    if (key2 in json2)
       return;
   const unions = allOf.filter((m3) => UNION_KEYS.some((k5) => Array.isArray(m3[k5])));
   let folded = null;
@@ -122889,20 +122896,20 @@ function finalize(ctx, schema) {
       assignProps(schema2, _cached);
       const isParentRef = zodSchema._zod.parent === ref;
       if (isParentRef) {
-        for (const key in schema2) {
-          if (key === "$ref" || key === "allOf")
+        for (const key2 in schema2) {
+          if (key2 === "$ref" || key2 === "allOf")
             continue;
-          if (!(key in _cached)) {
-            delete schema2[key];
+          if (!(key2 in _cached)) {
+            delete schema2[key2];
           }
         }
       }
       if (refSchema.$ref && refSeen.def) {
-        for (const key in schema2) {
-          if (key === "$ref" || key === "allOf")
+        for (const key2 in schema2) {
+          if (key2 === "$ref" || key2 === "allOf")
             continue;
-          if (key in refSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(refSeen.def[key])) {
-            delete schema2[key];
+          if (key2 in refSeen.def && JSON.stringify(schema2[key2]) === JSON.stringify(refSeen.def[key2])) {
+            delete schema2[key2];
           }
         }
       }
@@ -122914,11 +122921,11 @@ function finalize(ctx, schema) {
       if (parentSeen?.schema.$ref) {
         schema2.$ref = parentSeen.schema.$ref;
         if (parentSeen.def) {
-          for (const key in schema2) {
-            if (key === "$ref" || key === "allOf")
+          for (const key2 in schema2) {
+            if (key2 === "$ref" || key2 === "allOf")
               continue;
-            if (key in parentSeen.def && JSON.stringify(schema2[key]) === JSON.stringify(parentSeen.def[key])) {
-              delete schema2[key];
+            if (key2 in parentSeen.def && JSON.stringify(schema2[key2]) === JSON.stringify(parentSeen.def[key2])) {
+              delete schema2[key2];
             }
           }
         }
@@ -123051,8 +123058,8 @@ function isTransforming(_schema, _ctx) {
     return isTransforming(def.in, ctx) || isTransforming(def.out, ctx);
   }
   if (def.type === "object") {
-    for (const key in def.shape) {
-      if (isTransforming(def.shape[key], ctx))
+    for (const key2 in def.shape) {
+      if (isTransforming(def.shape[key2], ctx))
         return true;
     }
     return false;
@@ -123090,13 +123097,13 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
 };
 
 // node_modules/zod/v4/core/json-schema-processors.js
-var narrowMin = (agg, key, value) => {
-  if (agg[key] === void 0 || value > agg[key])
-    agg[key] = value;
+var narrowMin = (agg, key2, value) => {
+  if (agg[key2] === void 0 || value > agg[key2])
+    agg[key2] = value;
 };
-var narrowMax = (agg, key, value) => {
-  if (agg[key] === void 0 || value < agg[key])
-    agg[key] = value;
+var narrowMax = (agg, key2, value) => {
+  if (agg[key2] === void 0 || value < agg[key2])
+    agg[key2] = value;
 };
 var narrowBoth = (agg, value) => {
   narrowMin(agg, "minimum", value);
@@ -123434,17 +123441,17 @@ var objectProcessor = (schema, ctx, _json2, params) => {
   }
   json2.type = "object";
   json2.properties = {};
-  for (const key in shape) {
-    assignProp(json2.properties, key, processSchema(shape[key], ctx, {
+  for (const key2 in shape) {
+    assignProp(json2.properties, key2, processSchema(shape[key2], ctx, {
       ...params,
-      path: [...params.path, "properties", key]
+      path: [...params.path, "properties", key2]
     }));
   }
   const requiredKeys = [];
-  for (const key of Object.keys(shape)) {
-    const field = def.shape[key];
+  for (const key2 of Object.keys(shape)) {
+    const field = def.shape[key2];
     if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
-      requiredKeys.push(key);
+      requiredKeys.push(key2);
     }
   }
   if (requiredKeys.length > 0) {
@@ -123819,9 +123826,9 @@ function toJSONSchema(input2, params) {
     };
     ctx2.external = external;
     for (const entry of registry2._idmap.entries()) {
-      const [key, schema] = entry;
+      const [key2, schema] = entry;
       extractDefs(ctx2, schema);
-      assignProp(schemas, key, finalize(ctx2, schema));
+      assignProp(schemas, key2, finalize(ctx2, schema));
     }
     if (Object.keys(defs).length > 0) {
       const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
@@ -124136,17 +124143,17 @@ __export(checks_exports2, {
 
 // node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
-function _lazyMethod(proto, key, make) {
-  Object.defineProperty(proto, key, {
+function _lazyMethod(proto, key2, make) {
+  Object.defineProperty(proto, key2, {
     configurable: true,
     enumerable: false,
     get() {
       const value = make(this);
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key2, { value, configurable: true, writable: true });
       return value;
     },
     set(value) {
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+      Object.defineProperty(this, key2, { value, configurable: true, writable: true });
     }
   });
 }
@@ -125816,11 +125823,11 @@ function resolveRef(ref, ctx) {
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
   if (path3[0] === defsKey) {
-    const key = path3[1] === void 0 ? void 0 : decodeJSONPointerSegment(path3[1]);
-    if (!key || !ctx.defs[key]) {
+    const key2 = path3[1] === void 0 ? void 0 : decodeJSONPointerSegment(path3[1]);
+    if (!key2 || !ctx.defs[key2]) {
       throw new Error(`Reference not found: ${ref}`);
     }
-    return ctx.defs[key];
+    return ctx.defs[key2];
   }
   throw new Error(`Reference not found: ${ref}`);
 }
@@ -125855,16 +125862,16 @@ function checkObjectGuards(objectSchema, guards) {
       });
     }
     if (guards.keySchema) {
-      for (const key of keys) {
-        const result = guards.keySchema.safeParse(key);
+      for (const key2 of keys) {
+        const result = guards.keySchema.safeParse(key2);
         if (result.success)
           continue;
         payload.issues.push({
           code: "invalid_key",
           origin: "record",
           issues: result.error.issues,
-          input: key,
-          path: [key],
+          input: key2,
+          path: [key2],
           continue: true
         });
       }
@@ -125889,20 +125896,20 @@ function canonicalKey(value, seen) {
     if (Array.isArray(value)) {
       const parts2 = [];
       for (const item of value) {
-        const key = canonicalKey(item, seen);
-        if (key === null)
+        const key2 = canonicalKey(item, seen);
+        if (key2 === null)
           return null;
-        parts2.push(key);
+        parts2.push(key2);
       }
       return `a${parts2.length}:[${parts2.join(",")}]`;
     }
     const keys = Object.keys(value).sort();
     const parts = [];
     for (const k5 of keys) {
-      const key = canonicalKey(value[k5], seen);
-      if (key === null)
+      const key2 = canonicalKey(value[k5], seen);
+      if (key2 === null)
         return null;
-      parts.push(`${k5.length}:${k5}=${key}`);
+      parts.push(`${k5.length}:${k5}=${key2}`);
     }
     return `o${parts.length}:{${parts.join(",")}}`;
   } finally {
@@ -125942,10 +125949,10 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key, sub]) => {
-    if (SCHEMA_KEYWORDS.has(key))
+  return Object.entries(value).some(([key2, sub]) => {
+    if (SCHEMA_KEYWORDS.has(key2))
       return containsRef(sub);
-    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub !== "object" || sub === null)
+    if (!SCHEMA_MAP_KEYWORDS.has(key2) || typeof sub !== "object" || sub === null)
       return false;
     return Object.values(sub).some(containsRef);
   });
@@ -125961,12 +125968,12 @@ function checkArrayGuards(arraySchema, guards) {
     if (guards.uniqueItems === true) {
       const firstSeen = /* @__PURE__ */ new Map();
       for (let i5 = 0; i5 < items.length; i5++) {
-        const key = canonicalKey(items[i5], /* @__PURE__ */ new Set());
-        if (key === null)
+        const key2 = canonicalKey(items[i5], /* @__PURE__ */ new Set());
+        if (key2 === null)
           continue;
-        const first = firstSeen.get(key);
+        const first = firstSeen.get(key2);
         if (first === void 0) {
-          firstSeen.set(key, i5);
+          firstSeen.set(key2, i5);
           continue;
         }
         payload.issues.push({
@@ -126205,9 +126212,9 @@ function convertBaseSchema(schema, ctx) {
       const properties = schema.properties || {};
       const requiredSet = new Set(schema.required || []);
       const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
-      for (const [key, propSchema] of Object.entries(properties)) {
+      for (const [key2, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
-        assignProp(shape, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
+        assignProp(shape, key2, requiredSet.has(key2) ? propZodSchema : propZodSchema.optional());
       }
       if (schema.patternProperties) {
         const patternProps = schema.patternProperties;
@@ -126242,12 +126249,12 @@ function convertBaseSchema(schema, ctx) {
             if (!isPlainObject(payload.value))
               return;
             const unrecognized = [];
-            for (const key of Object.keys(payload.value)) {
-              if (propertyKeys.includes(key))
+            for (const key2 of Object.keys(payload.value)) {
+              if (propertyKeys.includes(key2))
                 continue;
-              if (patterns.some((regex) => regex.test(key)))
+              if (patterns.some((regex) => regex.test(key2)))
                 continue;
-              unrecognized.push(key);
+              unrecognized.push(key2);
             }
             if (unrecognized.length) {
               payload.issues.push({
@@ -126378,38 +126385,38 @@ function convertSchema(schema, ctx) {
   }
   const extraMeta = {};
   const coreMetadataKeys = ["$id", "id", "$comment", "$anchor", "$vocabulary", "$dynamicRef", "$dynamicAnchor"];
-  for (const key of coreMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+  for (const key2 of coreMetadataKeys) {
+    if (key2 in schema) {
+      extraMeta[key2] = schema[key2];
     }
   }
   const contentMetadataKeys = ["contentEncoding", "contentMediaType", "contentSchema"];
-  for (const key of contentMetadataKeys) {
-    if (key in schema) {
-      extraMeta[key] = schema[key];
+  for (const key2 of contentMetadataKeys) {
+    if (key2 in schema) {
+      extraMeta[key2] = schema[key2];
     }
   }
   if (schema.type === "object" && schema.$ref === void 0) {
     if (schema.propertyNames !== void 0 && !containsRef(schema.propertyNames)) {
       extraMeta.propertyNames = schema.propertyNames;
     }
-    for (const key of ["minProperties", "maxProperties"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+    for (const key2 of ["minProperties", "maxProperties"]) {
+      if (schema[key2] !== void 0)
+        extraMeta[key2] = schema[key2];
     }
   }
   if (schema.type === "array" && schema.$ref === void 0) {
     if (schema.contains !== void 0 && !containsRef(schema.contains)) {
       extraMeta.contains = schema.contains;
     }
-    for (const key of ["uniqueItems", "minContains", "maxContains"]) {
-      if (schema[key] !== void 0)
-        extraMeta[key] = schema[key];
+    for (const key2 of ["uniqueItems", "minContains", "maxContains"]) {
+      if (schema[key2] !== void 0)
+        extraMeta[key2] = schema[key2];
     }
   }
-  for (const key of Object.keys(schema)) {
-    if (!RECOGNIZED_KEYS.has(key)) {
-      assignProp(extraMeta, key, schema[key]);
+  for (const key2 of Object.keys(schema)) {
+    if (!RECOGNIZED_KEYS.has(key2)) {
+      assignProp(extraMeta, key2, schema[key2]);
     }
   }
   if (Object.keys(extraMeta).length > 0) {
@@ -126692,7 +126699,14 @@ async function resolveUser(req) {
     if (typeof p3.sub !== "string") return null;
     const user = await prisma.user.findUnique({ where: { id: p3.sub } });
     if (!user || user.isBlocked || user.tokenVersion !== p3.tv) return null;
-    return { id: user.id, name: user.name, email: user.email, role: user.role };
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      emailVerified: !!user.emailVerifiedAt,
+      totpEnabled: user.totpEnabled
+    };
   } catch {
     return null;
   }
@@ -126711,6 +126725,9 @@ async function optionalAuth(req, _res, next) {
 function requireAdmin(req, _res, next) {
   if (!req.user) throw unauthorized();
   if (req.user.role !== "ADMIN") throw forbidden("Admin access required");
+  if (config.requireAdmin2fa && !req.user.totpEnabled) {
+    throw new AppError(403, "Set up two-factor authentication to use the admin area", "MFA_SETUP_REQUIRED");
+  }
   next();
 }
 
@@ -126774,166 +126791,148 @@ ${text2}
   }
 }
 
-// src/routes/auth.ts
-var authRouter = (0, import_express.Router)();
-var credentialLimiter = authLimiter();
-var publicUser = (u) => ({
-  id: u.id,
-  name: u.name,
-  email: u.email,
-  role: u.role,
-  createdAt: u.createdAt
-});
-var DUMMY_HASH = bcryptjs_default.hashSync("dummy-password-for-timing", config.bcryptRounds);
-var MAX_FAILS = 5;
-var LOCK_MINUTES = 15;
-authRouter.post("/signup", credentialLimiter, async (req, res) => {
-  const body = parse3(external_exports.object({ name: text(80, 2), email: email3, password }), req.body);
-  if (await prisma.user.findUnique({ where: { email: body.email } })) throw conflict("An account with this email already exists");
-  const user = await prisma.user.create({
-    data: { name: body.name, email: body.email, passwordHash: await bcryptjs_default.hash(body.password, config.bcryptRounds), role: "CUSTOMER" }
-  });
-  setAuthCookie(res, signToken(user.id, user.tokenVersion));
-  await sendMail(user.email, "Welcome to Shop", `Hi ${user.name},
+// src/lib/crypto.ts
+import crypto3 from "node:crypto";
+var key = () => crypto3.createHash("sha256").update(`field-encryption:${config.encryptionKey || config.jwtSecret}`).digest();
+function encrypt(plain) {
+  const iv = crypto3.randomBytes(12);
+  const cipher = crypto3.createCipheriv("aes-256-gcm", key(), iv);
+  const data = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+  return ["v1", iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), data.toString("base64url")].join(".");
+}
+function decrypt(payload) {
+  const [v, iv, tag, data] = payload.split(".");
+  if (v !== "v1" || !iv || !tag || !data) throw new Error("Unsupported ciphertext");
+  const decipher = crypto3.createDecipheriv("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
+  decipher.setAuthTag(Buffer.from(tag, "base64url"));
+  return Buffer.concat([decipher.update(Buffer.from(data, "base64url")), decipher.final()]).toString("utf8");
+}
+var sha256 = (s2) => crypto3.createHash("sha256").update(s2).digest("hex");
+function safeEqual(a5, b6) {
+  const x = crypto3.createHash("sha256").update(a5).digest();
+  const y = crypto3.createHash("sha256").update(b6).digest();
+  return crypto3.timingSafeEqual(x, y);
+}
+var hmac = (purpose, value) => crypto3.createHmac("sha256", config.jwtSecret).update(`${purpose}:${value}`).digest("hex");
 
-Your account is ready. Happy shopping!
-
-\u2014 Shop`);
-  res.status(201).json({ user: publicUser(user) });
-});
-authRouter.post("/login", credentialLimiter, async (req, res) => {
-  const body = parse3(external_exports.object({ email: email3, password: external_exports.string().min(1).max(200) }), req.body);
-  const user = await prisma.user.findUnique({ where: { email: body.email } });
-  const generic = new AppError(401, "Invalid email or password");
-  if (!user) {
-    await bcryptjs_default.compare(body.password, DUMMY_HASH);
-    throw generic;
-  }
-  if (user.lockedUntil && user.lockedUntil > /* @__PURE__ */ new Date()) throw new AppError(429, "Account temporarily locked. Try again later.");
-  const ok = await bcryptjs_default.compare(body.password, user.passwordHash);
-  if (!ok) {
-    const fails = user.failedLogins + 1;
-    await prisma.user.update({
-      where: { id: user.id },
-      data: fails >= MAX_FAILS ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 6e4) } : { failedLogins: fails }
-    });
-    throw generic;
-  }
-  if (user.isBlocked) throw new AppError(403, "This account has been suspended");
-  if (user.failedLogins || user.lockedUntil) {
-    await prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
-  }
-  setAuthCookie(res, signToken(user.id, user.tokenVersion));
-  res.json({ user: publicUser(user) });
-});
-authRouter.post("/logout", (_req, res) => {
-  res.clearCookie(COOKIE, { path: "/" });
-  res.json({ ok: true });
-});
-authRouter.get("/me", authenticate, async (req, res) => {
-  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } });
-  res.json({ user: publicUser(u) });
-});
-authRouter.patch("/me", authenticate, async (req, res) => {
-  const body = parse3(external_exports.object({ name: text(80, 2) }), req.body);
-  const u = await prisma.user.update({ where: { id: req.user.id }, data: { name: body.name } });
-  res.json({ user: publicUser(u) });
-});
-authRouter.post("/change-password", credentialLimiter, authenticate, async (req, res) => {
-  const body = parse3(external_exports.object({ currentPassword: external_exports.string().min(1).max(200), newPassword: password }), req.body);
-  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } });
-  if (!await bcryptjs_default.compare(body.currentPassword, u.passwordHash)) throw new AppError(400, "Current password is incorrect");
-  const updated = await prisma.user.update({
-    where: { id: u.id },
-    data: { passwordHash: await bcryptjs_default.hash(body.newPassword, config.bcryptRounds), tokenVersion: { increment: 1 } }
-  });
-  setAuthCookie(res, signToken(updated.id, updated.tokenVersion));
-  res.json({ ok: true });
-});
-var hashToken = (t) => crypto3.createHash("sha256").update(t).digest("hex");
-authRouter.post("/forgot-password", credentialLimiter, async (req, res) => {
-  const body = parse3(external_exports.object({ email: email3 }), req.body);
-  const started = Date.now();
-  const user = await prisma.user.findUnique({ where: { email: body.email } });
-  if (user && !user.isBlocked) {
-    const token = crypto3.randomBytes(32).toString("hex");
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { resetTokenHash: hashToken(token), resetExpires: new Date(Date.now() + 60 * 6e4) }
-    });
-    await sendMail(
-      user.email,
-      "Reset your Shop password",
-      `Hi ${user.name},
-
-Use this link to choose a new password (valid for 1 hour):
-${config.clientOrigins[0]}/reset-password?token=${token}
-
-If you did not ask for this, you can ignore this email; your password stays the same.
-
-\u2014 Shop`
-    );
-  }
-  const MIN_MS = config.isTest ? 0 : 800;
-  const wait = MIN_MS - (Date.now() - started);
-  if (wait > 0) await new Promise((r5) => setTimeout(r5, wait));
-  res.json({ ok: true, message: "If that email exists, a reset link has been sent." });
-});
-authRouter.post("/reset-password", credentialLimiter, async (req, res) => {
-  const body = parse3(external_exports.object({ token: external_exports.string().min(10).max(200), password }), req.body);
-  const user = await prisma.user.findFirst({
-    where: { resetTokenHash: hashToken(body.token), resetExpires: { gt: /* @__PURE__ */ new Date() } }
-  });
-  if (!user) throw new AppError(400, "Reset link is invalid or has expired");
-  await prisma.user.update({
-    where: { id: user.id },
-    data: {
-      passwordHash: await bcryptjs_default.hash(body.password, config.bcryptRounds),
-      resetTokenHash: null,
-      resetExpires: null,
-      failedLogins: 0,
-      lockedUntil: null,
-      tokenVersion: { increment: 1 }
+// src/lib/totp.ts
+import crypto4 from "node:crypto";
+var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32Encode(buf) {
+  let bits = 0;
+  let value = 0;
+  let out = "";
+  for (const byte of buf) {
+    value = value << 8 | byte;
+    bits += 8;
+    while (bits >= 5) {
+      out += ALPHABET[value >>> bits - 5 & 31];
+      bits -= 5;
     }
+  }
+  if (bits > 0) out += ALPHABET[value << 5 - bits & 31];
+  return out;
+}
+function base32Decode(s2) {
+  const clean2 = s2.replace(/=+$/, "").replace(/\s+/g, "").toUpperCase();
+  let bits = 0;
+  let value = 0;
+  const out = [];
+  for (const ch of clean2) {
+    const idx = ALPHABET.indexOf(ch);
+    if (idx < 0) throw new Error("Invalid base32");
+    value = value << 5 | idx;
+    bits += 5;
+    if (bits >= 8) {
+      out.push(value >>> bits - 8 & 255);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(out);
+}
+var generateSecret = () => base32Encode(crypto4.randomBytes(20));
+function hotp(secret2, counter, digits = 6) {
+  const msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(counter));
+  const h5 = crypto4.createHmac("sha1", secret2).update(msg).digest();
+  const offset = h5[h5.length - 1] & 15;
+  const bin = (h5[offset] & 127) << 24 | h5[offset + 1] << 16 | h5[offset + 2] << 8 | h5[offset + 3];
+  return String(bin % 10 ** digits).padStart(digits, "0");
+}
+var STEP_SECONDS = 30;
+var stepAt = (now = Date.now()) => Math.floor(now / 1e3 / STEP_SECONDS);
+function verifyTotp(secretB32, code, lastUsedStep = 0, now = Date.now(), window2 = 1) {
+  if (!/^\d{6}$/.test(code)) return null;
+  const secret2 = base32Decode(secretB32);
+  const current = stepAt(now);
+  let matched = null;
+  for (let s2 = current - window2; s2 <= current + window2; s2++) {
+    const expected = hotp(secret2, s2);
+    if (crypto4.timingSafeEqual(Buffer.from(expected), Buffer.from(code)) && s2 > lastUsedStep) matched = s2;
+  }
+  return matched;
+}
+function otpauthUrl(secretB32, account, issuer) {
+  const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(account)}`;
+  return `otpauth://totp/${label}?secret=${secretB32}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=${STEP_SECONDS}`;
+}
+function generateRecoveryCodes(count = 8) {
+  return Array.from({ length: count }, () => {
+    const h5 = crypto4.randomBytes(5).toString("hex");
+    return `${h5.slice(0, 5)}-${h5.slice(5)}`;
   });
-  res.json({ ok: true });
-});
+}
+var normalizeRecovery = (c5) => c5.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// src/routes/catalog.ts
-var import_express2 = __toESM(require_express2(), 1);
+// src/routes/account.ts
+var import_express = __toESM(require_express2(), 1);
+
+// src/services/pricing.ts
+function computeDiscount(coupon, subtotal) {
+  if (!coupon || !coupon.isActive) throw new AppError(400, "Invalid coupon code");
+  if (coupon.expiresAt && coupon.expiresAt.getTime() < Date.now()) throw new AppError(400, "Coupon has expired");
+  if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) throw new AppError(400, "Coupon usage limit reached");
+  if (subtotal < coupon.minOrder) throw new AppError(400, `Minimum order of \u20B9${(coupon.minOrder / 100).toFixed(0)} required`);
+  let d5 = coupon.type === "PERCENT" ? Math.floor(subtotal * coupon.value / 100) : coupon.value;
+  if (coupon.maxDiscount !== null) d5 = Math.min(d5, coupon.maxDiscount);
+  return Math.max(0, Math.min(d5, subtotal));
+}
+function computeShipping(subtotalAfterDiscount) {
+  return subtotalAfterDiscount >= config.freeShippingThreshold || subtotalAfterDiscount === 0 ? 0 : config.shippingFee;
+}
 
 // src/services/razorpay.ts
 var import_razorpay = __toESM(require_razorpay(), 1);
-import crypto4 from "node:crypto";
+import crypto5 from "node:crypto";
 var MOCK_SECRET = "mock_secret_dev_only";
 var client = !mockPayments ? new import_razorpay.default({ key_id: config.razorpay.keyId, key_secret: config.razorpay.keySecret }) : null;
 var secret = () => mockPayments ? MOCK_SECRET : config.razorpay.keySecret;
-var hmac = (key, data) => crypto4.createHmac("sha256", key).update(data).digest("hex");
-function safeEqual(a5, b6) {
+var hmac2 = (key2, data) => crypto5.createHmac("sha256", key2).update(data).digest("hex");
+function safeEqual2(a5, b6) {
   const x = Buffer.from(a5);
   const y = Buffer.from(b6);
-  return x.length === y.length && crypto4.timingSafeEqual(x, y);
+  return x.length === y.length && crypto5.timingSafeEqual(x, y);
 }
 var publicKeyId = () => mockPayments ? "rzp_mock_key" : config.razorpay.keyId;
 async function createGatewayOrder(amountPaise, receipt) {
-  if (mockPayments) return { id: `order_mock_${crypto4.randomBytes(8).toString("hex")}` };
+  if (mockPayments) return { id: `order_mock_${crypto5.randomBytes(8).toString("hex")}` };
   const o3 = await client.orders.create({ amount: amountPaise, currency: "INR", receipt: receipt.slice(0, 40) });
   return { id: o3.id };
 }
 function verifyPaymentSignature(orderId, paymentId, signature) {
   if (typeof signature !== "string" || !/^[a-f0-9]{64}$/i.test(signature)) return false;
-  return safeEqual(hmac(secret(), `${orderId}|${paymentId}`), signature.toLowerCase());
+  return safeEqual2(hmac2(secret(), `${orderId}|${paymentId}`), signature.toLowerCase());
 }
 function verifyWebhookSignature(rawBody, signature) {
-  const key = mockPayments ? MOCK_SECRET : config.razorpay.webhookSecret;
-  if (!key || typeof signature !== "string") return false;
-  return safeEqual(hmac(key, rawBody), signature);
+  const key2 = mockPayments ? MOCK_SECRET : config.razorpay.webhookSecret;
+  if (!key2 || typeof signature !== "string") return false;
+  return safeEqual2(hmac2(key2, rawBody), signature);
 }
 function mockSign(orderId, paymentId) {
-  return hmac(MOCK_SECRET, `${orderId}|${paymentId}`);
+  return hmac2(MOCK_SECRET, `${orderId}|${paymentId}`);
 }
 async function refundPayment(paymentId, amountPaise) {
-  if (mockPayments) return { id: `rfnd_mock_${crypto4.randomBytes(6).toString("hex")}` };
+  if (mockPayments) return { id: `rfnd_mock_${crypto5.randomBytes(6).toString("hex")}` };
   const r5 = await client.payments.refund(paymentId, { amount: amountPaise });
   return { id: r5.id };
 }
@@ -127046,116 +127045,11 @@ async function expireStaleOrders(ttlMinutes) {
   }
   return stale.length;
 }
-var productView = (p3) => ({ ...p3, images: parseImages(p3.images) });
-
-// src/routes/catalog.ts
-var catalogRouter = (0, import_express2.Router)();
-catalogRouter.get("/categories", async (_req, res) => {
-  const cats = await prisma.category.findMany({
-    orderBy: { name: "asc" },
-    include: { _count: { select: { products: { where: { isActive: true } } } } }
-  });
-  res.json({ categories: cats.map((c5) => ({ id: c5.id, name: c5.name, slug: c5.slug, productCount: c5._count.products })) });
-});
-var listQuery = external_exports.object({
-  q: external_exports.string().trim().max(100).optional(),
-  category: external_exports.string().max(80).optional(),
-  brand: external_exports.string().max(80).optional(),
-  minPrice: external_exports.coerce.number().int().min(0).optional(),
-  maxPrice: external_exports.coerce.number().int().min(0).optional(),
-  rating: external_exports.coerce.number().min(0).max(5).optional(),
-  inStock: external_exports.enum(["true", "false"]).optional(),
-  featured: external_exports.enum(["true", "false"]).optional(),
-  sort: external_exports.enum(["newest", "price_asc", "price_desc", "rating", "popular"]).default("newest"),
-  page: external_exports.coerce.number().int().min(1).max(1e4).default(1),
-  limit: external_exports.coerce.number().int().min(1).max(48).default(12)
-});
-var ORDER = {
-  newest: [{ createdAt: "desc" }],
-  price_asc: [{ price: "asc" }],
-  price_desc: [{ price: "desc" }],
-  rating: [{ ratingAvg: "desc" }, { ratingCount: "desc" }],
-  popular: [{ soldCount: "desc" }, { ratingCount: "desc" }]
-};
-catalogRouter.get("/products", async (req, res) => {
-  const q3 = parse3(listQuery, req.query);
-  const where = { isActive: true };
-  if (q3.q) {
-    where.OR = [
-      { name: { contains: q3.q, mode: "insensitive" } },
-      { description: { contains: q3.q, mode: "insensitive" } },
-      { brand: { contains: q3.q, mode: "insensitive" } }
-    ];
-  }
-  if (q3.category) where.category = { slug: q3.category };
-  if (q3.brand) where.brand = q3.brand;
-  if (q3.minPrice !== void 0 || q3.maxPrice !== void 0) where.price = { gte: q3.minPrice, lte: q3.maxPrice };
-  if (q3.rating) where.ratingAvg = { gte: q3.rating };
-  if (q3.inStock === "true") where.stock = { gt: 0 };
-  if (q3.featured === "true") where.isFeatured = true;
-  const [total, items] = await Promise.all([
-    prisma.product.count({ where }),
-    prisma.product.findMany({
-      where,
-      orderBy: ORDER[q3.sort],
-      skip: (q3.page - 1) * q3.limit,
-      take: q3.limit,
-      include: { category: { select: { name: true, slug: true } } }
-    })
-  ]);
-  res.json({ items: items.map(productView), total, page: q3.page, pages: Math.max(1, Math.ceil(total / q3.limit)) });
-});
-catalogRouter.get("/products/meta", async (_req, res) => {
-  const [brands, agg] = await Promise.all([
-    prisma.product.findMany({ where: { isActive: true, brand: { not: null } }, select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
-    prisma.product.aggregate({ where: { isActive: true }, _min: { price: true }, _max: { price: true } })
-  ]);
-  res.json({ brands: brands.map((b6) => b6.brand), minPrice: agg._min.price ?? 0, maxPrice: agg._max.price ?? 0 });
-});
-catalogRouter.get("/products/suggest", async (req, res) => {
-  const { q: q3 } = parse3(external_exports.object({ q: external_exports.string().trim().min(1).max(60) }), req.query);
-  const items = await prisma.product.findMany({
-    where: { isActive: true, name: { contains: q3, mode: "insensitive" } },
-    select: { id: true, name: true, slug: true, price: true, images: true },
-    take: 6
-  });
-  res.json({ items: items.map(productView) });
-});
-catalogRouter.get("/products/:slug", async (req, res) => {
-  const slug = String(req.params.slug);
-  const p3 = await prisma.product.findFirst({
-    where: { isActive: true, OR: [{ slug }, { id: slug }] },
-    include: { category: { select: { name: true, slug: true } } }
-  });
-  if (!p3) throw notFound("Product not found");
-  const related = await prisma.product.findMany({
-    where: { isActive: true, categoryId: p3.categoryId, id: { not: p3.id } },
-    take: 4,
-    orderBy: { ratingAvg: "desc" }
-  });
-  res.json({ product: productView(p3), related: related.map(productView) });
-});
+var productView = (p3) => ({ ...p3, images: parseImages(p3.images), highlights: parseImages(p3.highlights ?? "[]") });
 
 // src/routes/account.ts
-var import_express3 = __toESM(require_express2(), 1);
-
-// src/services/pricing.ts
-function computeDiscount(coupon, subtotal) {
-  if (!coupon || !coupon.isActive) throw new AppError(400, "Invalid coupon code");
-  if (coupon.expiresAt && coupon.expiresAt.getTime() < Date.now()) throw new AppError(400, "Coupon has expired");
-  if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) throw new AppError(400, "Coupon usage limit reached");
-  if (subtotal < coupon.minOrder) throw new AppError(400, `Minimum order of \u20B9${(coupon.minOrder / 100).toFixed(0)} required`);
-  let d5 = coupon.type === "PERCENT" ? Math.floor(subtotal * coupon.value / 100) : coupon.value;
-  if (coupon.maxDiscount !== null) d5 = Math.min(d5, coupon.maxDiscount);
-  return Math.max(0, Math.min(d5, subtotal));
-}
-function computeShipping(subtotalAfterDiscount) {
-  return subtotalAfterDiscount >= config.freeShippingThreshold || subtotalAfterDiscount === 0 ? 0 : config.shippingFee;
-}
-
-// src/routes/account.ts
-var accountRouter = (0, import_express3.Router)();
-var cartRouter = (0, import_express3.Router)();
+var accountRouter = (0, import_express.Router)();
+var cartRouter = (0, import_express.Router)();
 cartRouter.use(authenticate);
 async function loadCart(userId) {
   const rows = await prisma.cartItem.findMany({
@@ -127203,7 +127097,7 @@ cartRouter.delete("/:productId", async (req, res) => {
   res.json(await loadCart(req.user.id));
 });
 accountRouter.use("/cart", cartRouter);
-var wishRouter = (0, import_express3.Router)();
+var wishRouter = (0, import_express.Router)();
 wishRouter.use(authenticate);
 wishRouter.get("/", async (req, res) => {
   const rows = await prisma.wishlistItem.findMany({
@@ -127211,7 +127105,7 @@ wishRouter.get("/", async (req, res) => {
     include: { product: true },
     orderBy: { createdAt: "desc" }
   });
-  res.json({ items: rows.map((r5) => ({ id: r5.id, product: { ...r5.product, images: parseImages(r5.product.images) } })) });
+  res.json({ items: rows.map((r5) => ({ id: r5.id, product: productView(r5.product) })) });
 });
 wishRouter.post("/:productId", async (req, res) => {
   const productId = parse3(id, req.params.productId);
@@ -127228,7 +127122,7 @@ wishRouter.delete("/:productId", async (req, res) => {
   res.json({ ok: true });
 });
 accountRouter.use("/wishlist", wishRouter);
-var addrRouter = (0, import_express3.Router)();
+var addrRouter = (0, import_express.Router)();
 addrRouter.use(authenticate);
 var addressSchema = external_exports.object({
   fullName: text(80, 2),
@@ -127271,7 +127165,7 @@ addrRouter.delete("/:id", async (req, res) => {
   res.json({ ok: true });
 });
 accountRouter.use("/addresses", addrRouter);
-var reviewRouter = (0, import_express3.Router)();
+var reviewRouter = (0, import_express.Router)();
 async function recomputeRating(productId) {
   const agg = await prisma.review.aggregate({ where: { productId }, _avg: { rating: true }, _count: true });
   await prisma.product.update({
@@ -127335,6 +127229,380 @@ accountRouter.post("/coupons/validate", authenticate, couponLimiter(), async (re
   res.json({ code: b6.code, discount, shipping: computeShipping(cart.subtotal - discount), total: cart.subtotal - discount + computeShipping(cart.subtotal - discount) });
 });
 
+// src/routes/auth.ts
+var authRouter = (0, import_express2.Router)();
+var credentialLimiter = authLimiter();
+var publicUser = (u) => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  createdAt: u.createdAt,
+  emailVerified: !!u.emailVerifiedAt,
+  totpEnabled: u.totpEnabled
+});
+var DUMMY_HASH = bcryptjs_default.hashSync("dummy-password-for-timing", config.bcryptRounds);
+var MAX_FAILS = 5;
+var LOCK_MINUTES = 15;
+var hashToken = sha256;
+var appUrl = () => config.clientOrigins[0];
+async function registerFailure(user) {
+  const fails = user.failedLogins + 1;
+  await prisma.user.update({
+    where: { id: user.id },
+    data: fails >= MAX_FAILS ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 6e4) } : { failedLogins: fails }
+  });
+}
+async function verifySecondFactor(user, code) {
+  if (!user.totpEnabled || !user.totpSecret) return false;
+  const step = verifyTotp(decrypt(user.totpSecret), code.trim(), user.totpLastStep);
+  if (step !== null) {
+    const r5 = await prisma.user.updateMany({ where: { id: user.id, totpLastStep: { lt: step } }, data: { totpLastStep: step } });
+    return r5.count === 1;
+  }
+  const hashes = JSON.parse(user.recoveryCodes || "[]");
+  const idx = hashes.indexOf(sha256(normalizeRecovery(code)));
+  if (idx < 0) return false;
+  hashes.splice(idx, 1);
+  await prisma.user.update({ where: { id: user.id }, data: { recoveryCodes: JSON.stringify(hashes) } });
+  return true;
+}
+async function issueVerification(user) {
+  const token = crypto6.randomBytes(32).toString("hex");
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { verifyTokenHash: hashToken(token), verifyExpires: new Date(Date.now() + 24 * 36e5) }
+  });
+  await sendMail(
+    user.email,
+    "Confirm your email address",
+    `Hi ${user.name},
+
+Welcome to Shop! Please confirm your email address (link valid for 24 hours):
+${appUrl()}/verify-email?token=${token}
+
+If you did not create this account, you can ignore this email.
+
+\u2014 Shop`
+  );
+}
+async function requirePasswordAndCode(userId, pw, code) {
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (!await bcryptjs_default.compare(pw, u.passwordHash)) throw new AppError(400, "Password is incorrect");
+  if (u.totpEnabled && (!code || !await verifySecondFactor(u, code))) throw new AppError(400, "Two-factor code is incorrect");
+  return u;
+}
+authRouter.post("/signup", credentialLimiter, async (req, res) => {
+  const body = parse3(external_exports.object({ name: text(80, 2), email: email3, password }), req.body);
+  if (await prisma.user.findUnique({ where: { email: body.email } })) throw conflict("An account with this email already exists");
+  const user = await prisma.user.create({
+    data: { name: body.name, email: body.email, passwordHash: await bcryptjs_default.hash(body.password, config.bcryptRounds), role: "CUSTOMER" }
+  });
+  setAuthCookie(res, signToken(user.id, user.tokenVersion));
+  await issueVerification(user);
+  res.status(201).json({ user: publicUser(user) });
+});
+authRouter.post("/login", credentialLimiter, async (req, res) => {
+  const body = parse3(external_exports.object({ email: email3, password: external_exports.string().min(1).max(200), code: external_exports.string().min(6).max(16).optional() }), req.body);
+  const user = await prisma.user.findUnique({ where: { email: body.email } });
+  const generic = new AppError(401, "Invalid email or password");
+  if (!user) {
+    await bcryptjs_default.compare(body.password, DUMMY_HASH);
+    throw generic;
+  }
+  if (user.lockedUntil && user.lockedUntil > /* @__PURE__ */ new Date()) throw new AppError(429, "Account temporarily locked. Try again later.");
+  if (!await bcryptjs_default.compare(body.password, user.passwordHash)) {
+    await registerFailure(user);
+    throw generic;
+  }
+  if (user.isBlocked) throw new AppError(403, "This account has been suspended");
+  if (user.totpEnabled) {
+    if (!body.code) throw new AppError(401, "Enter the 6-digit code from your authenticator app", "MFA_REQUIRED");
+    if (!await verifySecondFactor(user, body.code)) {
+      await registerFailure(user);
+      throw new AppError(401, "That code is not valid or was already used", "MFA_INVALID");
+    }
+  }
+  if (user.failedLogins || user.lockedUntil) {
+    await prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
+  }
+  setAuthCookie(res, signToken(user.id, user.tokenVersion));
+  res.json({ user: publicUser(user) });
+});
+authRouter.post("/logout", (_req, res) => {
+  res.clearCookie(COOKIE, { path: "/" });
+  res.json({ ok: true });
+});
+authRouter.post("/logout-all", authenticate, async (req, res) => {
+  const u = await prisma.user.update({ where: { id: req.user.id }, data: { tokenVersion: { increment: 1 } } });
+  setAuthCookie(res, signToken(u.id, u.tokenVersion));
+  res.json({ ok: true });
+});
+authRouter.get("/me", authenticate, async (req, res) => {
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } });
+  res.json({ user: publicUser(u) });
+});
+authRouter.patch("/me", authenticate, async (req, res) => {
+  const body = parse3(external_exports.object({ name: text(80, 2) }), req.body);
+  const u = await prisma.user.update({ where: { id: req.user.id }, data: { name: body.name } });
+  res.json({ user: publicUser(u) });
+});
+authRouter.post("/change-password", credentialLimiter, authenticate, async (req, res) => {
+  const body = parse3(external_exports.object({ currentPassword: external_exports.string().min(1).max(200), newPassword: password }), req.body);
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } });
+  if (!await bcryptjs_default.compare(body.currentPassword, u.passwordHash)) throw new AppError(400, "Current password is incorrect");
+  const updated = await prisma.user.update({
+    where: { id: u.id },
+    data: { passwordHash: await bcryptjs_default.hash(body.newPassword, config.bcryptRounds), tokenVersion: { increment: 1 } }
+  });
+  setAuthCookie(res, signToken(updated.id, updated.tokenVersion));
+  res.json({ ok: true });
+});
+authRouter.post("/forgot-password", credentialLimiter, async (req, res) => {
+  const body = parse3(external_exports.object({ email: email3 }), req.body);
+  const started = Date.now();
+  const user = await prisma.user.findUnique({ where: { email: body.email } });
+  if (user && !user.isBlocked) {
+    const token = crypto6.randomBytes(32).toString("hex");
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { resetTokenHash: hashToken(token), resetExpires: new Date(Date.now() + 60 * 6e4) }
+    });
+    await sendMail(
+      user.email,
+      "Reset your Shop password",
+      `Hi ${user.name},
+
+Use this link to choose a new password (valid for 1 hour):
+${appUrl()}/reset-password?token=${token}
+
+If you did not ask for this, you can ignore this email; your password stays the same.
+
+\u2014 Shop`
+    );
+  }
+  const MIN_MS = config.isTest ? 0 : 800;
+  const wait = MIN_MS - (Date.now() - started);
+  if (wait > 0) await new Promise((r5) => setTimeout(r5, wait));
+  res.json({ ok: true, message: "If that email exists, a reset link has been sent." });
+});
+authRouter.post("/reset-password", credentialLimiter, async (req, res) => {
+  const body = parse3(external_exports.object({ token: external_exports.string().min(10).max(200), password }), req.body);
+  const user = await prisma.user.findFirst({
+    where: { resetTokenHash: hashToken(body.token), resetExpires: { gt: /* @__PURE__ */ new Date() } }
+  });
+  if (!user) throw new AppError(400, "Reset link is invalid or has expired");
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      passwordHash: await bcryptjs_default.hash(body.password, config.bcryptRounds),
+      resetTokenHash: null,
+      resetExpires: null,
+      failedLogins: 0,
+      lockedUntil: null,
+      tokenVersion: { increment: 1 },
+      // Having received the reset email proves control of the address.
+      emailVerifiedAt: user.emailVerifiedAt ?? /* @__PURE__ */ new Date()
+    }
+  });
+  res.json({ ok: true });
+});
+authRouter.post("/verify-email", credentialLimiter, async (req, res) => {
+  const { token } = parse3(external_exports.object({ token: external_exports.string().min(10).max(200) }), req.body);
+  const user = await prisma.user.findFirst({ where: { verifyTokenHash: hashToken(token), verifyExpires: { gt: /* @__PURE__ */ new Date() } } });
+  if (!user) throw new AppError(400, "This confirmation link is invalid or has expired");
+  await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: /* @__PURE__ */ new Date(), verifyTokenHash: null, verifyExpires: null } });
+  res.json({ ok: true });
+});
+authRouter.post("/resend-verification", credentialLimiter, authenticate, async (req, res) => {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } });
+  if (!user.emailVerifiedAt) await issueVerification(user);
+  res.json({ ok: true });
+});
+authRouter.post("/2fa/setup", credentialLimiter, authenticate, async (req, res) => {
+  const { password: pw } = parse3(external_exports.object({ password: external_exports.string().min(1).max(200) }), req.body);
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } });
+  if (!await bcryptjs_default.compare(pw, u.passwordHash)) throw new AppError(400, "Password is incorrect");
+  if (u.totpEnabled) throw conflict("Two-factor authentication is already enabled");
+  const secret2 = generateSecret();
+  await prisma.user.update({ where: { id: u.id }, data: { totpSecret: encrypt(secret2) } });
+  res.json({ secret: secret2, otpauthUrl: otpauthUrl(secret2, u.email, "Shop") });
+});
+authRouter.post("/2fa/enable", credentialLimiter, authenticate, async (req, res) => {
+  const { code } = parse3(external_exports.object({ code: external_exports.string().regex(/^\d{6}$/, "Enter the 6-digit code") }), req.body);
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.user.id } });
+  if (u.totpEnabled) throw conflict("Two-factor authentication is already enabled");
+  if (!u.totpSecret) throw new AppError(400, "Start the setup first");
+  const step = verifyTotp(decrypt(u.totpSecret), code, 0);
+  if (step === null) throw new AppError(400, "That code is not correct. Check the time on your phone and try again.");
+  const recovery = generateRecoveryCodes();
+  const updated = await prisma.user.update({
+    where: { id: u.id },
+    data: {
+      totpEnabled: true,
+      totpLastStep: step,
+      recoveryCodes: JSON.stringify(recovery.map((c5) => sha256(normalizeRecovery(c5)))),
+      tokenVersion: { increment: 1 }
+      // sign out any other device
+    }
+  });
+  setAuthCookie(res, signToken(updated.id, updated.tokenVersion));
+  res.json({ ok: true, recoveryCodes: recovery });
+});
+authRouter.post("/2fa/disable", credentialLimiter, authenticate, async (req, res) => {
+  const b6 = parse3(external_exports.object({ password: external_exports.string().min(1).max(200), code: external_exports.string().min(6).max(16) }), req.body);
+  const u = await requirePasswordAndCode(req.user.id, b6.password, b6.code);
+  if (!u.totpEnabled) throw new AppError(400, "Two-factor authentication is not enabled");
+  await prisma.user.update({ where: { id: u.id }, data: { totpEnabled: false, totpSecret: null, totpLastStep: 0, recoveryCodes: "[]" } });
+  res.json({ ok: true });
+});
+authRouter.get("/me/export", authenticate, async (req, res) => {
+  const id2 = req.user.id;
+  const [user, addresses, orders, reviews, wishlist] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: id2 } }),
+    prisma.address.findMany({ where: { userId: id2 } }),
+    prisma.order.findMany({ where: { userId: id2 }, include: { items: true, returnRequest: true } }),
+    prisma.review.findMany({ where: { userId: id2 } }),
+    prisma.wishlistItem.findMany({ where: { userId: id2 }, include: { product: { select: { name: true, slug: true } } } })
+  ]);
+  res.setHeader("Content-Disposition", 'attachment; filename="my-shop-data.json"');
+  res.json({
+    exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    profile: publicUser(user),
+    addresses,
+    orders: orders.map((o3) => ({ ...o3, shippingAddress: JSON.parse(o3.shippingAddress) })),
+    reviews,
+    wishlist: wishlist.map((w) => w.product)
+  });
+});
+authRouter.delete("/me", credentialLimiter, authenticate, async (req, res) => {
+  const b6 = parse3(external_exports.object({ password: external_exports.string().min(1).max(200), code: external_exports.string().min(6).max(16).optional() }), req.body);
+  if (req.user.role === "ADMIN") throw new AppError(403, "Admin accounts cannot be deleted here");
+  const u = await requirePasswordAndCode(req.user.id, b6.password, b6.code);
+  const open2 = await prisma.order.count({ where: { userId: u.id, status: { in: ["PENDING_PAYMENT", "PAID", "PROCESSING", "SHIPPED"] } } });
+  if (open2 > 0) throw conflict("You have orders in progress. Wait until they are delivered or cancel them first.");
+  const reviewed = (await prisma.review.findMany({ where: { userId: u.id }, select: { productId: true } })).map((r5) => r5.productId);
+  await prisma.$transaction([
+    prisma.address.deleteMany({ where: { userId: u.id } }),
+    prisma.cartItem.deleteMany({ where: { userId: u.id } }),
+    prisma.wishlistItem.deleteMany({ where: { userId: u.id } }),
+    prisma.review.deleteMany({ where: { userId: u.id } }),
+    prisma.user.update({
+      where: { id: u.id },
+      data: {
+        name: "Deleted customer",
+        email: `deleted+${u.id}@deleted.invalid`,
+        passwordHash: await bcryptjs_default.hash(crypto6.randomBytes(32).toString("hex"), config.bcryptRounds),
+        isBlocked: true,
+        tokenVersion: { increment: 1 },
+        resetTokenHash: null,
+        resetExpires: null,
+        verifyTokenHash: null,
+        verifyExpires: null,
+        totpEnabled: false,
+        totpSecret: null,
+        recoveryCodes: "[]"
+      }
+    })
+  ]);
+  for (const pid of reviewed) await recomputeRating(pid);
+  await prisma.newsletterSubscriber.deleteMany({ where: { email: u.email } });
+  res.clearCookie(COOKIE, { path: "/" });
+  res.json({ ok: true });
+});
+
+// src/routes/catalog.ts
+var import_express3 = __toESM(require_express2(), 1);
+var catalogRouter = (0, import_express3.Router)();
+catalogRouter.get("/categories", async (_req, res) => {
+  const cats = await prisma.category.findMany({
+    orderBy: { name: "asc" },
+    include: { _count: { select: { products: { where: { isActive: true } } } } }
+  });
+  res.json({ categories: cats.map((c5) => ({ id: c5.id, name: c5.name, slug: c5.slug, image: c5.image, productCount: c5._count.products })) });
+});
+var listQuery = external_exports.object({
+  q: external_exports.string().trim().max(100).optional(),
+  category: external_exports.string().max(80).optional(),
+  brand: external_exports.string().max(80).optional(),
+  minPrice: external_exports.coerce.number().int().min(0).optional(),
+  maxPrice: external_exports.coerce.number().int().min(0).optional(),
+  rating: external_exports.coerce.number().min(0).max(5).optional(),
+  inStock: external_exports.enum(["true", "false"]).optional(),
+  featured: external_exports.enum(["true", "false"]).optional(),
+  minDiscount: external_exports.coerce.number().int().min(0).max(100).optional(),
+  sort: external_exports.enum(["newest", "price_asc", "price_desc", "rating", "popular", "discount"]).default("newest"),
+  page: external_exports.coerce.number().int().min(1).max(1e4).default(1),
+  limit: external_exports.coerce.number().int().min(1).max(48).default(12)
+});
+var ORDER = {
+  newest: [{ createdAt: "desc" }],
+  price_asc: [{ price: "asc" }],
+  price_desc: [{ price: "desc" }],
+  rating: [{ ratingAvg: "desc" }, { ratingCount: "desc" }],
+  popular: [{ soldCount: "desc" }, { ratingCount: "desc" }],
+  discount: [{ discountPct: "desc" }, { ratingCount: "desc" }]
+};
+catalogRouter.get("/products", async (req, res) => {
+  const q3 = parse3(listQuery, req.query);
+  const where = { isActive: true };
+  if (q3.q) {
+    where.OR = [
+      { name: { contains: q3.q, mode: "insensitive" } },
+      { description: { contains: q3.q, mode: "insensitive" } },
+      { brand: { contains: q3.q, mode: "insensitive" } }
+    ];
+  }
+  if (q3.category) where.category = { slug: q3.category };
+  if (q3.brand) where.brand = q3.brand;
+  if (q3.minPrice !== void 0 || q3.maxPrice !== void 0) where.price = { gte: q3.minPrice, lte: q3.maxPrice };
+  if (q3.rating) where.ratingAvg = { gte: q3.rating };
+  if (q3.inStock === "true") where.stock = { gt: 0 };
+  if (q3.featured === "true") where.isFeatured = true;
+  if (q3.minDiscount) where.discountPct = { gte: q3.minDiscount };
+  const [total, items] = await Promise.all([
+    prisma.product.count({ where }),
+    prisma.product.findMany({
+      where,
+      orderBy: ORDER[q3.sort],
+      skip: (q3.page - 1) * q3.limit,
+      take: q3.limit,
+      include: { category: { select: { name: true, slug: true } } }
+    })
+  ]);
+  res.json({ items: items.map(productView), total, page: q3.page, pages: Math.max(1, Math.ceil(total / q3.limit)) });
+});
+catalogRouter.get("/products/meta", async (_req, res) => {
+  const [brands, agg] = await Promise.all([
+    prisma.product.findMany({ where: { isActive: true, brand: { not: null } }, select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
+    prisma.product.aggregate({ where: { isActive: true }, _min: { price: true }, _max: { price: true } })
+  ]);
+  res.json({ brands: brands.map((b6) => b6.brand), minPrice: agg._min.price ?? 0, maxPrice: agg._max.price ?? 0 });
+});
+catalogRouter.get("/products/suggest", async (req, res) => {
+  const { q: q3 } = parse3(external_exports.object({ q: external_exports.string().trim().min(1).max(60) }), req.query);
+  const items = await prisma.product.findMany({
+    where: { isActive: true, name: { contains: q3, mode: "insensitive" } },
+    select: { id: true, name: true, slug: true, price: true, images: true },
+    take: 6
+  });
+  res.json({ items: items.map(productView) });
+});
+catalogRouter.get("/products/:slug", async (req, res) => {
+  const slug = String(req.params.slug);
+  const p3 = await prisma.product.findFirst({
+    where: { isActive: true, OR: [{ slug }, { id: slug }] },
+    include: { category: { select: { name: true, slug: true } } }
+  });
+  if (!p3) throw notFound("Product not found");
+  const related = await prisma.product.findMany({
+    where: { isActive: true, categoryId: p3.categoryId, id: { not: p3.id } },
+    take: 4,
+    orderBy: { ratingAvg: "desc" }
+  });
+  res.json({ product: productView(p3), related: related.map(productView) });
+});
+
 // src/routes/orders.ts
 var import_express4 = __toESM(require_express2(), 1);
 var ordersRouter = (0, import_express4.Router)();
@@ -127347,6 +127615,9 @@ var checkoutSchema = external_exports.object({
 ordersRouter.post("/", async (req, res) => {
   const b6 = parse3(checkoutSchema, req.body);
   const userId = req.user.id;
+  if (config.requireVerifiedEmail && !req.user.emailVerified) {
+    throw new AppError(403, "Please confirm your email address before placing an order", "EMAIL_NOT_VERIFIED");
+  }
   await expireStaleOrdersThrottled(config.pendingOrderTtlMinutes);
   const address = await prisma.address.findFirst({ where: { id: b6.addressId, userId } });
   if (!address) throw new AppError(400, "Select a valid delivery address");
@@ -127447,13 +127718,13 @@ ordersRouter.get("/", async (req, res) => {
   const orders = await prisma.order.findMany({
     where: { userId: req.user.id },
     orderBy: { createdAt: "desc" },
-    include: { items: true },
+    include: { items: true, returnRequest: true },
     take: 100
   });
   res.json({ orders: orders.map(serializeOrder) });
 });
 ordersRouter.get("/:id", async (req, res) => {
-  const o3 = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { items: true } });
+  const o3 = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { items: true, returnRequest: true } });
   if (!o3 || o3.userId !== req.user.id && req.user.role !== "ADMIN") throw notFound("Order not found");
   res.json({ order: serializeOrder(o3) });
 });
@@ -127470,10 +127741,35 @@ ordersRouter.post("/:id/cancel", async (req, res) => {
   const updated = await cancelOrder(o3.id);
   res.json({ order: serializeOrder(updated) });
 });
+var RETURN_REASONS = ["DEFECTIVE", "WRONG_ITEM", "NOT_AS_DESCRIBED", "NO_LONGER_NEEDED", "OTHER"];
+ordersRouter.post("/:id/return", async (req, res) => {
+  const b6 = parse3(external_exports.object({ reason: external_exports.enum(RETURN_REASONS), details: text(1e3).optional() }), req.body);
+  const o3 = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { returnRequest: true } });
+  if (!o3 || o3.userId !== req.user.id) throw notFound("Order not found");
+  if (o3.status !== "DELIVERED") throw conflict("Only delivered orders can be returned");
+  const deliveredAt = o3.deliveredAt ?? o3.updatedAt;
+  if (Date.now() - deliveredAt.getTime() > config.returnWindowDays * 864e5) {
+    throw new AppError(409, `The ${config.returnWindowDays}-day return window for this order has closed`);
+  }
+  if (o3.returnRequest) throw conflict("A return has already been requested for this order");
+  const created = await prisma.returnRequest.create({
+    data: { orderId: o3.id, userId: o3.userId, reason: b6.reason, details: b6.details ?? null }
+  });
+  if (config.mail.supportEmail) {
+    await sendMail(
+      config.mail.supportEmail,
+      `Return requested: order #${o3.id.slice(-8).toUpperCase()}`,
+      `Customer ${req.user.email} requested a return.
+Reason: ${b6.reason}
+${b6.details ?? ""}`
+    );
+  }
+  res.status(201).json({ returnRequest: created });
+});
 
 // src/routes/payments.ts
 var import_express5 = __toESM(require_express2(), 1);
-import crypto5 from "node:crypto";
+import crypto7 from "node:crypto";
 var paymentsRouter = (0, import_express5.Router)();
 paymentsRouter.post("/webhook", async (req, res) => {
   const raw = req.body;
@@ -127535,7 +127831,7 @@ if (mockPayments) {
     const b6 = parse3(external_exports.object({ razorpayOrderId: external_exports.string().max(60) }), req.body);
     const order = await prisma.order.findUnique({ where: { razorpayOrderId: b6.razorpayOrderId } });
     if (!order || order.userId !== req.user.id) throw notFound("Order not found");
-    const paymentId = `pay_mock_${crypto5.randomBytes(6).toString("hex")}`;
+    const paymentId = `pay_mock_${crypto7.randomBytes(6).toString("hex")}`;
     res.json({
       razorpay_order_id: b6.razorpayOrderId,
       razorpay_payment_id: paymentId,
@@ -127550,7 +127846,7 @@ var import_multer2 = __toESM(require_multer(), 1);
 
 // src/services/storage.ts
 var import_client_s3 = __toESM(require_dist_cjs16(), 1);
-import crypto6 from "node:crypto";
+import crypto8 from "node:crypto";
 import fs from "node:fs/promises";
 import path2 from "node:path";
 var UPLOAD_DIR = config.uploadDir;
@@ -127564,7 +127860,7 @@ var s3 = b2Enabled ? new import_client_s3.S3Client({
   responseChecksumValidation: "WHEN_REQUIRED"
 }) : null;
 async function saveImage(buffer, ext) {
-  const name = `${crypto6.randomUUID()}.${ext}`;
+  const name = `${crypto8.randomUUID()}.${ext}`;
   if (s3) {
     try {
       await s3.send(
@@ -127611,14 +127907,14 @@ async function deleteStoredImage(url2) {
       await fs.rm(path2.join(UPLOAD_DIR, img.name), { force: true });
       return true;
     }
-    const key = `products/${img.name}`;
-    const listed = await s3.send(new import_client_s3.ListObjectVersionsCommand({ Bucket: b2.bucket, Prefix: key }));
-    const targets = [...listed.Versions ?? [], ...listed.DeleteMarkers ?? []].filter((v) => v.Key === key && v.VersionId);
+    const key2 = `products/${img.name}`;
+    const listed = await s3.send(new import_client_s3.ListObjectVersionsCommand({ Bucket: b2.bucket, Prefix: key2 }));
+    const targets = [...listed.Versions ?? [], ...listed.DeleteMarkers ?? []].filter((v) => v.Key === key2 && v.VersionId);
     if (targets.length === 0) {
-      await s3.send(new import_client_s3.DeleteObjectCommand({ Bucket: b2.bucket, Key: key }));
+      await s3.send(new import_client_s3.DeleteObjectCommand({ Bucket: b2.bucket, Key: key2 }));
     }
     for (const t of targets) {
-      await s3.send(new import_client_s3.DeleteObjectCommand({ Bucket: b2.bucket, Key: key, VersionId: t.VersionId }));
+      await s3.send(new import_client_s3.DeleteObjectCommand({ Bucket: b2.bucket, Key: key2, VersionId: t.VersionId }));
     }
     return true;
   } catch (e5) {
@@ -127723,8 +128019,8 @@ adminRouter.get("/stats", async (_req, res) => {
     days.push({ date: d5.toISOString().slice(0, 10), revenue: 0, orders: 0 });
   }
   for (const o3 of recentOrders) {
-    const key = o3.createdAt.toISOString().slice(0, 10);
-    const day = days.find((d5) => d5.date === key);
+    const key2 = o3.createdAt.toISOString().slice(0, 10);
+    const day = days.find((d5) => d5.date === key2);
     if (day) {
       day.revenue += o3.total;
       day.orders += 1;
@@ -127748,11 +128044,13 @@ var productSchema = external_exports.object({
   mrp: external_exports.number().int().min(1).max(MAX_ORDER_VALUE),
   stock: external_exports.number().int().min(0).max(1e6),
   images: external_exports.array(imageUrl).max(8).default([]),
+  highlights: external_exports.array(text(160)).max(10).default([]),
   brand: text(60).optional(),
   categoryId: id,
   isActive: external_exports.boolean().default(true),
   isFeatured: external_exports.boolean().default(false)
 }).refine((p3) => p3.mrp >= p3.price, { message: "MRP must be greater than or equal to price", path: ["mrp"] });
+var discountOf = (price, mrp) => mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
 async function uniqueSlug(name, excludeId) {
   const base = slugify2(name);
   let slug = base;
@@ -127775,7 +128073,9 @@ adminRouter.get("/products", async (req, res) => {
 adminRouter.post("/products", async (req, res) => {
   const b6 = parse3(productSchema, req.body);
   if (!await prisma.category.findUnique({ where: { id: b6.categoryId } })) throw new AppError(400, "Unknown category");
-  const p3 = await prisma.product.create({ data: { ...b6, images: JSON.stringify(b6.images), slug: await uniqueSlug(b6.name) } });
+  const p3 = await prisma.product.create({
+    data: { ...b6, images: JSON.stringify(b6.images), highlights: JSON.stringify(b6.highlights), discountPct: discountOf(b6.price, b6.mrp), slug: await uniqueSlug(b6.name) }
+  });
   await audit(req.user.id, "CREATE", "Product", p3.id, { name: p3.name });
   res.status(201).json({ product: productView(p3) });
 });
@@ -127787,7 +128087,7 @@ adminRouter.put("/products/:id", async (req, res) => {
   if (!await prisma.category.findUnique({ where: { id: b6.categoryId } })) throw new AppError(400, "Unknown category");
   const p3 = await prisma.product.update({
     where: { id: pid },
-    data: { ...b6, images: JSON.stringify(b6.images), brand: b6.brand ?? null, slug: existing.name === b6.name ? existing.slug : await uniqueSlug(b6.name, pid) }
+    data: { ...b6, images: JSON.stringify(b6.images), highlights: JSON.stringify(b6.highlights), discountPct: discountOf(b6.price, b6.mrp), brand: b6.brand ?? null, slug: existing.name === b6.name ? existing.slug : await uniqueSlug(b6.name, pid) }
   });
   await audit(req.user.id, "UPDATE", "Product", pid, { name: p3.name });
   const kept = new Set(b6.images);
@@ -127808,16 +128108,16 @@ adminRouter.delete("/products/:id", async (req, res) => {
   await releaseImages(parseImages(p3.images));
   res.json({ ok: true, archived: false });
 });
-var categorySchema = external_exports.object({ name: text(60, 2) });
+var categorySchema = external_exports.object({ name: text(60, 2), image: imageUrl.nullable().optional() });
 adminRouter.post("/categories", async (req, res) => {
   const b6 = parse3(categorySchema, req.body);
-  const c5 = await prisma.category.create({ data: { name: b6.name, slug: slugify2(b6.name) } });
+  const c5 = await prisma.category.create({ data: { name: b6.name, slug: slugify2(b6.name), image: b6.image ?? null } });
   await audit(req.user.id, "CREATE", "Category", c5.id, { name: c5.name });
   res.status(201).json({ category: c5 });
 });
 adminRouter.put("/categories/:id", async (req, res) => {
   const b6 = parse3(categorySchema, req.body);
-  const c5 = await prisma.category.update({ where: { id: String(req.params.id) }, data: { name: b6.name, slug: slugify2(b6.name) } });
+  const c5 = await prisma.category.update({ where: { id: String(req.params.id) }, data: { name: b6.name, slug: slugify2(b6.name), image: b6.image ?? null } });
   await audit(req.user.id, "UPDATE", "Category", c5.id);
   res.json({ category: c5 });
 });
@@ -127851,9 +128151,16 @@ adminRouter.get("/orders/:id", async (req, res) => {
   res.json({ order: serializeOrder(o3) });
 });
 adminRouter.patch("/orders/:id/status", async (req, res) => {
-  const b6 = parse3(external_exports.object({ status: external_exports.enum(["PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]) }), req.body);
+  const b6 = parse3(
+    external_exports.object({
+      status: external_exports.enum(["PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]),
+      courier: text(60).optional(),
+      trackingNumber: external_exports.string().trim().regex(/^[A-Za-z0-9-_ ]{3,40}$/, "Tracking number must be 3-40 letters / numbers").optional()
+    }),
+    req.body
+  );
   const oid = String(req.params.id);
-  const o3 = await prisma.order.findUnique({ where: { id: oid } });
+  const o3 = await prisma.order.findUnique({ where: { id: oid }, include: { user: { select: { email: true, name: true } } } });
   if (!o3) throw notFound("Order not found");
   if (!ORDER_TRANSITIONS[o3.status]?.includes(b6.status)) throw conflict(`Cannot move order from ${o3.status} to ${b6.status}`);
   let result;
@@ -127862,12 +128169,129 @@ adminRouter.patch("/orders/:id/status", async (req, res) => {
   } else {
     result = await prisma.order.update({
       where: { id: oid },
-      data: { status: b6.status, ...b6.status === "DELIVERED" && o3.paymentMethod === "COD" ? { paymentStatus: "PAID" } : {} },
+      data: {
+        status: b6.status,
+        ...b6.status === "SHIPPED" ? { shippedAt: /* @__PURE__ */ new Date(), courier: b6.courier ?? null, trackingNumber: b6.trackingNumber ?? null } : {},
+        ...b6.status === "DELIVERED" ? { deliveredAt: /* @__PURE__ */ new Date() } : {},
+        ...b6.status === "DELIVERED" && o3.paymentMethod === "COD" ? { paymentStatus: "PAID" } : {}
+      },
       include: { items: true }
     });
   }
   await audit(req.user.id, "STATUS", "Order", oid, { from: o3.status, to: b6.status });
+  const ref = "#" + oid.slice(-8).toUpperCase();
+  const link = `${config.clientOrigins[0]}/account/orders/${oid}`;
+  if (b6.status === "SHIPPED") {
+    const details = [b6.courier ? `Courier: ${b6.courier}` : "", b6.trackingNumber ? `Tracking number: ${b6.trackingNumber}` : ""].filter(Boolean).join("\n");
+    await sendMail(
+      o3.user.email,
+      `Your order ${ref} has shipped`,
+      `Hi ${o3.user.name},
+
+Good news: your order ${ref} is on its way.
+${details}
+
+Track it any time: ${link}
+
+\u2014 Shop`
+    );
+  } else if (b6.status === "DELIVERED") {
+    await sendMail(
+      o3.user.email,
+      `Your order ${ref} was delivered`,
+      `Hi ${o3.user.name},
+
+Your order ${ref} has been delivered. You can review your items or request a return within ${config.returnWindowDays} days:
+${link}
+
+\u2014 Shop`
+    );
+  }
   res.json({ order: serializeOrder(result) });
+});
+var RETURN_NEXT = { REQUESTED: ["APPROVED", "REJECTED"], APPROVED: ["REFUNDED", "REJECTED"], REJECTED: [], REFUNDED: [] };
+adminRouter.get("/returns", async (req, res) => {
+  const q3 = parse3(pageQuery.extend({ status: external_exports.enum(["REQUESTED", "APPROVED", "REJECTED", "REFUNDED"]).optional() }), req.query);
+  const where = q3.status ? { status: q3.status } : {};
+  const [total, returns] = await Promise.all([
+    prisma.returnRequest.count({ where }),
+    prisma.returnRequest.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (q3.page - 1) * q3.limit,
+      take: q3.limit,
+      include: { user: { select: { name: true, email: true } }, order: { select: { id: true, total: true, paymentMethod: true, paymentStatus: true, items: { select: { name: true, quantity: true } } } } }
+    })
+  ]);
+  res.json({ total, pages: Math.max(1, Math.ceil(total / q3.limit)), returns });
+});
+adminRouter.patch("/returns/:id", async (req, res) => {
+  const b6 = parse3(external_exports.object({ status: external_exports.enum(["APPROVED", "REJECTED", "REFUNDED"]), adminNote: text(500).optional() }), req.body);
+  const r5 = await prisma.returnRequest.findUnique({ where: { id: String(req.params.id) }, include: { order: true, user: { select: { email: true, name: true } } } });
+  if (!r5) throw notFound("Return request not found");
+  if (!RETURN_NEXT[r5.status]?.includes(b6.status)) throw conflict(`Cannot move a ${r5.status} return to ${b6.status}`);
+  if (b6.status === "REFUNDED") {
+    const o3 = r5.order;
+    if (o3.paymentMethod === "RAZORPAY" && o3.paymentStatus === "PAID" && o3.razorpayPaymentId) {
+      try {
+        await refundPayment(o3.razorpayPaymentId, o3.total);
+      } catch {
+        throw new AppError(502, "The payment gateway could not process the refund. Nothing was changed; please retry.");
+      }
+    }
+    await prisma.order.update({ where: { id: o3.id }, data: { paymentStatus: "REFUNDED" } });
+  }
+  const updated = await prisma.returnRequest.update({
+    where: { id: r5.id },
+    data: { status: b6.status, adminNote: b6.adminNote ?? r5.adminNote, resolvedAt: b6.status === "APPROVED" ? null : /* @__PURE__ */ new Date() }
+  });
+  await audit(req.user.id, `RETURN_${b6.status}`, "ReturnRequest", r5.id, { order: r5.orderId });
+  const ref = "#" + r5.orderId.slice(-8).toUpperCase();
+  const msg = {
+    APPROVED: `Your return for order ${ref} was approved. We will contact you about pickup.`,
+    REJECTED: `Unfortunately your return request for order ${ref} could not be approved.`,
+    REFUNDED: `Your refund for order ${ref} has been issued. It can take 5-7 business days to appear.`
+  }[b6.status];
+  await sendMail(r5.user.email, `Update on your return (order ${ref})`, `Hi ${r5.user.name},
+
+${msg}
+${b6.adminNote ? `
+Note from our team: ${b6.adminNote}
+` : ""}
+\u2014 Shop`);
+  res.json({ returnRequest: updated });
+});
+adminRouter.get("/subscribers", async (req, res) => {
+  const q3 = parse3(pageQuery, req.query);
+  const where = q3.q ? { email: { contains: q3.q, mode: "insensitive" } } : {};
+  const [total, subscribers] = await Promise.all([
+    prisma.newsletterSubscriber.count({ where }),
+    prisma.newsletterSubscriber.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q3.page - 1) * q3.limit, take: q3.limit })
+  ]);
+  res.json({ total, pages: Math.max(1, Math.ceil(total / q3.limit)), subscribers });
+});
+var csvCell = (v) => {
+  let s2 = v === null || v === void 0 ? "" : v instanceof Date ? v.toISOString() : String(v);
+  if (/^[=+\-@\t\r]/.test(s2)) s2 = `'${s2}`;
+  return `"${s2.replace(/"/g, '""')}"`;
+};
+var sendCsv = (res, name, header, rows) => {
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
+  res.send([header.map(csvCell).join(","), ...rows.map((r5) => r5.map(csvCell).join(","))].join("\r\n"));
+};
+adminRouter.get("/export/orders.csv", async (_req, res) => {
+  const orders = await prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 5e3, include: { user: { select: { name: true, email: true } }, items: true } });
+  sendCsv(
+    res,
+    "orders.csv",
+    ["Order", "Date", "Customer", "Email", "Status", "Payment", "Payment status", "Subtotal", "Discount", "Shipping", "Total", "Coupon", "Items"],
+    orders.map((o3) => [o3.id, o3.createdAt, o3.user.name, o3.user.email, o3.status, o3.paymentMethod, o3.paymentStatus, o3.subtotal / 100, o3.discount / 100, o3.shipping / 100, o3.total / 100, o3.couponCode, o3.items.map((i5) => `${i5.name} x${i5.quantity}`).join("; ")])
+  );
+});
+adminRouter.get("/export/subscribers.csv", async (_req, res) => {
+  const subs = await prisma.newsletterSubscriber.findMany({ where: { unsubscribedAt: null }, orderBy: { createdAt: "desc" }, take: 2e4 });
+  sendCsv(res, "subscribers.csv", ["Email", "Subscribed"], subs.map((s2) => [s2.email, s2.createdAt]));
 });
 adminRouter.get("/customers", async (req, res) => {
   const q3 = parse3(pageQuery, req.query);
@@ -127990,15 +128414,53 @@ ${b6.message}`, { replyTo: b6.email });
   res.json({ ok: true });
 });
 
-// src/routes/cron.ts
+// src/routes/newsletter.ts
 var import_express8 = __toESM(require_express2(), 1);
-import crypto7 from "node:crypto";
-var cronRouter = (0, import_express8.Router)();
-var digest4 = (s2) => crypto7.createHash("sha256").update(s2).digest();
+var newsletterRouter = (0, import_express8.Router)();
+var unsubscribeToken = (addr) => hmac("newsletter-unsubscribe", addr.toLowerCase());
+newsletterRouter.post("/", contactLimiter(), async (req, res) => {
+  const b6 = parse3(external_exports.object({ email: email3, website: external_exports.string().max(200).optional() }), req.body);
+  if (!b6.website) {
+    const existing = await prisma.newsletterSubscriber.findUnique({ where: { email: b6.email } });
+    if (!existing || existing.unsubscribedAt) {
+      await prisma.newsletterSubscriber.upsert({
+        where: { email: b6.email },
+        create: { email: b6.email },
+        update: { unsubscribedAt: null }
+      });
+      const unsub = `${config.clientOrigins[0]}/api/newsletter/unsubscribe?email=${encodeURIComponent(b6.email)}&token=${unsubscribeToken(b6.email)}`;
+      await sendMail(
+        b6.email,
+        "You're subscribed to Shop updates",
+        `Thanks for subscribing!
+
+As a welcome gift use code WELCOME10 for 10% off your first order.
+
+You can unsubscribe at any time: ${unsub}
+
+\u2014 Shop`
+      );
+    }
+  }
+  res.json({ ok: true });
+});
+newsletterRouter.get("/unsubscribe", async (req, res) => {
+  const q3 = parse3(external_exports.object({ email: email3, token: external_exports.string().min(10).max(100) }), req.query);
+  if (safeEqual(q3.token, unsubscribeToken(q3.email))) {
+    await prisma.newsletterSubscriber.updateMany({ where: { email: q3.email }, data: { unsubscribedAt: /* @__PURE__ */ new Date() } });
+  }
+  res.redirect(302, `${config.clientOrigins[0]}/unsubscribed`);
+});
+
+// src/routes/cron.ts
+var import_express9 = __toESM(require_express2(), 1);
+import crypto9 from "node:crypto";
+var cronRouter = (0, import_express9.Router)();
+var digest4 = (s2) => crypto9.createHash("sha256").update(s2).digest();
 cronRouter.get("/maintenance", async (req, res) => {
   const given = digest4(String(req.headers.authorization ?? ""));
   const expected = digest4(`Bearer ${config.cronSecret}`);
-  if (!config.cronSecret || !crypto7.timingSafeEqual(given, expected)) {
+  if (!config.cronSecret || !crypto9.timingSafeEqual(given, expected)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
   const expired = await expireStaleOrders(config.pendingOrderTtlMinutes);
@@ -128008,7 +128470,7 @@ cronRouter.get("/maintenance", async (req, res) => {
 
 // src/app.ts
 function createApp() {
-  const app = (0, import_express9.default)();
+  const app = (0, import_express10.default)();
   app.disable("x-powered-by");
   if (config.trustProxy) app.set("trust proxy", 1);
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
@@ -128018,14 +128480,14 @@ function createApp() {
       credentials: true
     })
   );
-  app.use("/api/payments/webhook", import_express9.default.raw({ type: "*/*", limit: "1mb" }));
-  app.use(import_express9.default.json({ limit: "100kb" }));
+  app.use("/api/payments/webhook", import_express10.default.raw({ type: "*/*", limit: "1mb" }));
+  app.use(import_express10.default.json({ limit: "100kb" }));
   app.use((0, import_cookie_parser.default)());
   app.use(originGuard);
   app.use("/api", globalLimiter());
   app.use(
     "/uploads",
-    import_express9.default.static(UPLOAD_DIR, {
+    import_express10.default.static(UPLOAD_DIR, {
       index: false,
       dotfiles: "deny",
       setHeaders: (res) => {
@@ -128042,6 +128504,7 @@ function createApp() {
   app.use("/api/payments", paymentsRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/contact", contactRouter);
+  app.use("/api/newsletter", newsletterRouter);
   app.use("/api/cron", cronRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);

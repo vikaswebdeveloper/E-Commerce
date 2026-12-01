@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { prisma } from '../db.js';
-import { forbidden, unauthorized } from '../lib/errors.js';
+import { AppError, forbidden, unauthorized } from '../lib/errors.js';
 
 export const COOKIE = 'token';
 
@@ -28,7 +28,14 @@ async function resolveUser(req: Request) {
     if (typeof p.sub !== 'string') return null;
     const user = await prisma.user.findUnique({ where: { id: p.sub } });
     if (!user || user.isBlocked || user.tokenVersion !== p.tv) return null;
-    return { id: user.id, name: user.name, email: user.email, role: user.role };
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      emailVerified: !!user.emailVerifiedAt,
+      totpEnabled: user.totpEnabled,
+    };
   } catch {
     return null;
   }
@@ -50,5 +57,9 @@ export async function optionalAuth(req: Request, _res: Response, next: NextFunct
 export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
   if (!req.user) throw unauthorized();
   if (req.user.role !== 'ADMIN') throw forbidden('Admin access required');
+  // Optional hardening: admins must protect their account with a second factor.
+  if (config.requireAdmin2fa && !req.user.totpEnabled) {
+    throw new AppError(403, 'Set up two-factor authentication to use the admin area', 'MFA_SETUP_REQUIRED');
+  }
   next();
 }

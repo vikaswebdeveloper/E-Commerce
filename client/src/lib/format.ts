@@ -22,3 +22,23 @@ export const STATUS_STYLE: Record<string, string> = {
   REFUNDED: 'bg-rose-100 text-rose-800',
 };
 export const statusLabel = (s: string) => s.replace('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+
+const day = (d: Date) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+/** A friendly delivery window (3-6 days out, skipping nothing fancy: this is an estimate, not a promise). */
+export function deliveryWindow(fromDays = 3, toDays = 6) {
+  const a = new Date(Date.now() + fromDays * 86400_000);
+  const b = new Date(Date.now() + toDays * 86400_000);
+  return `${day(a)} – ${day(b)}`;
+}
+
+export const RETURN_REASONS: Record<string, string> = {
+  DEFECTIVE: 'Item is defective or damaged',
+  WRONG_ITEM: 'Received the wrong item',
+  NOT_AS_DESCRIBED: 'Not as described',
+  NO_LONGER_NEEDED: 'No longer needed',
+  OTHER: 'Other',
+};
+
+/** Shipping rules (paise). The server is the source of truth; these only drive the UI. */
+export const FREE_SHIPPING = 99900;
+export const SHIPPING_FEE = 4900;

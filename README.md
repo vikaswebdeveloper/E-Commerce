@@ -72,9 +72,11 @@ Coupons seeded: `WELCOME10` (10% up to ₹500, min ₹500) and `FLAT200` (₹200
 
 ## Features
 
-**Customer** — signup / login / logout, forgot & reset password, browse, live search suggestions, filters (category, brand, price, rating, in-stock), sorting, pagination, product detail with image gallery, star ratings & reviews (with verified-purchase badge), wishlist, cart with stock checks, saved addresses, coupons, checkout (Razorpay or Cash on Delivery), order history and tracking, cancel / refund, profile & password change, static pages (About, Contact, FAQ, Shipping, Returns, Privacy, Terms).
+**Storefront** — animated announcement bar, sticky header with a categories mega-menu and an animated search (recent + trending searches, live suggestions), hero carousel, benefit strip, image category tiles, **deals of the day** with countdown, product carousels, brand strip, recently viewed, newsletter signup; listing with collapsible filters (category, price, brand, rating, discount, stock), active-filter chips, grid / list view and skeleton loading; product pages with image gallery + hover zoom, offers, delivery-date checker, highlights, tabs, reviews with rating breakdown, related products, share, structured data (SEO) and a sticky mobile buy bar; mini-cart drawer with free-shipping progress; mobile bottom tab bar; light / dark mode; accessible dialogs, skip link, reduced-motion support.
 
-**Admin** — dashboard (revenue, orders, 7-day chart, status breakdown, low-stock alerts), product CRUD with image upload and archive-on-delete, category management, order management with a validated status flow and cancel / refund, customer list with suspend / reactivate, coupon & discount management (percent / flat, minimum, cap, usage limit, expiry), review moderation, audit log of every admin action.
+**Customer account** — signup / login with password strength meter, email verification, forgot / reset password, **two-factor authentication (authenticator app + recovery codes)**, sign out everywhere, data export and account deletion; checkout stepper (address → payment → review) with Razorpay or Cash on Delivery and coupons; orders with a progress timeline, **courier + tracking number**, printable invoice, buy again, cancel / refund and **return requests**; saved addresses; wishlist; reviews with verified-purchase badge.
+
+**Admin** — dashboard (revenue, orders, 7-day chart, status breakdown, low-stock alerts), products (highlights, images, archive-on-delete), categories with images, orders with a validated status flow, **shipping + tracking emails to customers** and **CSV export**, **returns management with refunds**, customers (suspend / reactivate), coupons, review moderation, **newsletter subscribers + CSV export**, audit log.
 
 ## Razorpay
 

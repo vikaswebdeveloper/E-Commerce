@@ -70,6 +70,13 @@ export const config = {
   },
   // Protects /api/cron/*. Vercel Cron sends it automatically as "Authorization: Bearer <CRON_SECRET>".
   cronSecret: process.env.CRON_SECRET ?? '',
+  // Optional dedicated key for encrypting 2FA secrets at rest (falls back to a key derived from JWT_SECRET).
+  encryptionKey: process.env.DATA_ENCRYPTION_KEY ?? '',
+  // When "1", customers must confirm their email before they can place an order (recommended in production).
+  requireVerifiedEmail: process.env.REQUIRE_VERIFIED_EMAIL === '1',
+  // When "1", admin accounts must have two-factor authentication enabled to use the admin API.
+  requireAdmin2fa: process.env.REQUIRE_ADMIN_2FA === '1',
+  returnWindowDays: 7,
   freeShippingThreshold: 99900, // paise
   shippingFee: 4900, // paise
   pendingOrderTtlMinutes: 30,

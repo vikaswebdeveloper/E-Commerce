@@ -12,6 +12,7 @@ import { ordersRouter } from './routes/orders.js';
 import { paymentsRouter } from './routes/payments.js';
 import { adminRouter } from './routes/admin.js';
 import { contactRouter } from './routes/contact.js';
+import { newsletterRouter } from './routes/newsletter.js';
 import { cronRouter } from './routes/cron.js';
 import { mockPayments } from './config.js';
 import { isAllowedOrigin } from './lib/origin.js';
@@ -57,6 +58,7 @@ export function createApp() {
   app.use('/api/payments', paymentsRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/contact', contactRouter);
+  app.use('/api/newsletter', newsletterRouter);
   app.use('/api/cron', cronRouter);
 
   app.use(notFoundHandler);

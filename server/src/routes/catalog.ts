@@ -13,7 +13,7 @@ catalogRouter.get('/categories', async (_req, res) => {
     orderBy: { name: 'asc' },
     include: { _count: { select: { products: { where: { isActive: true } } } } },
   });
-  res.json({ categories: cats.map((c) => ({ id: c.id, name: c.name, slug: c.slug, productCount: c._count.products })) });
+  res.json({ categories: cats.map((c) => ({ id: c.id, name: c.name, slug: c.slug, image: c.image, productCount: c._count.products })) });
 });
 
 const listQuery = z.object({
@@ -25,7 +25,8 @@ const listQuery = z.object({
   rating: z.coerce.number().min(0).max(5).optional(),
   inStock: z.enum(['true', 'false']).optional(),
   featured: z.enum(['true', 'false']).optional(),
-  sort: z.enum(['newest', 'price_asc', 'price_desc', 'rating', 'popular']).default('newest'),
+  minDiscount: z.coerce.number().int().min(0).max(100).optional(),
+  sort: z.enum(['newest', 'price_asc', 'price_desc', 'rating', 'popular', 'discount']).default('newest'),
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(48).default(12),
 });
@@ -36,6 +37,7 @@ const ORDER: Record<string, Prisma.ProductOrderByWithRelationInput[]> = {
   price_desc: [{ price: 'desc' }],
   rating: [{ ratingAvg: 'desc' }, { ratingCount: 'desc' }],
   popular: [{ soldCount: 'desc' }, { ratingCount: 'desc' }],
+  discount: [{ discountPct: 'desc' }, { ratingCount: 'desc' }],
 };
 
 catalogRouter.get('/products', async (req, res) => {
@@ -54,6 +56,7 @@ catalogRouter.get('/products', async (req, res) => {
   if (q.rating) where.ratingAvg = { gte: q.rating };
   if (q.inStock === 'true') where.stock = { gt: 0 };
   if (q.featured === 'true') where.isFeatured = true;
+  if (q.minDiscount) where.discountPct = { gte: q.minDiscount };
 
   const [total, items] = await Promise.all([
     prisma.product.count({ where }),

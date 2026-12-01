@@ -141,4 +141,4 @@ export async function expireStaleOrders(ttlMinutes: number) {
   return stale.length;
 }
 
-export const productView = (p: any) => ({ ...p, images: parseImages(p.images) });
+export const productView = (p: any) => ({ ...p, images: parseImages(p.images), highlights: parseImages(p.highlights ?? '[]') });

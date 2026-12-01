@@ -21,6 +21,15 @@ model User {
   lockedUntil   DateTime?
   resetTokenHash String?
   resetExpires  DateTime?
+  // Email verification
+  emailVerifiedAt DateTime?
+  verifyTokenHash String?
+  verifyExpires   DateTime?
+  // Two-factor authentication (TOTP). The secret is stored encrypted (AES-256-GCM), recovery codes as hashes.
+  totpSecret      String?
+  totpEnabled     Boolean        @default(false)
+  totpLastStep    Int            @default(0)
+  recoveryCodes   String         @default("[]")
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   addresses     Address[]
@@ -28,14 +37,39 @@ model User {
   wishlist      WishlistItem[]
   reviews       Review[]
   orders        Order[]
+  returns       ReturnRequest[]
 }
 
 model Category {
   id        String    @id @default(cuid())
   name      String    @unique
   slug      String    @unique
+  image     String?
   products  Product[]
   createdAt DateTime  @default(now())
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  createdAt      DateTime  @default(now())
+  unsubscribedAt DateTime?
+}
+
+model ReturnRequest {
+  id         String    @id @default(cuid())
+  orderId    String    @unique
+  userId     String
+  reason     String // DEFECTIVE | WRONG_ITEM | NOT_AS_DESCRIBED | NO_LONGER_NEEDED | OTHER
+  details    String?
+  status     String    @default("REQUESTED") // REQUESTED | APPROVED | REJECTED | REFUNDED
+  adminNote  String?
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id])
+
+  @@index([status])
 }
 
 model Product {
@@ -55,6 +89,8 @@ model Product {
   ratingAvg   Float          @default(0)
   ratingCount Int            @default(0)
   soldCount   Int            @default(0)
+  highlights  String         @default("[]") // JSON array of short bullet points
+  discountPct Int            @default(0) // kept in sync with price/mrp so "deals" can be sorted in the database
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   reviews     Review[]
@@ -131,9 +167,14 @@ model Order {
   razorpayOrderId   String?     @unique
   razorpayPaymentId String?
   shippingAddress   String // JSON snapshot
+  trackingNumber    String?
+  courier           String?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
   items             OrderItem[]
+  returnRequest     ReturnRequest?
 
   @@index([userId, createdAt])
   @@index([status])

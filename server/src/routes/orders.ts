@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { authenticate } from '../middleware/auth.js';
 import { AppError, conflict, forbidden, notFound } from '../lib/errors.js';
-import { id, parse, parseImages } from '../lib/validate.js';
+import { id, parse, parseImages, text } from '../lib/validate.js';
 import { computeDiscount, computeShipping } from '../services/pricing.js';
 import { cancelOrder, expireStaleOrdersThrottled, serializeOrder } from '../services/orders.js';
 import { createGatewayOrder, publicKeyId } from '../services/razorpay.js';
@@ -26,6 +26,9 @@ const checkoutSchema = z.object({
 ordersRouter.post('/', async (req, res) => {
   const b = parse(checkoutSchema, req.body);
   const userId = req.user!.id;
+  if (config.requireVerifiedEmail && !req.user!.emailVerified) {
+    throw new AppError(403, 'Please confirm your email address before placing an order', 'EMAIL_NOT_VERIFIED');
+  }
   // Serverless hosts have no timers: free stock held by abandoned unpaid orders here (at most every 5 min).
   await expireStaleOrdersThrottled(config.pendingOrderTtlMinutes);
 
@@ -125,14 +128,14 @@ ordersRouter.get('/', async (req, res) => {
   const orders = await prisma.order.findMany({
     where: { userId: req.user!.id },
     orderBy: { createdAt: 'desc' },
-    include: { items: true },
+    include: { items: true, returnRequest: true },
     take: 100,
   });
   res.json({ orders: orders.map(serializeOrder) });
 });
 
 ordersRouter.get('/:id', async (req, res) => {
-  const o = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { items: true } });
+  const o = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { items: true, returnRequest: true } });
   // Same 404 for "doesn't exist" and "not yours" so IDs can't be probed.
   if (!o || (o.userId !== req.user!.id && req.user!.role !== 'ADMIN')) throw notFound('Order not found');
   res.json({ order: serializeOrder(o) });
@@ -152,4 +155,30 @@ ordersRouter.post('/:id/cancel', async (req, res) => {
   if (o.status === 'SHIPPED' || o.status === 'DELIVERED') throw forbidden('Shipped orders cannot be cancelled');
   const updated = await cancelOrder(o.id);
   res.json({ order: serializeOrder(updated) });
+});
+
+const RETURN_REASONS = ['DEFECTIVE', 'WRONG_ITEM', 'NOT_AS_DESCRIBED', 'NO_LONGER_NEEDED', 'OTHER'] as const;
+
+/** Ask to return a delivered order within the return window. One request per order. */
+ordersRouter.post('/:id/return', async (req, res) => {
+  const b = parse(z.object({ reason: z.enum(RETURN_REASONS), details: text(1000).optional() }), req.body);
+  const o = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { returnRequest: true } });
+  if (!o || o.userId !== req.user!.id) throw notFound('Order not found');
+  if (o.status !== 'DELIVERED') throw conflict('Only delivered orders can be returned');
+  const deliveredAt = o.deliveredAt ?? o.updatedAt;
+  if (Date.now() - deliveredAt.getTime() > config.returnWindowDays * 86400_000) {
+    throw new AppError(409, `The ${config.returnWindowDays}-day return window for this order has closed`);
+  }
+  if (o.returnRequest) throw conflict('A return has already been requested for this order');
+  const created = await prisma.returnRequest.create({
+    data: { orderId: o.id, userId: o.userId, reason: b.reason, details: b.details ?? null },
+  });
+  if (config.mail.supportEmail) {
+    await sendMail(
+      config.mail.supportEmail,
+      `Return requested: order #${o.id.slice(-8).toUpperCase()}`,
+      `Customer ${req.user!.email} requested a return.\nReason: ${b.reason}\n${b.details ?? ''}`,
+    );
+  }
+  res.status(201).json({ returnRequest: created });
 });

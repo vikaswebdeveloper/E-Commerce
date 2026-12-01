@@ -4,7 +4,7 @@ import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { money, toPaise, toRupees } from '../../lib/format';
 
-const blank = { name: '', description: '', price: '', mrp: '', stock: '0', brand: '', categoryId: '', images: [] as string[], isActive: true, isFeatured: false };
+const blank = { name: '', description: '', price: '', mrp: '', stock: '0', brand: '', categoryId: '', images: [] as string[], highlights: '', isActive: true, isFeatured: false };
 
 export default function AdminProducts() {
   const { toast } = useApp();
@@ -44,7 +44,7 @@ export default function AdminProducts() {
                   <td className="td">{money(p.price)} <span className="text-xs text-slate-400 line-through">{money(p.mrp)}</span></td>
                   <td className={`td font-medium ${p.stock <= 5 ? 'text-amber-600' : ''}`}>{p.stock}</td>
                   <td className="td"><span className={`badge ${p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>{p.isActive ? 'Active' : 'Inactive'}</span></td>
-                  <td className="td whitespace-nowrap text-right"><button className="btn-outline btn-sm mr-2" onClick={() => setEditing({ ...p, price: toRupees(p.price), mrp: toRupees(p.mrp), stock: String(p.stock), brand: p.brand ?? '' })}>Edit</button><button className="btn-outline btn-sm text-red-600" onClick={() => del(p)}>Delete</button></td>
+                  <td className="td whitespace-nowrap text-right"><button className="btn-outline btn-sm mr-2" onClick={() => setEditing({ ...p, price: toRupees(p.price), mrp: toRupees(p.mrp), stock: String(p.stock), brand: p.brand ?? '', highlights: (p.highlights ?? []).join('\n') })}>Edit</button><button className="btn-outline btn-sm text-red-600" onClick={() => del(p)}>Delete</button></td>
                 </tr>
               ))}
               {list.data.items.length === 0 && <tr><td className="td text-center text-slate-400" colSpan={6}>No products found</td></tr>}
@@ -89,7 +89,7 @@ function ProductForm({ initial, cats, onClose, onSaved }: { initial: any; cats: 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr('');
-    const body = { name: f.name, description: f.description, price: toPaise(f.price), mrp: toPaise(f.mrp || f.price), stock: Number(f.stock), brand: f.brand || undefined, categoryId: f.categoryId, images: f.images, isActive: f.isActive, isFeatured: f.isFeatured };
+    const body = { name: f.name, description: f.description, price: toPaise(f.price), mrp: toPaise(f.mrp || f.price), stock: Number(f.stock), brand: f.brand || undefined, categoryId: f.categoryId, images: f.images, highlights: String(f.highlights ?? '').split('\n').map((s: string) => s.trim()).filter(Boolean).slice(0, 10), isActive: f.isActive, isFeatured: f.isFeatured };
     try {
       if (f.id) await api.put(`/api/admin/products/${f.id}`, body); else await api.post('/api/admin/products', body);
       toast(f.id ? 'Product updated' : 'Product created');
@@ -102,6 +102,7 @@ function ProductForm({ initial, cats, onClose, onSaved }: { initial: any; cats: 
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2"><label className="label">Name</label><input className="input" required minLength={2} maxLength={150} value={f.name} onChange={(e) => set('name', e.target.value)} /></div>
         <div className="sm:col-span-2"><label className="label">Description</label><textarea className="input" rows={3} required maxLength={5000} value={f.description} onChange={(e) => set('description', e.target.value)} /></div>
+        <div className="sm:col-span-2"><label className="label">Highlights <span className="font-normal text-slate-400">(one per line, shown as bullet points)</span></label><textarea className="input" rows={4} maxLength={1600} placeholder={'Fast charging\n1-year warranty'} value={f.highlights ?? ''} onChange={(e) => set('highlights', e.target.value)} /></div>
         <div><label className="label">Selling price (₹)</label><input className="input" type="number" min="0.01" step="0.01" required value={f.price} onChange={(e) => set('price', e.target.value)} /></div>
         <div><label className="label">MRP (₹)</label><input className="input" type="number" min="0.01" step="0.01" value={f.mrp} onChange={(e) => set('mrp', e.target.value)} placeholder="Same as price" /></div>
         <div><label className="label">Stock</label><input className="input" type="number" min="0" step="1" required value={f.stock} onChange={(e) => set('stock', e.target.value)} /></div>
