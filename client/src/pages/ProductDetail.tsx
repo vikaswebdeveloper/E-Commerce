@@ -21,9 +21,11 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
   };
   const list = images.length ? images : [''];
   return (
-    <div className="flex flex-col-reverse gap-3 lg:flex-row">
+    // CSS grid (not flex): the main image is a fixed 1:1 box whose height always follows its width,
+    // so the gallery can never be shorter than its image and overlap the content below.
+    <div className={`grid gap-3 ${list.length > 1 ? 'lg:grid-cols-[72px_minmax(0,1fr)]' : ''}`}>
       {list.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto lg:max-h-[560px] lg:flex-col lg:overflow-y-auto" role="tablist" aria-label="Product images">
+        <div className="order-2 flex gap-2 overflow-x-auto pb-1 lg:order-1 lg:flex-col lg:self-start lg:overflow-visible lg:pb-0" role="tablist" aria-label="Product images">
           {list.map((src, n) => (
             <button key={src} role="tab" aria-selected={n === i} aria-label={`Image ${n + 1}`} onClick={() => setI(n)} className={`h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl border-2 transition ${n === i ? 'border-brand-600' : 'border-transparent opacity-70 hover:opacity-100'}`}>
               <Img src={src} alt="" className="h-full w-full object-cover" />
@@ -35,7 +37,7 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
         ref={box}
         onMouseMove={move}
         onMouseLeave={() => setZoom(null)}
-        className="group relative aspect-square flex-1 cursor-zoom-in overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
+        className="group relative order-1 aspect-square w-full min-w-0 cursor-zoom-in overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 lg:order-2"
       >
         <Img src={list[i]} alt={name} fetchPriority="high" className="h-full w-full object-cover transition-transform duration-150" style={zoom ? { transform: 'scale(2)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} />
         <span className="pointer-events-none absolute bottom-3 right-3 hidden items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-600 shadow-card md:inline-flex"><Icon name="zoom" className="h-3.5 w-3.5" /> Hover to zoom</span>
