@@ -1,6 +1,7 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Icon, type IconName } from '../../components/icons';
-import { Breadcrumbs } from '../../components/ui';
+import { Breadcrumbs, PageSkeleton } from '../../components/ui';
 import { useApp } from '../../context/app';
 
 const LINKS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
@@ -28,7 +29,7 @@ export default function AccountLayout() {
             {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={cls}><Icon name={l.icon} className="h-[18px] w-[18px]" />{l.label}</NavLink>)}
           </nav>
         </aside>
-        <div className="min-w-0"><Outlet /></div>
+        <div className="min-w-0"><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></div>
       </div>
     </div>
   );

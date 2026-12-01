@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ErrorBox, Img, Modal, Pagination, Spinner, useAsync } from '../../components/ui';
+import { ErrorBox, Img, Modal, Pagination, TableSkeleton, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { money, toPaise, toRupees } from '../../lib/format';
@@ -33,7 +33,7 @@ export default function AdminProducts() {
         </select>
       </div>
       <div className="card overflow-x-auto">
-        {list.loading ? <Spinner /> : (
+        {list.loading ? <TableSkeleton rows={8} cols={6} /> : (
           <table className="w-full min-w-[720px]">
             <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Product</th><th className="th">Category</th><th className="th">Price</th><th className="th">Stock</th><th className="th">Status</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">

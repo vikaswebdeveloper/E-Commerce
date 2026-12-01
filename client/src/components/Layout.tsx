@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/app';
 import { api } from '../lib/api';
@@ -9,7 +9,7 @@ import CartDrawer from './CartDrawer';
 import Logo from './Logo';
 import { Icon } from './icons';
 import ThemeToggle from './ThemeToggle';
-import { Drawer, Img, useAsync } from './ui';
+import { Drawer, Img, PageSkeleton, Skeleton, useAsync } from './ui';
 
 const TRENDING = ['Headphones', 'Sneakers', 'Smart watch', 'Backpack', 'Serum'];
 
@@ -66,6 +66,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [sugg, setSugg] = useState<any[]>([]);
+  const [suggLoading, setSuggLoading] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
 
@@ -81,9 +82,11 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
   useEffect(() => {
     if (!open || q.trim().length < 2) {
       setSugg([]);
+      setSuggLoading(false);
       return;
     }
-    const t = setTimeout(() => api.get('/api/products/suggest', { q: q.trim() }).then((r) => setSugg(r.items)).catch(() => setSugg([])), 200);
+    setSuggLoading(true);
+    const t = setTimeout(() => api.get('/api/products/suggest', { q: q.trim() }).then((r) => setSugg(r.items)).catch(() => setSugg([])).finally(() => setSuggLoading(false)), 200);
     return () => clearTimeout(t);
   }, [q, open]);
 
@@ -144,6 +147,9 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                     <Icon name="search" className="h-4 w-4 text-slate-400" /> See all results for <b>“{q.trim()}”</b>
                   </button>
                 </li>
+                {suggLoading && sugg.length === 0 && [0, 1, 2].map((i) => (
+                  <li key={i} className="flex items-center gap-3 px-3 py-2" aria-hidden="true"><Skeleton className="h-11 w-11 shrink-0" /><Skeleton className="h-4 flex-1" /><Skeleton className="h-4 w-14" /></li>
+                ))}
                 {sugg.map((s) => (
                   <li key={s.id}>
                     <Link to={`/products/${s.slug}`} onClick={() => { pushSearch(q.trim()); onClose(); }} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-100">
@@ -198,6 +204,9 @@ function MegaMenu({ cats }: { cats: any[] }) {
         <div className="absolute left-0 top-full z-40 pt-2 animate-pop-in">
           <div className="w-[640px] rounded-2xl border border-slate-200 bg-white p-4 shadow-pop">
             <div className="grid grid-cols-3 gap-2">
+              {cats.length === 0 && Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 p-2" aria-hidden="true"><Skeleton className="h-12 w-12 shrink-0" /><div className="flex-1 space-y-1.5"><Skeleton className="h-3.5 w-3/4" /><Skeleton className="h-3 w-1/3" /></div></div>
+              ))}
               {cats.map((c) => (
                 <Link key={c.id} to={`/products?category=${c.slug}`} className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-slate-100">
                   <Img src={c.image} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
@@ -454,7 +463,7 @@ export default function Layout() {
       <AnnouncementBar />
       <Header searching={searching} setSearching={setSearching} />
       <VerifyBanner />
-      <main id="main" tabIndex={-1} className="container-x flex-1 py-6 pb-24 outline-none md:pb-8"><Outlet /></main>
+      <main id="main" tabIndex={-1} className="container-x flex-1 py-6 pb-24 outline-none md:pb-8"><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></main>
       <Footer />
       <MobileTabs onSearch={() => setSearching(true)} />
       <CartDrawer />

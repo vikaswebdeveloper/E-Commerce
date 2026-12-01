@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../../components/icons';
-import { ErrorBox, Modal, Pagination, Spinner, StatusBadge, useAsync } from '../../components/ui';
+import { ErrorBox, Modal, Pagination, TableSkeleton, StatusBadge, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { dateTime, money } from '../../lib/format';
@@ -45,7 +45,7 @@ export default function AdminOrders() {
         </select>
       </div>
       <div className="card overflow-x-auto">
-        {list.loading ? <Spinner /> : (
+        {list.loading ? <TableSkeleton rows={8} cols={7} /> : (
           <table className="w-full min-w-[760px]">
             <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Date</th><th className="th">Payment</th><th className="th">Status</th><th className="th text-right">Total</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">

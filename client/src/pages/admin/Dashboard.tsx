@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Spinner, StatusBadge, useAsync } from '../../components/ui';
+import { DashboardSkeleton, StatusBadge, useAsync } from '../../components/ui';
 import { api } from '../../lib/api';
 import { dateTime, money } from '../../lib/format';
 
 export default function Dashboard() {
   const { data: d, loading, error } = useAsync(() => api.get('/api/admin/stats'), []);
-  if (loading) return <Spinner />;
+  if (loading) return <DashboardSkeleton />;
   if (error) return <p className="text-red-600">{error}</p>;
   const maxRev = Math.max(1, ...d.salesByDay.map((s: any) => s.revenue));
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ErrorBox, Img, Modal, Spinner, useAsync } from '../../components/ui';
+import { ErrorBox, Img, Modal, ListSkeleton, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 
@@ -27,7 +27,7 @@ export default function AdminCategories() {
     <div className="max-w-3xl space-y-4">
       <div className="flex items-center justify-between"><h1 className="text-2xl font-extrabold tracking-tight">Categories</h1><button className="btn-primary" onClick={() => { setErr(''); setForm({ name: '', image: '' }); }}>+ New category</button></div>
       <div className="card divide-y divide-slate-100">
-        {loading ? <Spinner /> : data.categories.map((c: any) => (
+        {loading ? <ListSkeleton rows={5} /> : data.categories.map((c: any) => (
           <div key={c.id} className="flex items-center gap-4 px-4 py-3">
             <Img src={c.image ?? undefined} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
             <div className="min-w-0 flex-1"><div className="font-semibold">{c.name}</div><div className="text-xs text-slate-400">{c.productCount} products · /{c.slug}</div></div>

@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { Icon } from '../components/icons';
 import Logo from '../components/Logo';
 import { BRAND, pageTitle } from '../lib/brand';
-import { ErrorBox, Notice, Spinner } from '../components/ui';
+import { ErrorBox, Notice, Skeleton } from '../components/ui';
 import { useApp } from '../context/app';
 import { ApiError, api } from '../lib/api';
 
@@ -219,7 +219,7 @@ export function VerifyEmail() {
   }, []);
   return (
     <div className="mx-auto max-w-md py-10 text-center">
-      {state === 'working' && <Spinner />}
+      {state === 'working' && <div role="status" aria-busy="true" className="flex flex-col items-center gap-4"><span className="sr-only">Confirming your email…</span><Skeleton className="h-16 w-16 !rounded-full" /><Skeleton className="h-7 w-56" /><Skeleton className="h-4 w-72 max-w-full" /></div>}
       {state === 'ok' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="checkCircle" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Email confirmed</h1><p className="mt-2 text-slate-500">Thanks! Your email address is verified.</p><Link to="/" className="btn-primary mt-6">Continue shopping</Link></>)}
       {state === 'bad' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-red-100 text-red-600"><Icon name="alert" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Link expired or invalid</h1><p className="mt-2 text-slate-500">Sign in and use “Resend email” at the top of any page to get a new link.</p><Link to="/login" className="btn-primary mt-6">Sign in</Link></>)}
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { Icon } from '../components/icons';
-import { Breadcrumbs, Carousel, Empty, ErrorBox, Img, Price, Skeleton, Spinner, Stars, Tabs, useAsync } from '../components/ui';
+import { Breadcrumbs, Carousel, Empty, ErrorBox, Img, Price, Skeleton, ReviewsSkeleton, Stars, Tabs, useAsync } from '../components/ui';
 import { useApp } from '../context/app';
 import { api } from '../lib/api';
 import { BRAND, pageTitle } from '../lib/brand';
@@ -287,7 +287,7 @@ function Reviews({ productId, avg, count }: { productId: string; avg: number; co
     reload();
   };
 
-  if (loading) return <Spinner />;
+  if (loading) return <ReviewsSkeleton />;
   return (
     <div id="reviews" className="grid gap-8 lg:grid-cols-[300px_1fr]">
       <div className="space-y-5">

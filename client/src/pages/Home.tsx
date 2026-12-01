@@ -187,11 +187,11 @@ export default function Home() {
       </section>
 
       {/* Brands */}
-      {(meta.data?.brands?.length ?? 0) > 0 && (
+      {(meta.loading || (meta.data?.brands?.length ?? 0) > 0) && (
         <section aria-label="Popular brands">
           <SectionHeader title="Shop by brand" />
           <div className="flex flex-wrap gap-3">
-            {meta.data.brands.map((b: string) => (
+            {meta.loading ? Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-16 min-w-[7.5rem] flex-1 sm:flex-none sm:w-32" />) : meta.data.brands.map((b: string) => (
               <Link key={b} to={`/products?brand=${encodeURIComponent(b)}`} className="card flex h-16 min-w-[7.5rem] flex-1 items-center justify-center px-5 font-display text-lg font-extrabold tracking-tight text-slate-400 transition hover:border-brand-500 hover:text-brand-700 hover:shadow-lift sm:flex-none">{b}</Link>
             ))}
           </div>

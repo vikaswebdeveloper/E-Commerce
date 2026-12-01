@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { Icon } from '../components/icons';
-import { Breadcrumbs, Drawer, Empty, Pagination, ProductGridSkeleton, useAsync } from '../components/ui';
+import { Breadcrumbs, Drawer, Empty, Pagination, ProductGridSkeleton, Skeleton, useAsync } from '../components/ui';
 import { api } from '../lib/api';
 import { money, toPaise } from '../lib/format';
 
@@ -84,6 +84,7 @@ export default function Products() {
       <Section title="Category">
         <div className="space-y-0.5">
           {radio('cat', !get('category'), () => set({ category: '' }), <>All categories</>)}
+          {cats.loading && [0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="my-2 h-5" />)}
           {cats.data?.categories.map((c: any) => radio('cat', get('category') === c.slug, () => set({ category: get('category') === c.slug ? '' : c.slug }), <span className="flex flex-1 justify-between">{c.name}<span className="text-slate-400">{c.productCount}</span></span>, c.id))}
         </div>
       </Section>

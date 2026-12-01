@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Empty, ErrorBox, Modal, Pagination, Spinner, useAsync } from '../../components/ui';
+import { Empty, ErrorBox, Modal, Pagination, ListSkeleton, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { RETURN_REASONS, dateTime, money } from '../../lib/format';
@@ -36,7 +36,7 @@ export default function AdminReturns() {
       <div className="flex flex-wrap gap-2" role="tablist">
         {TABS.map((t) => <button key={t} role="tab" aria-selected={status === t} onClick={() => { setStatus(t); setPage(1); }} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${status === t ? 'bg-slate-900 text-slate-50' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{t ? t.charAt(0) + t.slice(1).toLowerCase() : 'All'}</button>)}
       </div>
-      {list.loading ? <Spinner /> : list.data.returns.length === 0 ? <Empty icon="refresh" title="No return requests here" hint="New requests from customers show up in this list." /> : (
+      {list.loading ? <div className="card"><ListSkeleton rows={3} /></div> : list.data.returns.length === 0 ? <Empty icon="refresh" title="No return requests here" hint="New requests from customers show up in this list." /> : (
         <div className="space-y-3">
           {list.data.returns.map((r: any) => (
             <div key={r.id} className="card p-5">

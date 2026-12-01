@@ -17,6 +17,8 @@ type Ctx = {
   setUser: (u: User | null) => void;
   logout: () => Promise<void>;
   cart: Cart;
+  /** True until the signed-in user's cart has been fetched (so pages show a skeleton, not a false "empty cart"). */
+  cartLoading: boolean;
   refreshCart: () => Promise<void>;
   setCart: (c: Cart) => void;
   /** Adds to the cart (asks to sign in first if needed) and opens the mini-cart. */
@@ -39,6 +41,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState<Cart>(empty);
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartUserId, setCartUserId] = useState<string | null>(null);
   const [wishlist, setWishlist] = useState<Set<string>>(new Set());
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -64,9 +67,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setCart(empty);
       setWishlist(new Set());
+      setCartUserId(null);
       return;
     }
-    refreshCart();
+    refreshCart().finally(() => setCartUserId(user.id));
     api.get('/api/wishlist').then((r) => setWishlist(new Set(r.items.map((i: any) => i.product.id)))).catch(() => undefined);
   }, [user, refreshCart]);
 
@@ -125,9 +129,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [user, wishlist, toast, nav, loc.pathname, loc.search],
   );
 
+  const cartLoading = loading || (!!user && cartUserId !== user.id);
   const value = useMemo(
-    () => ({ user, loading, setUser, logout, cart, refreshCart, setCart, addToCart, cartOpen, setCartOpen, wishlist, toggleWish, toast }),
-    [user, loading, logout, cart, refreshCart, addToCart, cartOpen, wishlist, toggleWish, toast],
+    () => ({ user, loading, setUser, logout, cart, cartLoading, refreshCart, setCart, addToCart, cartOpen, setCartOpen, wishlist, toggleWish, toast }),
+    [user, loading, logout, cart, cartLoading, refreshCart, addToCart, cartOpen, wishlist, toggleWish, toast],
   );
 
   return (

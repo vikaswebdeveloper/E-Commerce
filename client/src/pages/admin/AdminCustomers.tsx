@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pagination, Spinner, useAsync } from '../../components/ui';
+import { Pagination, TableSkeleton, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { date, money } from '../../lib/format';
@@ -20,7 +20,7 @@ export default function AdminCustomers() {
       <h1 className="text-2xl font-bold">Customers</h1>
       <input className="input !w-72" placeholder="Search name or email…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
       <div className="card overflow-x-auto">
-        {list.loading ? <Spinner /> : (
+        {list.loading ? <TableSkeleton rows={8} cols={6} /> : (
           <table className="w-full min-w-[680px]">
             <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Customer</th><th className="th">Joined</th><th className="th">Orders</th><th className="th">Total spent</th><th className="th">Status</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">

@@ -75,6 +75,86 @@ export const Spinner = () => (
 
 export const Skeleton = ({ className = '' }: { className?: string }) => <div className={`skeleton ${className}`} aria-hidden="true" />;
 
+/** Wrapper that announces "loading" to screen readers once, while the shapes themselves stay hidden from them. */
+const Loading = ({ label = 'Loading', className = '', children }: { label?: string; className?: string; children: ReactNode }) => (
+  <div role="status" aria-busy="true" aria-live="polite" className={className}>
+    <span className="sr-only">{label}…</span>
+    {children}
+  </div>
+);
+
+/** Placeholder for an admin data table: header strip + rows with the same column rhythm as the real table. */
+export const TableSkeleton = ({ rows = 8, cols = 5 }: { rows?: number; cols?: number }) => (
+  <Loading label="Loading table" className="min-w-[640px]">
+    <div className="flex gap-6 border-b border-slate-200 bg-slate-50 px-4 py-3.5">
+      {Array.from({ length: cols }).map((_, c) => <Skeleton key={c} className={`h-3 ${c === 0 ? 'w-32' : 'w-16'}`} />)}
+    </div>
+    <div className="divide-y divide-slate-100">
+      {Array.from({ length: rows }).map((_, r) => (
+        <div key={r} className="flex items-center gap-6 px-4 py-4">
+          {Array.from({ length: cols }).map((_, c) => (c === 0
+            ? <div key={c} className="flex w-44 items-center gap-3"><Skeleton className="h-10 w-10 shrink-0" /><div className="flex-1 space-y-1.5"><Skeleton className="h-3.5 w-full" /><Skeleton className="h-3 w-2/3" /></div></div>
+            : <Skeleton key={c} className="h-4 w-16" />))}
+        </div>
+      ))}
+    </div>
+  </Loading>
+);
+
+/** Placeholder for a list of rows (avatar/image + two text lines + action). */
+export const ListSkeleton = ({ rows = 5, className = '' }: { rows?: number; className?: string }) => (
+  <Loading label="Loading list" className={`divide-y divide-slate-100 ${className}`}>
+    {Array.from({ length: rows }).map((_, i) => (
+      <div key={i} className="flex items-center gap-4 px-4 py-4">
+        <Skeleton className="h-14 w-14 shrink-0" />
+        <div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-3 w-1/2" /></div>
+        <Skeleton className="h-8 w-16" />
+      </div>
+    ))}
+  </Loading>
+);
+
+/** Generic page placeholder: title + a block of cards. Used while a route's code or auth state is loading. */
+export const PageSkeleton = () => (
+  <Loading label="Loading page" className="space-y-6">
+    <Skeleton className="h-4 w-40" />
+    <Skeleton className="h-9 w-1/3" />
+    <div className="grid gap-4 md:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}</div>
+    <Skeleton className="h-64" />
+  </Loading>
+);
+
+/** Admin dashboard: four stat tiles, a chart, and two side panels. */
+export const DashboardSkeleton = () => (
+  <Loading label="Loading dashboard" className="space-y-6">
+    <Skeleton className="h-8 w-48" />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="card space-y-3 p-5"><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-28" /><Skeleton className="h-3 w-16" /></div>)}</div>
+    <div className="grid gap-6 xl:grid-cols-3">
+      <div className="card p-5 xl:col-span-2"><Skeleton className="mb-4 h-4 w-40" /><div className="flex h-48 items-end gap-3">{[40, 65, 30, 80, 55, 90, 45].map((h, i) => <div key={i} className="skeleton flex-1 !rounded-b-none" style={{ height: `${h}%` }} aria-hidden="true" />)}</div></div>
+      <div className="card space-y-3 p-5"><Skeleton className="h-4 w-32" />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-6" />)}</div>
+    </div>
+  </Loading>
+);
+
+/** Reviews tab: rating summary card + form + a few review rows. */
+export const ReviewsSkeleton = () => (
+  <Loading label="Loading reviews" className="grid gap-8 lg:grid-cols-[300px_1fr]">
+    <div className="card space-y-3 p-5"><Skeleton className="mx-auto h-12 w-20" /><Skeleton className="mx-auto h-4 w-32" />{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-2.5" />)}</div>
+    <div className="space-y-6">
+      <Skeleton className="h-40" />
+      {[0, 1].map((i) => <div key={i} className="space-y-2"><Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" /></div>)}
+    </div>
+  </Loading>
+);
+
+/** Cart / checkout placeholder: item rows + summary card. */
+export const CartSkeleton = () => (
+  <Loading label="Loading your cart" className="grid gap-8 lg:grid-cols-[1fr_380px]">
+    <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="card flex gap-4 p-4"><Skeleton className="h-28 w-28 shrink-0" /><div className="flex-1 space-y-3"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/4" /><Skeleton className="h-9 w-28" /></div></div>)}</div>
+    <div className="card h-fit space-y-4 p-5"><Skeleton className="h-5 w-36" /><Skeleton className="h-12" />{[0, 1, 2].map((i) => <Skeleton key={i} className="h-4" />)}<Skeleton className="h-12" /></div>
+  </Loading>
+);
+
 export const ProductCardSkeleton = () => (
   <div className="card overflow-hidden" aria-hidden="true">
     <Skeleton className="aspect-square !rounded-none" />
@@ -116,9 +196,16 @@ export const Notice = ({ tone = 'info', children }: { tone?: 'info' | 'success' 
 
 export function Img({ src, alt = '', className = '', ...rest }: React.ImgHTMLAttributes<HTMLImageElement>) {
   const [bad, setBad] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
     setBad(false);
+    setLoaded(false);
   }, [src]);
+  // Cached images can finish loading before React attaches onLoad.
+  useEffect(() => {
+    if (ref.current?.complete && ref.current.naturalWidth > 0) setLoaded(true);
+  });
   if (!src || bad) {
     return (
       <div role="img" aria-label={alt || 'No image'} className={`grid place-items-center bg-slate-100 text-slate-300 ${className}`}>
@@ -126,7 +213,8 @@ export function Img({ src, alt = '', className = '', ...rest }: React.ImgHTMLAtt
       </div>
     );
   }
-  return <img src={src} alt={alt} className={className} onError={() => setBad(true)} decoding="async" {...rest} />;
+  // While the photo downloads, a softly pulsing block holds its place (so nothing jumps when it arrives).
+  return <img ref={ref} src={src} alt={alt} className={`${className} ${loaded ? '' : 'img-loading'}`} onLoad={() => setLoaded(true)} onError={() => setBad(true)} decoding="async" {...rest} />;
 }
 
 export const SectionHeader = ({ title, sub, to, cta = 'View all', right }: { title: string; sub?: string; to?: string; cta?: string; right?: ReactNode }) => (
@@ -330,7 +418,7 @@ export function Pagination({ page, pages, onChange }: { page: number; pages: num
 export function RequireAuth({ admin, children }: { admin?: boolean; children: ReactNode }) {
   const { user, loading } = useApp();
   const loc = useLocation();
-  if (loading) return <Spinner />;
+  if (loading) return <PageSkeleton />;
   if (!user) return <Navigate to="/login" state={{ from: loc.pathname + loc.search }} replace />;
   if (admin && user.role !== 'ADMIN') return <Navigate to="/" replace />;
   return <>{children}</>;

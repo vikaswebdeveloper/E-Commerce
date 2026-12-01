@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pagination, Spinner, Stars, useAsync } from '../../components/ui';
+import { Pagination, ListSkeleton, Stars, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { date } from '../../lib/format';
@@ -15,7 +15,7 @@ export default function AdminReviews() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Reviews</h1>
-      {list.loading ? <Spinner /> : (
+      {list.loading ? <div className="card"><ListSkeleton rows={5} /></div> : (
         <div className="card divide-y divide-slate-100">
           {list.data.reviews.map((r: any) => (
             <div key={r.id} className="flex items-start justify-between gap-4 p-4">

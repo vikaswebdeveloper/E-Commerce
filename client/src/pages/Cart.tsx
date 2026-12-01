@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/icons';
-import { Breadcrumbs, Empty, Img } from '../components/ui';
+import { Breadcrumbs, CartSkeleton, Empty, Img, Skeleton } from '../components/ui';
 import { useApp } from '../context/app';
 import { api } from '../lib/api';
 import { discountPct, FREE_SHIPPING, money, SHIPPING_FEE } from '../lib/format';
 
 export default function Cart() {
-  const { cart, setCart, toast, wishlist, toggleWish } = useApp();
+  const { cart, cartLoading, setCart, toast, wishlist, toggleWish } = useApp();
   const nav = useNavigate();
   const [busy, setBusy] = useState('');
 
@@ -27,6 +27,7 @@ export default function Cart() {
     await remove(productId);
   };
 
+  if (cartLoading) return <div><Skeleton className="mb-6 h-9 w-64" /><CartSkeleton /></div>;
   if (cart.items.length === 0)
     return <Empty icon="bag" title="Your cart is empty" hint="Looks like you haven't added anything yet. Let's find something you'll love." action={<Link to="/products" className="btn-primary btn-lg">Start shopping</Link>} />;
 

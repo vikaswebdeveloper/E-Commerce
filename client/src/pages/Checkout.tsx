@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AddressForm from '../components/AddressForm';
 import { Icon } from '../components/icons';
-import { ErrorBox, Img, Notice, Skeleton, useAsync } from '../components/ui';
+import { CartSkeleton, ErrorBox, Img, Notice, Skeleton, useAsync } from '../components/ui';
 import { useApp } from '../context/app';
 import { ApiError, api } from '../lib/api';
 import { BRAND, pageTitle } from '../lib/brand';
@@ -48,7 +48,7 @@ function Stepper({ step, onGo }: { step: number; onGo: (n: number) => void }) {
 }
 
 export default function Checkout() {
-  const { cart, user, refreshCart, toast } = useApp();
+  const { cart, cartLoading, user, refreshCart, toast } = useApp();
   const nav = useNavigate();
   const addrs = useAsync(() => api.get('/api/addresses'), []);
   const [step, setStep] = useState(1);
@@ -71,6 +71,8 @@ export default function Checkout() {
     if (list?.length && !addressId) setAddressId((list.find((a: any) => a.isDefault) ?? list[0]).id);
   }, [addrs.data, addressId]);
 
+  // Wait for the real cart: otherwise a page refresh would see an empty cart and bounce you away.
+  if (cartLoading) return <div><Skeleton className="mb-8 h-9 w-48" /><CartSkeleton /></div>;
   if (cart.items.length === 0 && !busy) return <Navigate to="/cart" replace />;
 
   const address = addrs.data?.addresses.find((a: any) => a.id === addressId);

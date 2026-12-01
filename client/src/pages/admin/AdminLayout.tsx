@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../../components/icons';
 import Logo from '../../components/Logo';
 import ThemeToggle from '../../components/ThemeToggle';
+import { PageSkeleton } from '../../components/ui';
 import { useApp } from '../../context/app';
 
 const GROUPS: { title: string; links: { to: string; label: string; icon: IconName; end?: boolean }[] }[] = [
@@ -51,7 +52,7 @@ export default function AdminLayout() {
             <Link to="/account/security" className="font-semibold underline">Set it up</Link>
           </div>
         )}
-        <main className="p-4 sm:p-6"><Outlet /></main>
+        <main className="p-4 sm:p-6"><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></main>
       </div>
     </div>
   );

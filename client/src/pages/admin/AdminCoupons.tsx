@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ErrorBox, Modal, Spinner, useAsync } from '../../components/ui';
+import { ErrorBox, Modal, TableSkeleton, useAsync } from '../../components/ui';
 import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { date, money, toPaise } from '../../lib/format';
@@ -29,7 +29,7 @@ export default function AdminCoupons() {
     <div className="space-y-4">
       <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">Coupons &amp; discounts</h1><button className="btn-primary" onClick={() => { setErr(''); setF(blank); }}>+ New coupon</button></div>
       <div className="card overflow-x-auto">
-        {loading ? <Spinner /> : (
+        {loading ? <TableSkeleton rows={5} cols={7} /> : (
           <table className="w-full min-w-[720px]">
             <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Code</th><th className="th">Discount</th><th className="th">Min order</th><th className="th">Used</th><th className="th">Expires</th><th className="th">Status</th><th className="th"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-slate-100">

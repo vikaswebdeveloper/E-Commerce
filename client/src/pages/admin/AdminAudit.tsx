@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pagination, Spinner, useAsync } from '../../components/ui';
+import { Pagination, TableSkeleton, useAsync } from '../../components/ui';
 import { api } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 
@@ -11,7 +11,7 @@ export default function AdminAudit() {
       <h1 className="text-2xl font-bold">Audit log</h1>
       <p className="text-sm text-slate-500">Every admin change is recorded here for accountability.</p>
       <div className="card overflow-x-auto">
-        {list.loading ? <Spinner /> : (
+        {list.loading ? <TableSkeleton rows={10} cols={4} /> : (
           <table className="w-full min-w-[600px]">
             <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">When</th><th className="th">Action</th><th className="th">Entity</th><th className="th">Details</th></tr></thead>
             <tbody className="divide-y divide-slate-100">

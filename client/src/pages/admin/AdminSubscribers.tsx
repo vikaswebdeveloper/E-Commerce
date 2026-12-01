@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../../components/icons';
-import { Pagination, Spinner, useAsync } from '../../components/ui';
+import { Pagination, TableSkeleton, useAsync } from '../../components/ui';
 import { api } from '../../lib/api';
 import { date } from '../../lib/format';
 
@@ -16,7 +16,7 @@ export default function AdminSubscribers() {
       </div>
       <input className="input !w-72" placeholder="Search email…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} aria-label="Search subscribers" />
       <div className="card overflow-x-auto">
-        {list.loading ? <Spinner /> : (
+        {list.loading ? <TableSkeleton rows={8} cols={3} /> : (
           <table className="w-full min-w-[480px]">
             <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">Email</th><th className="th">Subscribed</th><th className="th">Status</th></tr></thead>
             <tbody className="divide-y divide-slate-100">

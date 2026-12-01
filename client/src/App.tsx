@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Layout from './components/Layout';
-import { RequireAuth, Spinner } from './components/ui';
+import { RequireAuth, PageSkeleton } from './components/ui';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
@@ -47,7 +47,7 @@ export default function App() {
   return (
     <>
       <ScrollTop />
-      <Suspense fallback={<Spinner />}>
+      <Suspense fallback={<div className="container-x py-8"><PageSkeleton /></div>}>
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
