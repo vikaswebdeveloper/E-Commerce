@@ -92,6 +92,19 @@ The name "Zivora" has **not** been trademark-cleared: check IP India / your doma
 
 **Admin** — dashboard (revenue, orders, 7-day chart, status breakdown, low-stock alerts), products (highlights, images, **options & variants**, archive-on-delete), **Q&A moderation**, categories with images, orders with a validated status flow, **shipping + tracking emails to customers** and **CSV export**, **returns management with refunds**, customers (suspend / reactivate), coupons, review moderation, **newsletter subscribers + CSV export**, audit log.
 
+**Favourites without an account** — the heart works while signed out (saved in the browser, shown on /wishlist) and merges into the account on sign-in. The light / dark switch animates as a circular reveal from the button (View Transitions; instant when reduced-motion is on).
+
+## Sign-up by email and spam protection
+
+- New accounts must **confirm their email** before they can sign in (`REQUIRE_EMAIL_VERIFICATION`, on by default when SMTP / Resend is configured). Sign-up returns "check your inbox" and sets no session; the sign-in page can resend the link (60 s cooldown). Accounts never confirmed are purged after 3 days. The admin account is exempt.
+- Disposable-email domains are rejected and a hidden honeypot field silently drops bots.
+- Per-IP limits: `SIGNUP_RATE_LIMIT` (accounts per hour), `GUEST_RATE_LIMIT` (guest checkout), `WRITE_RATE_LIMIT` (reviews / questions), plus the global, login and coupon limits. Behind a proxy (Vercel) set `TRUST_PROXY=1` so limits see the real client IP; set the Upstash variables so counters are shared across instances.
+- SQL injection: all queries go through Prisma (parameterised); inputs are validated with zod; covered by tests.
+
+## Demo data
+
+`npm run seed` creates the catalogue, admin and one demo customer. `npm run seed:demo` (uses `DATABASE_URL`, so Neon) adds 12 verified customers (`*@demo.shop.test`, password `Demo@12345`), ~34 orders in every status including guest orders, reviews, Q&A, returns and newsletter sign-ups, and uploads all product / category photos to the B2 bucket (served via `/api/media/`). Re-run with `-- --reset` to rebuild. It refuses to run in production.
+
 ## Razorpay
 
 Set in `server/.env`: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.

@@ -4,6 +4,7 @@ import { b2Enabled, config, mockPayments } from './config.js';
 import { expireStaleOrders } from './services/orders.js';
 import { prisma } from './db.js';
 import { sweepOrphanImages } from './services/imageCleanup.js';
+import { purgeUnverifiedAccounts } from './services/accounts.js';
 
 function lanAddresses(): string[] {
   return Object.values(os.networkInterfaces())
@@ -41,8 +42,9 @@ const sweep = () =>
   sweepOrphanImages()
     .then((r) => r.deleted && console.log(`[images] removed ${r.deleted} orphaned image(s)`))
     .catch((e) => console.error('image sweep failed', e));
-const sweepStart = setTimeout(sweep, 60_000);
-const sweepTimer = setInterval(sweep, 6 * 3600_000);
+const purge = () => purgeUnverifiedAccounts().then((n) => n && console.log(`[accounts] removed ${n} unconfirmed account(s)`)).catch((e) => console.error('account purge failed', e));
+const sweepStart = setTimeout(() => { sweep(); purge(); }, 60_000);
+const sweepTimer = setInterval(() => { sweep(); purge(); }, 6 * 3600_000);
 
 const shutdown = async () => {
   clearInterval(timer);

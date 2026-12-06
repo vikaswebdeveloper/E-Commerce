@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db.js';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
-import { couponLimiter } from '../middleware/security.js';
+import { couponLimiter, writeLimiter } from '../middleware/security.js';
 import { AppError, conflict, notFound } from '../lib/errors.js';
 import { resolveLines } from '../services/cart.js';
 import { id, parse, text } from '../lib/validate.js';
@@ -199,7 +199,7 @@ reviewRouter.get('/product/:productId', optionalAuth, async (req, res) => {
   });
 });
 
-reviewRouter.put('/product/:productId', authenticate, async (req, res) => {
+reviewRouter.put('/product/:productId', authenticate, writeLimiter(), async (req, res) => {
   const productId = parse(id, req.params.productId);
   const b = parse(z.object({ rating: z.number().int().min(1).max(5), title: text(100).optional(), comment: text(2000, 3) }), req.body);
   if (!(await prisma.product.findFirst({ where: { id: productId, isActive: true } }))) throw notFound('Product not found');

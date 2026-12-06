@@ -139,9 +139,11 @@ async function main() {
   const keep = new Set<string>();
   let n = 0;
   for (const [catName, { image, products }] of Object.entries(catalog)) {
+    // Images already moved into the storage bucket (by `npm run seed:demo`) are never reset to the original web URLs.
+    const existingCat = await prisma.category.findUnique({ where: { slug: slugify(catName) }, select: { image: true } });
     const category = await prisma.category.upsert({
       where: { slug: slugify(catName) },
-      update: { image: photo(IMG[image], 700) },
+      update: existingCat?.image?.includes('/api/media/') ? {} : { image: photo(IMG[image], 700) },
       create: { name: catName, slug: slugify(catName), image: photo(IMG[image], 700) },
     });
     for (const p of products) {
@@ -162,9 +164,11 @@ async function main() {
         isActive: true,
       };
       // Re-running the seed refreshes demo content but never resets stock or sales.
+      const existing = await prisma.product.findUnique({ where: { slug }, select: { images: true } });
+      const { images: _keepStored, ...dataWithoutImages } = data as typeof data & { images: string };
       await prisma.product.upsert({
         where: { slug },
-        update: data,
+        update: existing?.images.includes('/api/media/') ? dataWithoutImages : data,
         create: { ...data, slug, stock: 15 + ((n * 7) % 45), soldCount: (n * 13) % 90 },
       });
     }

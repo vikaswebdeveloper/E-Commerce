@@ -104005,7 +104005,11 @@ var config = {
     // Stops guessing of coupon codes (the validate endpoint reveals whether a code exists).
     coupon: num("COUPON_RATE_LIMIT", isTest ? 1e5 : 60),
     contact: num("CONTACT_RATE_LIMIT", isTest ? 1e5 : 5),
-    guest: num("GUEST_RATE_LIMIT", isTest ? 1e5 : 20)
+    guest: num("GUEST_RATE_LIMIT", isTest ? 1e5 : 20),
+    // New accounts per IP per hour.
+    signup: num("SIGNUP_RATE_LIMIT", isTest ? 1e5 : 5),
+    // Reviews, questions, newsletter sign-ups: stops comment spam from one IP.
+    write: num("WRITE_RATE_LIMIT", isTest ? 1e5 : 40)
   },
   razorpay: {
     keyId: process.env.RAZORPAY_KEY_ID ?? "",
@@ -104036,6 +104040,9 @@ var config = {
   cronSecret: process.env.CRON_SECRET ?? "",
   // Optional dedicated key for encrypting 2FA secrets at rest (falls back to a key derived from JWT_SECRET).
   encryptionKey: process.env.DATA_ENCRYPTION_KEY ?? "",
+  // New accounts must confirm their email before they can sign in. On by default whenever email sending is configured
+  // (so unconfirmed, throw-away or mistyped addresses never become usable accounts); REQUIRE_EMAIL_VERIFICATION=0 turns it off.
+  requireVerifiedLogin: process.env.REQUIRE_EMAIL_VERIFICATION ? process.env.REQUIRE_EMAIL_VERIFICATION === "1" : !!(process.env.MAIL_FROM && (process.env.SMTP_HOST || process.env.RESEND_API_KEY)),
   // When "1", customers must confirm their email before they can place an order (recommended in production).
   requireVerifiedEmail: process.env.REQUIRE_VERIFIED_EMAIL === "1",
   // When "1", admin accounts must have two-factor authentication enabled to use the admin API.
@@ -105201,6 +105208,8 @@ var limiter = (name2, limit, windowMs = 15 * 60 * 1e3) => rate_limit_default({ .
 var globalLimiter = () => limiter("global", config.rateLimit.global);
 var couponLimiter = () => limiter("coupon", config.rateLimit.coupon);
 var guestLimiter = () => limiter("guest", config.rateLimit.guest);
+var signupLimiter = () => limiter("signup", config.rateLimit.signup, 60 * 60 * 1e3);
+var writeLimiter = () => limiter("write", config.rateLimit.write);
 var authLimiter = () => limiter("auth", config.rateLimit.auth);
 var contactLimiter = () => limiter("contact", config.rateLimit.contact);
 
@@ -126742,6 +126751,49 @@ function requireAdmin(req, _res, next) {
   next();
 }
 
+// src/lib/disposable.ts
+var DOMAINS = /* @__PURE__ */ new Set([
+  "mailinator.com",
+  "guerrillamail.com",
+  "guerrillamail.net",
+  "guerrillamail.org",
+  "sharklasers.com",
+  "grr.la",
+  "10minutemail.com",
+  "10minutemail.net",
+  "tempmail.com",
+  "temp-mail.org",
+  "temp-mail.io",
+  "tempmailo.com",
+  "yopmail.com",
+  "yopmail.net",
+  "trashmail.com",
+  "trashmail.net",
+  "throwawaymail.com",
+  "getnada.com",
+  "nada.email",
+  "maildrop.cc",
+  "dispostable.com",
+  "fakeinbox.com",
+  "mailnesia.com",
+  "mintemail.com",
+  "mohmal.com",
+  "emailondeck.com",
+  "spamgourmet.com",
+  "moakt.com",
+  "tmpmail.org",
+  "tmpmail.net",
+  "burnermail.io",
+  "discard.email",
+  "mytemp.email",
+  "tempinbox.com",
+  "minuteinbox.com"
+]);
+var isDisposableEmail = (email4) => {
+  const domain2 = email4.split("@").pop()?.toLowerCase() ?? "";
+  return DOMAINS.has(domain2) || [...DOMAINS].some((d5) => domain2.endsWith(`.${d5}`));
+};
+
 // src/lib/validate.ts
 var clean = (s2) => s2.replace(/<[^>]*>/g, "").replace(/[<>]/g, "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim();
 var text = (max, min = 1) => external_exports.string().transform(clean).pipe(external_exports.string().min(min).max(max));
@@ -140633,7 +140685,7 @@ reviewRouter.get("/product/:productId", optionalAuth, async (req, res) => {
     distribution: [1, 2, 3, 4, 5].map((s2) => ({ stars: s2, count: dist.find((d5) => d5.rating === s2)?._count ?? 0 }))
   });
 });
-reviewRouter.put("/product/:productId", authenticate, async (req, res) => {
+reviewRouter.put("/product/:productId", authenticate, writeLimiter(), async (req, res) => {
   const productId = parse3(id, req.params.productId);
   const b6 = parse3(external_exports.object({ rating: external_exports.number().int().min(1).max(5), title: text(100).optional(), comment: text(2e3, 3) }), req.body);
   if (!await prisma.product.findFirst({ where: { id: productId, isActive: true } })) throw notFound("Product not found");
@@ -140671,6 +140723,8 @@ accountRouter.post("/coupons/validate", optionalAuth, couponLimiter(), async (re
 // src/routes/auth.ts
 var authRouter = (0, import_express2.Router)();
 var credentialLimiter = authLimiter();
+var signupIpLimiter = signupLimiter();
+var RESEND_COOLDOWN_MS = 6e4;
 var publicUser = (u) => ({
   id: u.id,
   name: u.name,
@@ -140711,7 +140765,7 @@ async function issueVerification(user) {
   const token = crypto13.randomBytes(32).toString("hex");
   await prisma.user.update({
     where: { id: user.id },
-    data: { verifyTokenHash: hashToken(token), verifyExpires: new Date(Date.now() + 24 * 36e5) }
+    data: { verifyTokenHash: hashToken(token), verifyExpires: new Date(Date.now() + 24 * 36e5), verifySentAt: /* @__PURE__ */ new Date() }
   });
   await sendMail(
     user.email,
@@ -140732,14 +140786,19 @@ async function requirePasswordAndCode(userId, pw, code) {
   if (u.totpEnabled && (!code || !await verifySecondFactor(u, code))) throw new AppError(400, "Two-factor code is incorrect");
   return u;
 }
-authRouter.post("/signup", credentialLimiter, async (req, res) => {
-  const body = parse3(external_exports.object({ name: text(80, 2), email: email3, password }), req.body);
+authRouter.post("/signup", signupIpLimiter, credentialLimiter, async (req, res) => {
+  const body = parse3(external_exports.object({ name: text(80, 2), email: email3, password, website: external_exports.string().max(200).optional() }), req.body);
+  if (body.website) return res.status(201).json({ pendingVerification: true, email: body.email });
+  if (isDisposableEmail(body.email)) throw new AppError(400, "Please use a permanent email address: throw-away mailboxes are not accepted", "DISPOSABLE_EMAIL");
   if (await prisma.user.findUnique({ where: { email: body.email } })) throw conflict("An account with this email already exists");
   const user = await prisma.user.create({
     data: { name: body.name, email: body.email, passwordHash: await bcryptjs_default.hash(body.password, config.bcryptRounds), role: "CUSTOMER" }
   });
-  setAuthCookie(res, signToken(user.id, user.tokenVersion));
   await issueVerification(user);
+  if (config.requireVerifiedLogin) {
+    return res.status(201).json({ pendingVerification: true, email: user.email });
+  }
+  setAuthCookie(res, signToken(user.id, user.tokenVersion));
   res.status(201).json({ user: publicUser(user) });
 });
 authRouter.post("/login", credentialLimiter, async (req, res) => {
@@ -140756,6 +140815,9 @@ authRouter.post("/login", credentialLimiter, async (req, res) => {
     throw generic;
   }
   if (user.isBlocked) throw new AppError(403, "This account has been suspended");
+  if (config.requireVerifiedLogin && !user.emailVerifiedAt && user.role !== "ADMIN") {
+    throw new AppError(403, "Please confirm your email address first. We sent you a link when you signed up.", "EMAIL_NOT_VERIFIED");
+  }
   if (user.totpEnabled) {
     if (!body.code) throw new AppError(401, "Enter the 6-digit code from your authenticator app", "MFA_REQUIRED");
     if (!await verifySecondFactor(user, body.code)) {
@@ -140856,6 +140918,12 @@ authRouter.post("/verify-email", credentialLimiter, async (req, res) => {
   const user = await prisma.user.findFirst({ where: { verifyTokenHash: hashToken(token), verifyExpires: { gt: /* @__PURE__ */ new Date() } } });
   if (!user) throw new AppError(400, "This confirmation link is invalid or has expired");
   await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: /* @__PURE__ */ new Date(), verifyTokenHash: null, verifyExpires: null } });
+  res.json({ ok: true });
+});
+authRouter.post("/resend-verification-public", credentialLimiter, async (req, res) => {
+  const { email: addr } = parse3(external_exports.object({ email: email3 }), req.body);
+  const user = await prisma.user.findUnique({ where: { email: addr } });
+  if (user && !user.emailVerifiedAt && (!user.verifySentAt || Date.now() - user.verifySentAt.getTime() > RESEND_COOLDOWN_MS)) await issueVerification(user);
   res.json({ ok: true });
 });
 authRouter.post("/resend-verification", credentialLimiter, authenticate, async (req, res) => {
@@ -140971,8 +141039,8 @@ catalogRouter.get("/categories", async (_req, res) => {
 var listQuery = external_exports.object({
   q: external_exports.string().trim().max(100).optional(),
   category: external_exports.string().max(80).optional(),
-  // Comma-separated product ids (used by the compare page): at most 4.
-  ids: external_exports.string().max(200).optional(),
+  // Comma-separated product ids (compare page, signed-out favourites): at most 48.
+  ids: external_exports.string().max(2e3).optional(),
   brand: external_exports.string().max(80).optional(),
   minPrice: external_exports.coerce.number().int().min(0).optional(),
   maxPrice: external_exports.coerce.number().int().min(0).optional(),
@@ -141003,7 +141071,7 @@ catalogRouter.get("/products", async (req, res) => {
     ];
   }
   if (q3.category) where.category = { slug: q3.category };
-  if (q3.ids) where.id = { in: q3.ids.split(",").map((s2) => s2.trim()).filter(Boolean).slice(0, 4) };
+  if (q3.ids) where.id = { in: q3.ids.split(",").map((s2) => s2.trim()).filter(Boolean).slice(0, 48) };
   if (q3.brand) where.brand = q3.brand;
   if (q3.minPrice !== void 0 || q3.maxPrice !== void 0) where.price = { gte: q3.minPrice, lte: q3.maxPrice };
   if (q3.rating) where.ratingAvg = { gte: q3.rating };
@@ -142073,6 +142141,23 @@ newsletterRouter.get("/unsubscribe", async (req, res) => {
 // src/routes/cron.ts
 var import_express9 = __toESM(require_express2(), 1);
 import crypto16 from "node:crypto";
+
+// src/services/accounts.ts
+var UNVERIFIED_TTL_DAYS = 3;
+async function purgeUnverifiedAccounts() {
+  const r5 = await prisma.user.deleteMany({
+    where: {
+      role: "CUSTOMER",
+      emailVerifiedAt: null,
+      createdAt: { lt: new Date(Date.now() - UNVERIFIED_TTL_DAYS * 864e5) },
+      orders: { none: {} },
+      returns: { none: {} }
+    }
+  });
+  return r5.count;
+}
+
+// src/routes/cron.ts
 var cronRouter = (0, import_express9.Router)();
 var digest4 = (s2) => crypto16.createHash("sha256").update(s2).digest();
 cronRouter.get("/maintenance", async (req, res) => {
@@ -142083,7 +142168,8 @@ cronRouter.get("/maintenance", async (req, res) => {
   }
   const expired = await expireStaleOrders(config.pendingOrderTtlMinutes);
   const images = await sweepOrphanImages();
-  res.json({ ok: true, expiredOrders: expired, images });
+  const unverified = await purgeUnverifiedAccounts();
+  res.json({ ok: true, expiredOrders: expired, images, removedUnverifiedAccounts: unverified });
 });
 
 // src/routes/questions.ts
@@ -142114,7 +142200,7 @@ questionsRouter.get("/product/:productId", async (req, res) => {
   });
 });
 var DAILY_LIMIT = 5;
-questionsRouter.post("/product/:productId", authenticate, async (req, res) => {
+questionsRouter.post("/product/:productId", authenticate, writeLimiter(), async (req, res) => {
   const productId = parse3(id, req.params.productId);
   const b6 = parse3(external_exports.object({ question: text(300, 10) }), req.body);
   if (!await prisma.product.findFirst({ where: { id: productId, isActive: true }, select: { id: true } })) throw notFound("Product not found");

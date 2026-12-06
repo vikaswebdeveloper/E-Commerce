@@ -25,6 +25,7 @@ model User {
   emailVerifiedAt DateTime?
   verifyTokenHash String?
   verifyExpires   DateTime?
+  verifySentAt    DateTime? // last time a confirmation email was sent (resend cooldown)
   // Two-factor authentication (TOTP). The secret is stored encrypted (AES-256-GCM), recovery codes as hashes.
   totpSecret      String?
   totpEnabled     Boolean           @default(false)

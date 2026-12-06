@@ -54,6 +54,10 @@ export const config = {
     coupon: num('COUPON_RATE_LIMIT', isTest ? 100000 : 60),
     contact: num('CONTACT_RATE_LIMIT', isTest ? 100000 : 5),
     guest: num('GUEST_RATE_LIMIT', isTest ? 100000 : 20),
+    // New accounts per IP per hour.
+    signup: num('SIGNUP_RATE_LIMIT', isTest ? 100000 : 5),
+    // Reviews, questions, newsletter sign-ups: stops comment spam from one IP.
+    write: num('WRITE_RATE_LIMIT', isTest ? 100000 : 40),
   },
   razorpay: {
     keyId: process.env.RAZORPAY_KEY_ID ?? '',
@@ -82,6 +86,11 @@ export const config = {
   cronSecret: process.env.CRON_SECRET ?? '',
   // Optional dedicated key for encrypting 2FA secrets at rest (falls back to a key derived from JWT_SECRET).
   encryptionKey: process.env.DATA_ENCRYPTION_KEY ?? '',
+  // New accounts must confirm their email before they can sign in. On by default whenever email sending is configured
+  // (so unconfirmed, throw-away or mistyped addresses never become usable accounts); REQUIRE_EMAIL_VERIFICATION=0 turns it off.
+  requireVerifiedLogin: process.env.REQUIRE_EMAIL_VERIFICATION
+    ? process.env.REQUIRE_EMAIL_VERIFICATION === '1'
+    : !!(process.env.MAIL_FROM && (process.env.SMTP_HOST || process.env.RESEND_API_KEY)),
   // When "1", customers must confirm their email before they can place an order (recommended in production).
   requireVerifiedEmail: process.env.REQUIRE_VERIFIED_EMAIL === '1',
   // When "1", admin accounts must have two-factor authentication enabled to use the admin API.

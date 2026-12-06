@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { config } from '../config.js';
 import { sweepOrphanImages } from '../services/imageCleanup.js';
 import { expireStaleOrders } from '../services/orders.js';
+import { purgeUnverifiedAccounts } from '../services/accounts.js';
 
 export const cronRouter = Router();
 
@@ -21,5 +22,6 @@ cronRouter.get('/maintenance', async (req, res) => {
   }
   const expired = await expireStaleOrders(config.pendingOrderTtlMinutes);
   const images = await sweepOrphanImages();
-  res.json({ ok: true, expiredOrders: expired, images });
+  const unverified = await purgeUnverifiedAccounts();
+  res.json({ ok: true, expiredOrders: expired, images, removedUnverifiedAccounts: unverified });
 });

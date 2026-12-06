@@ -9,6 +9,7 @@
     "build": "tsc --noEmit",
     "db:push": "prisma db push",
     "seed": "tsx prisma/seed.ts",
+    "seed:demo": "tsx prisma/demo.ts",
     "setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
     "test": "vitest run",
     "build:api": "node scripts/build-api.mjs"

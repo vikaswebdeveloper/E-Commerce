@@ -50,6 +50,25 @@ function PasswordInput({ id, value, onChange, autoComplete, placeholder }: { id:
 
 const strength = (pw: string) => [[pw.length >= 8, '8+ characters'], [/[a-z]/.test(pw), 'lowercase'], [/[A-Z]/.test(pw), 'uppercase'], [/\d/.test(pw), 'number']] as const;
 
+/** "Check your inbox" panel with a resend button (60 s cooldown is enforced by the server too). */
+function CheckInbox({ email }: { email: string }) {
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const resend = async () => {
+    setBusy(true);
+    try { await api.post('/api/auth/resend-verification-public', { email }); setSent(true); } finally { setBusy(false); }
+  };
+  return (
+    <div className="text-center" role="status">
+      <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-600"><Icon name="mail" className="h-9 w-9" /></div>
+      <h2 className="text-xl font-extrabold">Check your inbox</h2>
+      <p className="mt-2 text-sm text-slate-500">We sent a confirmation link to <b className="text-slate-800">{email}</b>. Open it to activate your account. The link works for 24 hours; check your spam folder if you cannot see it.</p>
+      <button className="btn-outline mt-5" disabled={busy || sent} onClick={resend}>{sent ? 'Sent. Please wait a minute before asking again' : busy ? 'Sending…' : 'Resend the email'}</button>
+      <p className="mt-6 text-sm text-slate-500">Already confirmed? <Link to="/login" className="font-semibold text-brand-600 hover:underline">Sign in</Link></p>
+    </div>
+  );
+}
+
 export function Login() {
   const { user, setUser, toast } = useApp();
   const nav = useNavigate();
@@ -59,6 +78,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [needCode, setNeedCode] = useState(false);
+  const [unverified, setUnverified] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { document.title = pageTitle('Sign in'); return () => { document.title = BRAND.title; }; }, []);
@@ -74,12 +94,14 @@ export function Login() {
       nav(r.user.role === 'ADMIN' && from === '/' ? '/admin' : from, { replace: true });
     } catch (e: any) {
       if (e instanceof ApiError && e.code === 'MFA_REQUIRED') { setNeedCode(true); setErr(''); }
+      else if (e instanceof ApiError && e.code === 'EMAIL_NOT_VERIFIED') { setUnverified(true); setErr(''); }
       else setErr(e.message);
     } finally { setBusy(false); }
   };
 
   return (
     <Shell title={needCode ? 'Two-step verification' : 'Welcome back'} sub={needCode ? 'Enter the 6-digit code from your authenticator app, or one of your recovery codes.' : 'Sign in to your account to continue'}>
+      {unverified ? <CheckInbox email={email} /> : (
       <form onSubmit={submit} className="space-y-4">
         {!needCode ? (
           <>
@@ -99,6 +121,7 @@ export function Login() {
         <ErrorBox msg={err} />
         <button className="btn-primary btn-lg w-full" disabled={busy}>{busy ? 'Signing in…' : needCode ? 'Verify' : 'Sign in'}</button>
       </form>
+      )}
       <p className="mt-7 text-center text-sm text-slate-500">New here? <Link to="/signup" state={loc.state} className="font-semibold text-brand-600 hover:underline">Create an account</Link></p>
     </Shell>
   );
@@ -109,7 +132,8 @@ export function Signup() {
   const nav = useNavigate();
   const loc = useLocation();
   const from = safePath((loc.state as any)?.from);
-  const [f, setF] = useState({ name: '', email: '', password: '' });
+  const [f, setF] = useState({ name: '', email: '', password: '', website: '' });
+  const [pending, setPending] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { document.title = pageTitle('Create account'); return () => { document.title = BRAND.title; }; }, []);
@@ -122,6 +146,7 @@ export function Signup() {
     setErr(''); setBusy(true);
     try {
       const r = await api.post('/api/auth/signup', f);
+      if (r.pendingVerification) { setPending(r.email); return; }
       setUser(r.user);
       toast('Account created! Check your email to confirm your address.');
       nav(from, { replace: true });
@@ -129,8 +154,11 @@ export function Signup() {
   };
 
   return (
-    <Shell title="Create your account" sub="Join to track orders, save a wishlist and check out faster">
+    <Shell title={pending ? 'Almost there' : 'Create your account'} sub={pending ? undefined : 'Join to track orders, save a wishlist and check out faster'}>
+      {pending ? <CheckInbox email={pending} /> : (
       <form onSubmit={submit} className="space-y-4">
+        {/* Honeypot: invisible to people, bots fill it in. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} /></label></div>
         <div><label className="label" htmlFor="name">Full name</label><input id="name" className="input" autoComplete="name" required minLength={2} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
         <div><label className="label" htmlFor="email">Email</label><input id="email" className="input" type="email" autoComplete="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
         <div>
@@ -143,7 +171,8 @@ export function Signup() {
         <button className="btn-primary btn-lg w-full" disabled={busy || score < 4}>{busy ? 'Creating account…' : 'Create account'}</button>
         <p className="text-center text-xs text-slate-400">By signing up you agree to our <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>.</p>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-500">Already have an account? <Link to="/login" state={loc.state} className="font-semibold text-brand-600 hover:underline">Sign in</Link></p>
+      )}
+      {!pending && <p className="mt-6 text-center text-sm text-slate-500">Already have an account? <Link to="/login" state={loc.state} className="font-semibold text-brand-600 hover:underline">Sign in</Link></p>}
     </Shell>
   );
 }
@@ -220,7 +249,7 @@ export function VerifyEmail() {
   return (
     <div className="mx-auto max-w-md py-10 text-center">
       {state === 'working' && <div role="status" aria-busy="true" className="flex flex-col items-center gap-4"><span className="sr-only">Confirming your email…</span><Skeleton className="h-16 w-16 !rounded-full" /><Skeleton className="h-7 w-56" /><Skeleton className="h-4 w-72 max-w-full" /></div>}
-      {state === 'ok' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="checkCircle" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Email confirmed</h1><p className="mt-2 text-slate-500">Thanks! Your email address is verified.</p><Link to="/" className="btn-primary mt-6">Continue shopping</Link></>)}
+      {state === 'ok' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="checkCircle" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Email confirmed</h1><p className="mt-2 text-slate-500">Thanks! Your email address is verified.</p>{user ? <Link to="/" className="btn-primary mt-6">Continue shopping</Link> : <Link to="/login" className="btn-primary mt-6">Sign in</Link>}</>)}
       {state === 'bad' && (<><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-red-100 text-red-600"><Icon name="alert" className="h-9 w-9" /></div><h1 className="text-2xl font-extrabold">Link expired or invalid</h1><p className="mt-2 text-slate-500">Sign in and use “Resend email” at the top of any page to get a new link.</p><Link to="/login" className="btn-primary mt-6">Sign in</Link></>)}
     </div>
   );

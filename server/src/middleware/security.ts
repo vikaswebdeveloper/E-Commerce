@@ -30,6 +30,10 @@ export const globalLimiter = () => limiter('global', config.rateLimit.global);
 export const couponLimiter = () => limiter('coupon', config.rateLimit.coupon);
 /** Guest checkout creates orders without an account, so keep it tight per IP. */
 export const guestLimiter = () => limiter('guest', config.rateLimit.guest);
+/** Account creation: a handful per IP per hour. */
+export const signupLimiter = () => limiter('signup', config.rateLimit.signup, 60 * 60 * 1000);
+/** User-generated content (reviews, questions, newsletter): no flooding from one IP. */
+export const writeLimiter = () => limiter('write', config.rateLimit.write);
 export const authLimiter = () => limiter('auth', config.rateLimit.auth);
 /** Public contact form: it sends email, so keep it tight. */
 export const contactLimiter = () => limiter('contact', config.rateLimit.contact);

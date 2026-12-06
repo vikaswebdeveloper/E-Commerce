@@ -6,7 +6,8 @@ import type { User } from '@prisma/client';
 import { prisma } from '../db.js';
 import { config } from '../config.js';
 import { authenticate, COOKIE, setAuthCookie, signToken } from '../middleware/auth.js';
-import { authLimiter } from '../middleware/security.js';
+import { authLimiter, signupLimiter } from '../middleware/security.js';
+import { isDisposableEmail } from '../lib/disposable.js';
 import { AppError, conflict } from '../lib/errors.js';
 import { email, parse, password, text } from '../lib/validate.js';
 import { sendMail } from '../lib/mailer.js';
@@ -19,6 +20,8 @@ export const authRouter = Router();
 // Brute-force limiter for credential endpoints only. It must NOT cover /me or /logout: the SPA calls
 // /me on every page load, and counting those would lock real users out after ~30 page views.
 const credentialLimiter = authLimiter();
+const signupIpLimiter = signupLimiter();
+const RESEND_COOLDOWN_MS = 60_000;
 
 const publicUser = (u: User) => ({
   id: u.id,
@@ -71,7 +74,7 @@ async function issueVerification(user: User) {
   const token = crypto.randomBytes(32).toString('hex');
   await prisma.user.update({
     where: { id: user.id },
-    data: { verifyTokenHash: hashToken(token), verifyExpires: new Date(Date.now() + 24 * 3600_000) },
+    data: { verifyTokenHash: hashToken(token), verifyExpires: new Date(Date.now() + 24 * 3600_000), verifySentAt: new Date() },
   });
   await sendMail(
     user.email,
@@ -89,16 +92,23 @@ async function requirePasswordAndCode(userId: string, pw: string, code?: string)
 
 /* ----------------------------- signup / login ----------------------------- */
 
-authRouter.post('/signup', credentialLimiter, async (req, res) => {
+authRouter.post('/signup', signupIpLimiter, credentialLimiter, async (req, res) => {
   // Strict schema: `role` etc. are ignored, so privilege escalation via mass assignment is impossible.
-  const body = parse(z.object({ name: text(80, 2), email, password }), req.body);
+  const body = parse(z.object({ name: text(80, 2), email, password, website: z.string().max(200).optional() }), req.body);
+  // Honeypot: bots fill every field. Pretend success so they learn nothing.
+  if (body.website) return res.status(201).json({ pendingVerification: true, email: body.email });
+  if (isDisposableEmail(body.email)) throw new AppError(400, 'Please use a permanent email address: throw-away mailboxes are not accepted', 'DISPOSABLE_EMAIL');
   if (await prisma.user.findUnique({ where: { email: body.email } })) throw conflict('An account with this email already exists');
   const user = await prisma.user.create({
     data: { name: body.name, email: body.email, passwordHash: await bcrypt.hash(body.password, config.bcryptRounds), role: 'CUSTOMER' },
   });
-  setAuthCookie(res, signToken(user.id, user.tokenVersion));
   // Awaited: serverless hosts may freeze the function right after the response is sent.
   await issueVerification(user);
+  if (config.requireVerifiedLogin) {
+    // No session yet: the account only works once the emailed link has been opened.
+    return res.status(201).json({ pendingVerification: true, email: user.email });
+  }
+  setAuthCookie(res, signToken(user.id, user.tokenVersion));
   res.status(201).json({ user: publicUser(user) });
 });
 
@@ -118,6 +128,10 @@ authRouter.post('/login', credentialLimiter, async (req, res) => {
     throw generic;
   }
   if (user.isBlocked) throw new AppError(403, 'This account has been suspended');
+  // Only said after the password was right, so it cannot be used to find out which emails are registered.
+  if (config.requireVerifiedLogin && !user.emailVerifiedAt && user.role !== 'ADMIN') {
+    throw new AppError(403, 'Please confirm your email address first. We sent you a link when you signed up.', 'EMAIL_NOT_VERIFIED');
+  }
 
   if (user.totpEnabled) {
     // Password was right but no code yet: ask for it WITHOUT counting a failure or issuing a session.
@@ -230,6 +244,14 @@ authRouter.post('/verify-email', credentialLimiter, async (req, res) => {
   const user = await prisma.user.findFirst({ where: { verifyTokenHash: hashToken(token), verifyExpires: { gt: new Date() } } });
   if (!user) throw new AppError(400, 'This confirmation link is invalid or has expired');
   await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date(), verifyTokenHash: null, verifyExpires: null } });
+  res.json({ ok: true });
+});
+
+/** Signed-out version for people who cannot sign in yet. Always answers the same, and has a per-address cooldown. */
+authRouter.post('/resend-verification-public', credentialLimiter, async (req, res) => {
+  const { email: addr } = parse(z.object({ email }), req.body);
+  const user = await prisma.user.findUnique({ where: { email: addr } });
+  if (user && !user.emailVerifiedAt && (!user.verifySentAt || Date.now() - user.verifySentAt.getTime() > RESEND_COOLDOWN_MS)) await issueVerification(user);
   res.json({ ok: true });
 });
 

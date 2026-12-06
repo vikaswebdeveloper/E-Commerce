@@ -59,7 +59,7 @@ export default function App() {
             <Route path="compare" element={<Compare />} />
             <Route path="cart" element={<Cart />} />
             <Route path="track" element={<Track />} />
-            <Route path="wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
+            <Route path="wishlist" element={<Wishlist />} />
             <Route path="checkout" element={<Checkout />} />
             <Route path="account" element={<RequireAuth><AccountLayout /></RequireAuth>}>
               <Route index element={<Overview />} />

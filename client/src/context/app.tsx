@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Icon } from '../components/icons';
+import { readGuestWish, writeGuestWish } from '../lib/guestWishlist';
 import { readGuestCart, sameLine, writeGuestCart, type GuestLine } from '../lib/guestCart';
 
 export type User = { id: string; name: string; email: string; role: 'CUSTOMER' | 'ADMIN'; createdAt?: string; emailVerified: boolean; totpEnabled: boolean };
@@ -47,7 +48,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartUserId, setCartUserId] = useState<string | null>(null);
   const [guestReady, setGuestReady] = useState(false);
-  const [wishlist, setWishlist] = useState<Set<string>>(new Set());
+  const [wishlist, setWishlist] = useState<Set<string>>(() => new Set(readGuestWish()));
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const toast = useCallback((msg: string, type: 'ok' | 'err' = 'ok') => {
@@ -85,7 +86,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      setWishlist(new Set());
+      setWishlist(new Set(readGuestWish()));
       setCartUserId(null);
       setGuestReady(false);
       quoteGuest(readGuestCart()).finally(() => setGuestReady(true));
@@ -99,7 +100,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await refreshCart();
       setCartUserId(user.id);
     })();
-    api.get('/api/wishlist').then((r) => setWishlist(new Set(r.items.map((i: any) => i.product.id)))).catch(() => undefined);
+    // Same for favourites saved while signed out.
+    const favs = readGuestWish();
+    (async () => {
+      for (const id of favs) await api.post(`/api/wishlist/${id}`).catch(() => undefined);
+      writeGuestWish([]);
+      api.get('/api/wishlist').then((r) => setWishlist(new Set(r.items.map((i: any) => i.product.id)))).catch(() => undefined);
+    })();
   }, [user, loading, refreshCart, quoteGuest]);
 
   // Close the mini-cart whenever the page changes.
@@ -178,12 +185,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toggleWish = useCallback(
     async (productId: string) => {
-      if (!user) {
-        toast('Please sign in to save items to your wishlist', 'err');
-        nav('/login', { state: { from: loc.pathname + loc.search } });
-        return false;
-      }
       const has = wishlist.has(productId);
+      if (!user) {
+        // Signed out: keep favourites in this browser; they move into the account on sign-in.
+        const next = new Set(wishlist);
+        has ? next.delete(productId) : next.add(productId);
+        if (!has && next.size > 48) { toast('Your favourites list is full. Sign in to save more.', 'err'); return false; }
+        writeGuestWish([...next]);
+        setWishlist(next);
+        toast(has ? 'Removed from favourites' : 'Saved to favourites. Sign in to keep them across devices.');
+        return true;
+      }
       try {
         if (has) await api.del(`/api/wishlist/${productId}`);
         else await api.post(`/api/wishlist/${productId}`);
@@ -198,7 +210,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       return true;
     },
-    [user, wishlist, toast, nav, loc.pathname, loc.search],
+    [user, wishlist, toast],
   );
 
   const cartLoading = loading || (user ? cartUserId !== user.id : !guestReady);

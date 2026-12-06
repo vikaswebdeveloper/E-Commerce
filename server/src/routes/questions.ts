@@ -4,6 +4,7 @@ import { prisma } from '../db.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { id, parse, text } from '../lib/validate.js';
 import { authenticate } from '../middleware/auth.js';
+import { writeLimiter } from '../middleware/security.js';
 
 export const questionsRouter = Router();
 
@@ -38,7 +39,7 @@ questionsRouter.get('/product/:productId', async (req, res) => {
 const DAILY_LIMIT = 5;
 
 /** Signed-in customers can ask a question (max 5 per 24h). The text is stripped of any markup. */
-questionsRouter.post('/product/:productId', authenticate, async (req, res) => {
+questionsRouter.post('/product/:productId', authenticate, writeLimiter(), async (req, res) => {
   const productId = parse(id, req.params.productId);
   const b = parse(z.object({ question: text(300, 10) }), req.body);
   if (!(await prisma.product.findFirst({ where: { id: productId, isActive: true }, select: { id: true } }))) throw notFound('Product not found');
