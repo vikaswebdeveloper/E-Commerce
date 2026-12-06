@@ -129,7 +129,7 @@ export default function Checkout() {
       name: BRAND.name,
       description: `Order ${order.id.slice(-8).toUpperCase()}`,
       prefill: { name: user?.name, email: user?.email },
-      theme: { color: '#4f46e5' },
+      theme: { color: '#7c3aed' },
       handler: (r: any) => verify(r, order.id),
       modal: {
         ondismiss: async () => {

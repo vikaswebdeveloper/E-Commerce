@@ -43,6 +43,8 @@ function HeroCarousel() {
           <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${n + 1} of ${SLIDES.length}`} aria-hidden={n !== i} className={`absolute inset-0 transition-opacity duration-700 ${n === i ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
             <Img src={photo(s.id)} alt={s.alt} loading={n === 0 ? 'eager' : 'lazy'} fetchPriority={n === 0 ? 'high' : undefined} className={`h-full w-full object-cover transition-transform duration-[7000ms] ease-out ${n === i ? 'scale-105' : 'scale-100'}`} />
             <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/55 to-transparent" />
+            <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-brand-500/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-32 right-10 h-80 w-80 rounded-full bg-accent-500/20 blur-3xl" />
             <div className="absolute inset-0 flex items-center">
               <div className="w-full px-6 pb-8 sm:px-12 sm:pb-0 lg:px-16">
                 <div className="max-w-xl">
@@ -50,7 +52,7 @@ function HeroCarousel() {
                   <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.1] !text-white sm:text-5xl">{s.title}</h1>
                   <p className="mt-3 max-w-md text-sm text-ink-300 sm:text-base">{s.text}</p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <Link to={s.to} tabIndex={n === i ? 0 : -1} className="btn btn-lg bg-[#ffffff] text-ink-900 shadow-lift hover:bg-[#eef2ff]">{s.cta} <Icon name="arrowRight" className="h-4 w-4" /></Link>
+                    <Link to={s.to} tabIndex={n === i ? 0 : -1} className="btn btn-lg bg-[#ffffff] text-ink-900 shadow-lift hover:bg-[#f5f3ff]">{s.cta} <Icon name="arrowRight" className="h-4 w-4" /></Link>
                     {n === 0 && <Link to="/products" tabIndex={n === i ? 0 : -1} className="btn btn-lg border border-white/40 text-white hover:bg-white/10">Browse all</Link>}
                   </div>
                 </div>
@@ -146,7 +148,7 @@ export default function Home() {
 
       {/* Promo banners */}
       <section className="grid gap-4 md:grid-cols-2" aria-label="Offers">
-        <Link to="/products?sort=discount" className="group relative flex min-h-[170px] items-center overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-7 text-white">
+        <Link to="/products?sort=discount" className="group relative flex min-h-[170px] items-center overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-accent-600 to-pink-600 p-7 text-white">
           <div className="relative z-10 max-w-[70%]">
             <span className="badge bg-white/20 text-white"><Icon name="gift" className="h-3.5 w-3.5" /> New customers</span>
             <h3 className="mt-3 font-display text-2xl font-extrabold !text-white">Extra 10% off your first order</h3>

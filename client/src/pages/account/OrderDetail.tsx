@@ -66,7 +66,7 @@ export default function OrderDetail() {
         });
       }
       new window.Razorpay({
-        key: payment.keyId, amount: payment.amount, currency: payment.currency, order_id: payment.razorpayOrderId, name: BRAND.name, theme: { color: '#4f46e5' },
+        key: payment.keyId, amount: payment.amount, currency: payment.currency, order_id: payment.razorpayOrderId, name: BRAND.name, theme: { color: '#7c3aed' },
         handler: async (r: any) => { try { await api.post('/api/payments/verify', r); toast('Payment successful'); reload(); } catch (e: any) { setErr(e.message); } },
       }).open();
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }

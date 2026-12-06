@@ -35,7 +35,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply bg-slate-50 text-slate-800 antialiased transition-colors duration-200; }
+  body { @apply bg-slate-50 text-slate-800 antialiased transition-colors duration-200; background-image: radial-gradient(60rem 28rem at 85% -8%, rgb(139 92 246 / 0.10), transparent 60%), radial-gradient(48rem 24rem at -5% 0%, rgb(217 70 239 / 0.07), transparent 55%); background-repeat: no-repeat; }
   h1, h2, h3, h4 { @apply font-display text-slate-900; }
   ::selection { @apply bg-brand-600/20; }
   :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-slate-50; }
@@ -46,8 +46,8 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100; }
-  .btn-primary { @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100; }
+  .btn-primary { @apply btn bg-gradient-to-r from-brand-600 to-accent-600 bg-[length:140%_100%] text-white shadow-sm shadow-brand-600/30 transition-[background-position,box-shadow,transform] hover:bg-right hover:shadow-glow; }
   /* In dark mode this becomes a light button with dark text (slate-900/slate-50 both flip). */
   .btn-dark { @apply btn bg-slate-900 text-slate-50 hover:bg-slate-700; }
   .btn-outline { @apply btn border border-slate-300 bg-surface text-slate-700 hover:border-slate-400 hover:bg-slate-50; }
@@ -57,12 +57,14 @@
   .btn-lg { @apply px-7 py-3.5 text-base; }
   .input { @apply w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:bg-slate-100; }
   .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
-  .card { @apply rounded-2xl border border-slate-200 bg-surface shadow-card; }
+  .card { @apply rounded-3xl border border-slate-200/80 bg-surface shadow-card; }
   .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
   .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
   .td { @apply px-4 py-3 text-sm; }
   .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
   .section-title { @apply text-xl font-bold tracking-tight sm:text-2xl; }
+  .gradient-text { @apply bg-gradient-to-r from-brand-600 to-accent-600 bg-clip-text text-transparent; }
+  .glass { @apply border border-white/20 bg-white/10 backdrop-blur-xl; }
   .skeleton { @apply relative overflow-hidden rounded-xl bg-slate-200/70; }
   .skeleton::after { content: ''; @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent; animation: shimmer 1.4s infinite; }
   /* Placeholder tint behind an <img> until its photo has loaded */
@@ -76,6 +78,7 @@
 .dark .bg-white { background-color: rgb(var(--surface)); }
 .dark .bg-white\/95 { background-color: rgb(var(--surface) / 0.95); }
 .dark .bg-white\/90 { background-color: rgb(var(--surface) / 0.9); }
+.dark .bg-white\/80 { background-color: rgb(var(--surface) / 0.8); }
 .dark .hover\:bg-white:hover { background-color: rgb(var(--surface)); }
 .dark .border-white { border-color: rgb(var(--surface)); }
 .dark .skeleton { background-color: rgb(var(--slate-200) / 0.6); }
@@ -86,8 +89,8 @@
 .dark .text-emerald-700, .dark .text-emerald-800, .dark .text-emerald-900 { color: rgb(110 231 183); }
 .dark .bg-blue-100 { background-color: rgb(59 130 246 / 0.18); }
 .dark .text-blue-800 { color: rgb(147 197 253); }
-.dark .bg-indigo-100 { background-color: rgb(99 102 241 / 0.2); }
-.dark .text-indigo-800 { color: rgb(165 180 252); }
+.dark .bg-violet-100 { background-color: rgb(139 92 246 / 0.2); }
+.dark .text-violet-800 { color: rgb(196 181 253); }
 .dark .bg-sky-100 { background-color: rgb(14 165 233 / 0.18); }
 .dark .text-sky-800 { color: rgb(125 211 252); }
 .dark .bg-amber-50, .dark .bg-amber-100 { background-color: rgb(245 158 11 / 0.16); }
@@ -99,10 +102,11 @@
 .dark .text-red-600, .dark .hover\:text-red-600:hover { color: rgb(248 113 113); }
 .dark .text-rose-600 { color: rgb(251 113 133); }
 .dark .border-red-200 { border-color: rgb(239 68 68 / 0.35); }
-.dark .bg-brand-50 { background-color: rgb(99 102 241 / 0.14); }
-.dark .bg-brand-100 { background-color: rgb(99 102 241 / 0.22); }
-.dark .text-brand-700, .dark .hover\:text-brand-700:hover { color: rgb(165 180 252); }
-.dark .text-brand-600 { color: rgb(129 140 248); }
+.dark .bg-brand-50 { background-color: rgb(139 92 246 / 0.14); }
+.dark .bg-brand-100 { background-color: rgb(139 92 246 / 0.22); }
+.dark .text-brand-700, .dark .hover\:text-brand-700:hover { color: rgb(196 181 253); }
+.dark .text-brand-600 { color: rgb(167 139 250); }
+.dark body { background-image: radial-gradient(60rem 28rem at 85% -8%, rgb(139 92 246 / 0.16), transparent 60%), radial-gradient(48rem 24rem at -5% 0%, rgb(217 70 239 / 0.09), transparent 55%); }
 
 /* Print: order invoices */
 @media print {

@@ -322,7 +322,7 @@ function Header({ searching, setSearching }: { searching: boolean; setSearching:
   }, []);
 
   return (
-    <header className={`sticky top-0 z-30 border-b bg-white/95 backdrop-blur transition-shadow ${scrolled ? 'border-slate-200 shadow-card' : 'border-transparent'}`}>
+    <header className={`sticky top-0 z-30 border-b bg-white/80 backdrop-blur-xl transition-shadow ${scrolled ? 'border-slate-200 shadow-card' : 'border-transparent'}`}>
       <div className="container-x relative h-16">
         <div
           inert={searching}
