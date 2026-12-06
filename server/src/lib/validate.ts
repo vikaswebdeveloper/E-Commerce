@@ -47,7 +47,7 @@ export const parseImages = (s: string): string[] => {
   }
 };
 
-/** Image URLs must be http(s) or our own /uploads path. Blocks javascript:, data: etc. */
+/** Image URLs must be http(s) or one of our own image paths (/uploads, /api/media). Blocks javascript:, data: etc. */
 export const imageUrl = z
   .string()
   .max(500)

@@ -27,6 +27,10 @@ export default defineConfig({
       B2_BUCKET: '',
       B2_REGION: '',
       B2_PUBLIC_URL: '',
+      // Never send real email or hit the real mail provider from tests.
+      SMTP_HOST: '',
+      RESEND_API_KEY: '',
+      MAIL_FROM: '',
       ALLOW_LAN_ORIGINS: '0',
       // Tests write (and sweep) uploads here, never in the real server/uploads folder.
       UPLOAD_DIR: path.join(os.tmpdir(), 'shop-test-uploads'),

@@ -5,6 +5,7 @@ import {
   DeleteObjectCommand,
   ListObjectsV2Command,
   ListObjectVersionsCommand,
+  GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -12,6 +13,11 @@ import { b2, b2Enabled, config } from '../config.js';
 import { AppError } from '../lib/errors.js';
 
 export const UPLOAD_DIR = config.uploadDir;
+/**
+ * The B2 bucket is PRIVATE (free tier: no public bucket needed). Images are stored under this same-origin path and
+ * the API streams them from B2 (see streamImage + the /api/media route), so the bucket is never exposed.
+ */
+export const MEDIA_PREFIX = '/api/media/';
 
 const CONTENT_TYPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } as const;
 const NAME_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp)$/;
@@ -50,7 +56,7 @@ export async function saveImage(buffer: Buffer, ext: keyof typeof CONTENT_TYPE):
       console.error('B2 upload failed', e);
       throw new AppError(502, 'Image storage is unavailable, please try again');
     }
-    return `${b2.publicBaseUrl}/products/${name}`;
+    return `${MEDIA_PREFIX}${name}`;
   }
 
   // Local disk is a development/test fallback only. Production hosts (e.g. Vercel) have no writable, persistent disk.
@@ -67,7 +73,12 @@ export function ownedImage(url: string): { kind: 'b2' | 'local'; name: string } 
     const name = url.slice('/uploads/'.length);
     return NAME_RE.test(name) ? { kind: 'local', name } : null;
   }
-  if (b2Enabled && url.startsWith(`${b2.publicBaseUrl}/products/`)) {
+  if (b2Enabled && url.startsWith(MEDIA_PREFIX)) {
+    const name = url.slice(MEDIA_PREFIX.length);
+    return NAME_RE.test(name) ? { kind: 'b2', name } : null;
+  }
+  // Older rows may still hold a direct bucket / CDN URL.
+  if (b2Enabled && b2.publicBaseUrl && url.startsWith(`${b2.publicBaseUrl}/products/`)) {
     const name = url.slice(`${b2.publicBaseUrl}/products/`.length);
     return NAME_RE.test(name) ? { kind: 'b2', name } : null;
   }
@@ -118,7 +129,7 @@ export async function listStoredImages(): Promise<{ url: string; name: string; l
       const r = await s3.send(new ListObjectsV2Command({ Bucket: b2.bucket, Prefix: 'products/', ContinuationToken: token }));
       for (const o of r.Contents ?? []) {
         const name = (o.Key ?? '').slice('products/'.length);
-        if (NAME_RE.test(name) && o.LastModified) out.push({ url: `${b2.publicBaseUrl}/products/${name}`, name, lastModified: o.LastModified });
+        if (NAME_RE.test(name) && o.LastModified) out.push({ url: `${MEDIA_PREFIX}${name}`, name, lastModified: o.LastModified });
       }
       token = r.IsTruncated ? r.NextContinuationToken : undefined;
     } while (token);
@@ -134,4 +145,18 @@ export async function listStoredImages(): Promise<{ url: string; name: string; l
     /* directory does not exist yet */
   }
   return out;
+}
+
+/** Opens one stored image for streaming to a browser (private bucket). Null when it does not exist or B2 is off. */
+export async function streamImage(name: string): Promise<{ body: NodeJS.ReadableStream; contentType: string; length?: number } | null> {
+  if (!s3 || !NAME_RE.test(name)) return null;
+  try {
+    const r = await s3.send(new GetObjectCommand({ Bucket: b2.bucket, Key: `products/${name}` }));
+    if (!r.Body) return null;
+    const ext = name.split('.').pop() as keyof typeof CONTENT_TYPE;
+    return { body: r.Body as NodeJS.ReadableStream, contentType: CONTENT_TYPE[ext], length: r.ContentLength };
+  } catch (e) {
+    if ((e as { name?: string }).name !== 'NoSuchKey') console.error('B2 read failed', (e as Error).message);
+    return null;
+  }
 }

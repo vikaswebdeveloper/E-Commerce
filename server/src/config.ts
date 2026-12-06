@@ -59,8 +59,15 @@ export const config = {
     keySecret: process.env.RAZORPAY_KEY_SECRET ?? '',
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? '',
   },
-  // Transactional email through Resend's HTTP API (no SDK needed). Without a key, mail is only logged.
+  // Transactional email. SMTP (e.g. Mailjet, Brevo, Gmail) is used when SMTP_HOST is set, otherwise Resend's HTTP API.
+  // With neither configured, mail is only logged.
   mail: {
+    smtp: {
+      host: process.env.SMTP_HOST ?? '',
+      port: num('SMTP_PORT', 587),
+      user: process.env.SMTP_USER ?? '',
+      pass: process.env.SMTP_PASSWORD ?? '',
+    },
     resendKey: process.env.RESEND_API_KEY ?? '',
     from: process.env.MAIL_FROM ?? '', // e.g. "Zivora <orders@yourdomain.com>"
     supportEmail: process.env.SUPPORT_EMAIL ?? '', // where the contact form delivers messages

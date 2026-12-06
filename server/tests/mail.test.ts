@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fetchMock = vi.fn();
+const { smtpSend, createTransport } = vi.hoisted(() => {
+  const smtpSend = vi.fn();
+  return { smtpSend, createTransport: vi.fn(() => ({ sendMail: smtpSend })) };
+});
+vi.mock('nodemailer', () => ({ default: { createTransport }, createTransport }));
 beforeEach(() => {
   vi.resetModules();
   fetchMock.mockReset();
+  smtpSend.mockReset();
+  createTransport.mockClear();
   vi.stubGlobal('fetch', fetchMock);
 });
 afterEach(() => {
@@ -57,6 +64,57 @@ describe('mailer (Resend)', () => {
     const { sendMail } = await import('../src/lib/mailer.js');
     expect(await sendMail('a@example.com', 's', 't')).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('mailer (SMTP)', () => {
+  const withSmtp = () => {
+    vi.stubEnv('SMTP_HOST', 'in-v3.mailjet.com');
+    vi.stubEnv('SMTP_PORT', '587');
+    vi.stubEnv('SMTP_USER', 'user');
+    vi.stubEnv('SMTP_PASSWORD', 'pass');
+    vi.stubEnv('MAIL_FROM', 'Zivora <orders@example.com>');
+  };
+
+  it('sends plain text over SMTP with STARTTLS required, and never calls Resend', async () => {
+    withSmtp();
+    smtpSend.mockResolvedValue({});
+    const { sendMail } = await import('../src/lib/mailer.js');
+    expect(await sendMail('buyer@example.com', 'Hello', '<b>hi</b>', { replyTo: 'r@example.com' })).toBe(true);
+    expect(createTransport).toHaveBeenCalledWith(expect.objectContaining({ host: 'in-v3.mailjet.com', port: 587, secure: false, requireTLS: true, auth: { user: 'user', pass: 'pass' } }));
+    expect(smtpSend).toHaveBeenCalledWith({ from: 'Zivora <orders@example.com>', to: 'buyer@example.com', subject: 'Hello', text: '<b>hi</b>', replyTo: 'r@example.com' });
+    expect(smtpSend.mock.calls[0][0]).not.toHaveProperty('html');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('uses implicit TLS on port 465', async () => {
+    withSmtp();
+    vi.stubEnv('SMTP_PORT', '465');
+    smtpSend.mockResolvedValue({});
+    await (await import('../src/lib/mailer.js')).sendMail('a@example.com', 's', 't');
+    expect(createTransport).toHaveBeenCalledWith(expect.objectContaining({ port: 465, secure: true }));
+  });
+
+  it('strips CR/LF from to / subject / reply-to', async () => {
+    withSmtp();
+    smtpSend.mockResolvedValue({});
+    await (await import('../src/lib/mailer.js')).sendMail('a@example.com\r\nBcc: evil@example.com', 'S\r\nBcc: evil@example.com', 'x', { replyTo: 'r@example.com\nBcc: evil@example.com' });
+    const m = smtpSend.mock.calls[0][0];
+    expect(m.to + m.subject + m.replyTo).not.toMatch(/[\r\n]/);
+  });
+
+  it('never throws and reports failure when the SMTP server rejects', async () => {
+    withSmtp();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    smtpSend.mockRejectedValue(new Error('535 authentication failed'));
+    expect(await (await import('../src/lib/mailer.js')).sendMail('a@example.com', 's', 't')).toBe(false);
+  });
+
+  it('needs MAIL_FROM: without it nothing is sent', async () => {
+    withSmtp();
+    vi.stubEnv('MAIL_FROM', '');
+    expect(await (await import('../src/lib/mailer.js')).sendMail('a@example.com', 's', 't')).toBe(false);
+    expect(smtpSend).not.toHaveBeenCalled();
   });
 });
 

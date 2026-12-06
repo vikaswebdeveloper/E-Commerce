@@ -17,6 +17,7 @@ import { cronRouter } from './routes/cron.js';
 import { mockPayments } from './config.js';
 import { isAllowedOrigin } from './lib/origin.js';
 import { UPLOAD_DIR } from './services/storage.js';
+import { mediaHandler } from './routes/media.js';
 
 export function createApp() {
   const app = express();
@@ -36,6 +37,8 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(originGuard);
+  // Product images (private B2 bucket, streamed). Mounted before the rate limiter: one page view loads many images.
+  app.get('/api/media/:name', mediaHandler);
   app.use('/api', globalLimiter());
 
   app.use(
