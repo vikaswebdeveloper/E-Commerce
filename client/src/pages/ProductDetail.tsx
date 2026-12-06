@@ -85,12 +85,15 @@ export default function ProductDetail() {
   const { data, loading, error } = useAsync(() => api.get(`/api/products/${slug}`), [slug]);
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [sel, setSel] = useState<Record<string, string>>({});
   const p = data?.product;
   const recent = useRecent(p?.id);
 
   useEffect(() => {
     setQty(1);
     if (!p) return;
+    // Start on the first option combination that is in stock.
+    setSel(p.variants?.find((v: any) => v.stock > 0)?.attrs ?? {});
     document.title = pageTitle(p.name);
     pushRecent({ id: p.id, slug: p.slug, name: p.name, price: p.price, mrp: p.mrp, image: p.images?.[0] ?? null, brand: p.brand });
     return () => { document.title = BRAND.title; };
@@ -106,13 +109,23 @@ export default function ProductDetail() {
   }
   if (error || !p) return <Empty icon="search" title="Product not found" hint="It may have been removed or the link is wrong." action={<Link to="/products" className="btn-primary">Browse products</Link>} />;
 
-  const off = discountPct(p.price, p.mrp);
-  const max = Math.min(p.stock, 10);
+  const options: { name: string; values: string[] }[] = p.options ?? [];
+  const variants: any[] = p.variants ?? [];
+  const chosen = options.length ? variants.find((v) => options.every((o) => v.attrs?.[o.name] === sel[o.name])) : null;
+  const needsChoice = options.length > 0 && !chosen;
+  // What the shopper is looking at: the chosen variant, or the product's summary (lowest price, total stock).
+  const eff = { price: chosen?.price ?? p.price, mrp: chosen?.mrp ?? p.mrp, stock: chosen ? chosen.stock : p.stock };
+  /** A value is unavailable when no in-stock variant has it together with the other selected options. */
+  const valueAvailable = (opt: string, val: string) =>
+    variants.some((v) => v.stock > 0 && v.attrs?.[opt] === val && options.every((o) => o.name === opt || !sel[o.name] || v.attrs?.[o.name] === sel[o.name]));
+  const off = discountPct(eff.price, eff.mrp);
+  const max = Math.min(eff.stock, 10);
   const wished = wishlist.has(p.id);
 
   const add = async (buyNow = false) => {
+    if (needsChoice) { toast('Please choose an option first', 'err'); return; }
     setBusy(true);
-    const ok = await addToCart(p.id, qty, { openDrawer: !buyNow });
+    const ok = await addToCart(p.id, qty, { openDrawer: !buyNow, variantId: chosen?.id ?? null });
     setBusy(false);
     if (ok && buyNow) nav('/checkout');
   };
@@ -145,8 +158,8 @@ export default function ProductDetail() {
             </a>
 
             <div className="mt-5 rounded-2xl bg-slate-100/70 p-4">
-              <Price price={p.price} mrp={p.mrp} size="lg" />
-              <p className="mt-1 text-xs text-slate-500">Inclusive of all taxes{off > 0 ? ` · You save ${money(p.mrp - p.price)}` : ''}</p>
+              {needsChoice && <span className="mr-1 text-sm font-medium text-slate-500">From</span>}<Price price={eff.price} mrp={eff.mrp} size="lg" />
+              <p className="mt-1 text-xs text-slate-500">Inclusive of all taxes{off > 0 ? ` · You save ${money(eff.mrp - eff.price)}` : ''}</p>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2" aria-label="Available offers">
@@ -155,13 +168,30 @@ export default function ProductDetail() {
               ))}
             </div>
 
+            {options.map((o) => (
+              <fieldset key={o.name} className="mt-5">
+                <legend className="mb-2 text-sm font-semibold text-slate-800">{o.name}: <span className="font-normal text-slate-500">{sel[o.name] ?? 'Choose'}</span></legend>
+                <div className="flex flex-wrap gap-2">
+                  {o.values.map((val) => {
+                    const on = sel[o.name] === val;
+                    const ok = valueAvailable(o.name, val);
+                    return (
+                      <button key={val} type="button" aria-pressed={on} onClick={() => setSel({ ...sel, [o.name]: val })} className={`min-w-[3rem] rounded-xl border-2 px-3.5 py-2 text-sm font-semibold transition ${on ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-700 hover:border-slate-400'} ${ok ? '' : 'text-slate-400 line-through'}`}>
+                        {val}{!ok && <span className="sr-only"> (out of stock)</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+
             <div className="mt-5 text-sm font-semibold">
-              {p.stock === 0 ? <span className="inline-flex items-center gap-1.5 text-red-600"><Icon name="alert" className="h-4 w-4" /> Out of stock</span>
-                : p.stock <= 5 ? <span className="inline-flex items-center gap-1.5 text-amber-700"><Icon name="clock" className="h-4 w-4" /> Hurry, only {p.stock} left!</span>
+              {needsChoice ? <span className="text-slate-500">Select an available combination</span> : eff.stock === 0 ? <span className="inline-flex items-center gap-1.5 text-red-600"><Icon name="alert" className="h-4 w-4" /> Out of stock</span>
+                : eff.stock <= 5 ? <span className="inline-flex items-center gap-1.5 text-amber-700"><Icon name="clock" className="h-4 w-4" /> Hurry, only {eff.stock} left!</span>
                 : <span className="inline-flex items-center gap-1.5 text-emerald-700"><Icon name="checkCircle" className="h-4 w-4" /> In stock</span>}
             </div>
 
-            {p.stock > 0 && (
+            {eff.stock > 0 && !needsChoice && (
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <div className="inline-flex items-center rounded-xl border border-slate-300">
                   <button className="px-3.5 py-3 disabled:opacity-40" disabled={qty <= 1} onClick={() => setQty(qty - 1)} aria-label="Decrease quantity"><Icon name="minus" className="h-4 w-4" /></button>
@@ -172,9 +202,9 @@ export default function ProductDetail() {
               </div>
             )}
             <div className="mt-3 flex gap-3">
-              {p.stock > 0 && <button className="btn-dark btn-lg flex-1" disabled={busy} onClick={() => add(true)}>Buy now</button>}
-              <button className={`btn-outline btn-lg ${p.stock === 0 ? 'flex-1' : '!px-4'}`} aria-pressed={wished} onClick={() => toggleWish(p.id)} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}>
-                <Icon name="heart" className={`h-5 w-5 ${wished ? 'fill-rose-500 stroke-rose-500' : ''}`} />{p.stock === 0 && <span>{wished ? 'Saved' : 'Save for later'}</span>}
+              {eff.stock > 0 && !needsChoice && <button className="btn-dark btn-lg flex-1" disabled={busy} onClick={() => add(true)}>Buy now</button>}
+              <button className={`btn-outline btn-lg ${eff.stock === 0 || needsChoice ? 'flex-1' : '!px-4'}`} aria-pressed={wished} onClick={() => toggleWish(p.id)} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}>
+                <Icon name="heart" className={`h-5 w-5 ${wished ? 'fill-rose-500 stroke-rose-500' : ''}`} />{(eff.stock === 0 || needsChoice) && <span>{wished ? 'Saved' : 'Save for later'}</span>}
               </button>
               <button className="btn-outline btn-lg !px-4" aria-pressed={cmp.has(p.id)} onClick={() => { if (!cmp.toggle({ id: p.id, name: p.name, image: p.images?.[0] ?? null })) toast(`You can compare up to ${MAX_COMPARE} products`); }} aria-label={cmp.has(p.id) ? 'Remove from compare' : 'Add to compare'}><Icon name="compare" className={`h-5 w-5 ${cmp.has(p.id) ? 'text-brand-600' : ''}`} /></button>
               <button className="btn-outline btn-lg !px-4" onClick={share} aria-label="Share this product"><Icon name="share" className="h-5 w-5" /></button>

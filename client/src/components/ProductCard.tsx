@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/app';
 import { discountPct, FREE_SHIPPING } from '../lib/format';
 import { Icon } from './icons';
@@ -12,6 +12,7 @@ export default function ProductCard({ p, layout = 'grid', className = '' }: { p:
   const { wishlist, toggleWish, addToCart } = useApp();
   const cmp = useCompare();
   const comparing = cmp.has(p.id);
+  const nav = useNavigate();
   const [adding, setAdding] = useState(false);
   const off = discountPct(p.price, p.mrp);
   const wished = wishlist.has(p.id);
@@ -19,7 +20,9 @@ export default function ProductCard({ p, layout = 'grid', className = '' }: { p:
   const second = p.images?.[1];
   const list = layout === 'list';
 
+  const hasOptions = (p.options?.length ?? 0) > 0;
   const add = async () => {
+    if (hasOptions) return nav(`/products/${p.slug}`); // sizes / colours are chosen on the product page
     setAdding(true);
     await addToCart(p.id, 1);
     setAdding(false);
@@ -82,7 +85,7 @@ export default function ProductCard({ p, layout = 'grid', className = '' }: { p:
       {p.price >= FREE_SHIPPING && <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><Icon name="truck" className="h-3.5 w-3.5" /> Free delivery</div>}
       <div className={`mt-auto pt-3 ${list ? 'max-w-xs' : ''}`}>
         <button className="btn-outline btn-sm w-full !py-2 transition group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-brand-600 group-hover:to-accent-600 group-hover:text-white" disabled={soldOut || adding} onClick={add}>
-          <Icon name="bag" className="h-4 w-4" /> {soldOut ? 'Unavailable' : adding ? 'Adding…' : 'Add to cart'}
+          <Icon name="bag" className="h-4 w-4" /> {soldOut ? 'Unavailable' : adding ? 'Adding…' : hasOptions ? 'Choose options' : 'Add to cart'}
         </button>
       </div>
     </div>

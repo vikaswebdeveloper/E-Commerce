@@ -4,7 +4,7 @@ import { useApp } from '../../context/app';
 import { api } from '../../lib/api';
 import { money, toPaise, toRupees } from '../../lib/format';
 
-const blank = { name: '', description: '', price: '', mrp: '', stock: '0', brand: '', categoryId: '', images: [] as string[], highlights: '', isActive: true, isFeatured: false };
+const blank = { name: '', description: '', price: '', mrp: '', stock: '0', brand: '', categoryId: '', images: [] as string[], highlights: '', isActive: true, isFeatured: false, options: [] as { name: string; values: string }[], variants: [] as any[] };
 
 export default function AdminProducts() {
   const { toast } = useApp();
@@ -44,7 +44,7 @@ export default function AdminProducts() {
                   <td className="td">{money(p.price)} <span className="text-xs text-slate-400 line-through">{money(p.mrp)}</span></td>
                   <td className={`td font-medium ${p.stock <= 5 ? 'text-amber-700' : ''}`}>{p.stock}</td>
                   <td className="td"><span className={`badge ${p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>{p.isActive ? 'Active' : 'Inactive'}</span></td>
-                  <td className="td whitespace-nowrap text-right"><button className="btn-outline btn-sm mr-2" onClick={() => setEditing({ ...p, price: toRupees(p.price), mrp: toRupees(p.mrp), stock: String(p.stock), brand: p.brand ?? '', highlights: (p.highlights ?? []).join('\n') })}>Edit</button><button className="btn-outline btn-sm text-red-600" onClick={() => del(p)}>Delete</button></td>
+                  <td className="td whitespace-nowrap text-right"><button className="btn-outline btn-sm mr-2" onClick={() => setEditing({ ...p, price: toRupees(p.price), mrp: toRupees(p.mrp), stock: String(p.stock), brand: p.brand ?? '', highlights: (p.highlights ?? []).join('\n'), options: (p.options ?? []).map((o: any) => ({ name: o.name, values: o.values.join(', ') })), variants: (p.variants ?? []).map((v: any) => ({ id: v.id, attrs: v.attrs, price: toRupees(v.price), mrp: toRupees(v.mrp), stock: String(v.stock), isActive: v.isActive })) })}>Edit</button><button className="btn-outline btn-sm text-red-600" onClick={() => del(p)}>Delete</button></td>
                 </tr>
               ))}
               {list.data.items.length === 0 && <tr><td className="td text-center text-slate-400" colSpan={6}>No products found</td></tr>}
@@ -86,10 +86,30 @@ function ProductForm({ initial, cats, onClose, onSaved }: { initial: any; cats: 
   };
   const close = () => { discard(f.images.filter((u: string) => fresh.current.has(u))); onClose(); };
 
+  const hasOptions = f.options.length > 0;
+  const parsedOptions = f.options.map((o: any) => ({ name: o.name.trim(), values: [...new Set(String(o.values).split(',').map((v) => v.trim()).filter(Boolean))] }));
+  const setOption = (i: number, patch: any) => setF({ ...f, options: f.options.map((o: any, n: number) => (n === i ? { ...o, ...patch } : o)) });
+  const labelOf = (attrs: Record<string, string>) => parsedOptions.map((o: any) => attrs[o.name]).join(' / ');
+
+  /** Builds one variant per combination of option values, keeping price / stock already entered for combinations that still exist. */
+  const generate = () => {
+    if (parsedOptions.some((o: any) => !o.name || o.values.length === 0)) return setErr('Give every option a name and at least one value');
+    setErr('');
+    let combos: Record<string, string>[] = [{}];
+    for (const o of parsedOptions) combos = combos.flatMap((c) => o.values.map((v: string) => ({ ...c, [o.name]: v })));
+    if (combos.length > 60) return setErr('That makes more than 60 variants. Use fewer values.');
+    const old = new Map<string, any>(f.variants.map((v: any) => [labelOf(v.attrs), v]));
+    set('variants', combos.map((attrs) => old.get(labelOf(attrs)) ? { ...old.get(labelOf(attrs)), attrs } : { attrs, price: f.price || '', mrp: f.mrp || '', stock: '0', isActive: true }));
+  };
+  const setVariant = (i: number, patch: any) => set('variants', f.variants.map((v: any, n: number) => (n === i ? { ...v, ...patch } : v)));
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr('');
-    const body = { name: f.name, description: f.description, price: toPaise(f.price), mrp: toPaise(f.mrp || f.price), stock: Number(f.stock), brand: f.brand || undefined, categoryId: f.categoryId, images: f.images, highlights: String(f.highlights ?? '').split('\n').map((s: string) => s.trim()).filter(Boolean).slice(0, 10), isActive: f.isActive, isFeatured: f.isFeatured };
+    if (hasOptions && f.variants.length === 0) { setBusy(false); return setErr('Click "Generate variants" and set a price and stock for each'); }
+    const vs = hasOptions ? f.variants.map((v: any) => ({ id: v.id, attrs: v.attrs, price: toPaise(v.price), mrp: toPaise(v.mrp || v.price), stock: Number(v.stock), isActive: v.isActive })) : [];
+    const lowest = vs.length ? vs.reduce((a: any, b: any) => (b.price < a.price ? b : a)) : null;
+    const body = { options: hasOptions ? parsedOptions : [], variants: vs, name: f.name, description: f.description, price: lowest ? lowest.price : toPaise(f.price), mrp: lowest ? lowest.mrp : toPaise(f.mrp || f.price), stock: lowest ? vs.reduce((n: number, v: any) => n + v.stock, 0) : Number(f.stock), brand: f.brand || undefined, categoryId: f.categoryId, images: f.images, highlights: String(f.highlights ?? '').split('\n').map((s: string) => s.trim()).filter(Boolean).slice(0, 10), isActive: f.isActive, isFeatured: f.isFeatured };
     try {
       if (f.id) await api.put(`/api/admin/products/${f.id}`, body); else await api.post('/api/admin/products', body);
       toast(f.id ? 'Product updated' : 'Product created');
@@ -103,9 +123,48 @@ function ProductForm({ initial, cats, onClose, onSaved }: { initial: any; cats: 
         <div className="sm:col-span-2"><label className="label">Name</label><input className="input" required minLength={2} maxLength={150} value={f.name} onChange={(e) => set('name', e.target.value)} /></div>
         <div className="sm:col-span-2"><label className="label">Description</label><textarea className="input" rows={3} required maxLength={5000} value={f.description} onChange={(e) => set('description', e.target.value)} /></div>
         <div className="sm:col-span-2"><label className="label">Highlights <span className="font-normal text-slate-400">(one per line, shown as bullet points)</span></label><textarea className="input" rows={4} maxLength={1600} placeholder={'Fast charging\n1-year warranty'} value={f.highlights ?? ''} onChange={(e) => set('highlights', e.target.value)} /></div>
-        <div><label className="label">Selling price (₹)</label><input className="input" type="number" min="0.01" step="0.01" required value={f.price} onChange={(e) => set('price', e.target.value)} /></div>
-        <div><label className="label">MRP (₹)</label><input className="input" type="number" min="0.01" step="0.01" value={f.mrp} onChange={(e) => set('mrp', e.target.value)} placeholder="Same as price" /></div>
-        <div><label className="label">Stock</label><input className="input" type="number" min="0" step="1" required value={f.stock} onChange={(e) => set('stock', e.target.value)} /></div>
+        <div><label className="label">Selling price (₹)</label><input className="input" type="number" min="0.01" step="0.01" required={!hasOptions} disabled={hasOptions} value={f.price} onChange={(e) => set('price', e.target.value)} /></div>
+        <div><label className="label">MRP (₹)</label><input className="input" type="number" min="0.01" step="0.01" disabled={hasOptions} value={f.mrp} onChange={(e) => set('mrp', e.target.value)} placeholder="Same as price" /></div>
+        <div><label className="label">Stock</label><input className="input" type="number" min="0" step="1" required={!hasOptions} disabled={hasOptions} value={f.stock} onChange={(e) => set('stock', e.target.value)} /></div>
+        <div className="sm:col-span-2 rounded-2xl border border-slate-200 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><div className="font-semibold">Options &amp; variants</div><p className="text-xs text-slate-500">For products sold in sizes, colours, etc. Each combination gets its own price and stock{hasOptions ? '; the fields above are then worked out from the variants.' : '.'}</p></div>
+            {!hasOptions ? <button type="button" className="btn-outline btn-sm" onClick={() => set('options', [{ name: 'Size', values: '' }])}>Add options</button> : <button type="button" className="btn-outline btn-sm text-red-600" onClick={() => setF({ ...f, options: [], variants: [] })}>Remove options</button>}
+          </div>
+          {hasOptions && (
+            <div className="mt-3 space-y-3">
+              {f.options.map((o: any, i: number) => (
+                <div key={i} className="grid gap-2 sm:grid-cols-[160px_1fr_auto]">
+                  <input aria-label="Option name" className="input" placeholder="Name, e.g. Size" maxLength={30} value={o.name} onChange={(e) => setOption(i, { name: e.target.value })} />
+                  <input aria-label="Option values" className="input" placeholder="Values, comma separated: S, M, L" value={o.values} onChange={(e) => setOption(i, { values: e.target.value })} />
+                  <button type="button" className="btn-ghost btn-sm" onClick={() => setF({ ...f, options: f.options.filter((_: any, n: number) => n !== i), variants: [] })} aria-label="Remove this option">Remove</button>
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2">
+                {f.options.length < 3 && <button type="button" className="btn-outline btn-sm" onClick={() => set('options', [...f.options, { name: '', values: '' }])}>Add another option</button>}
+                <button type="button" className="btn-primary btn-sm" onClick={generate}>Generate variants</button>
+              </div>
+              {f.variants.length > 0 && (
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full min-w-[520px] text-sm">
+                    <thead><tr><th scope="col" className="th">Variant</th><th scope="col" className="th">Price (₹)</th><th scope="col" className="th">MRP (₹)</th><th scope="col" className="th">Stock</th><th scope="col" className="th">Active</th></tr></thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {f.variants.map((v: any, i: number) => (
+                        <tr key={labelOf(v.attrs) + i}>
+                          <td className="td font-medium">{labelOf(v.attrs)}</td>
+                          <td className="td"><input aria-label={`Price for ${labelOf(v.attrs)}`} className="input !py-1.5" type="number" min="0.01" step="0.01" required value={v.price} onChange={(e) => setVariant(i, { price: e.target.value })} /></td>
+                          <td className="td"><input aria-label={`MRP for ${labelOf(v.attrs)}`} className="input !py-1.5" type="number" min="0.01" step="0.01" value={v.mrp} onChange={(e) => setVariant(i, { mrp: e.target.value })} /></td>
+                          <td className="td"><input aria-label={`Stock for ${labelOf(v.attrs)}`} className="input !py-1.5" type="number" min="0" step="1" required value={v.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} /></td>
+                          <td className="td"><input aria-label={`${labelOf(v.attrs)} active`} type="checkbox" checked={v.isActive} onChange={(e) => setVariant(i, { isActive: e.target.checked })} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
         <div><label className="label">Brand</label><input className="input" maxLength={60} value={f.brand} onChange={(e) => set('brand', e.target.value)} /></div>
         <div><label className="label">Category</label><select className="input" required value={f.categoryId} onChange={(e) => set('categoryId', e.target.value)}><option value="" disabled>Select…</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
         <div className="flex items-end gap-5 pb-2 text-sm">

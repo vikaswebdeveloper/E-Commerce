@@ -12,12 +12,14 @@ const RETURN_WINDOW_DAYS = 7;
 
 const RETURN_STYLE: Record<string, string> = { REQUESTED: 'bg-amber-100 text-amber-800', APPROVED: 'bg-blue-100 text-blue-800', REJECTED: 'bg-slate-200 text-slate-700', REFUNDED: 'bg-emerald-100 text-emerald-800' };
 
-export default function OrderDetail() {
+/** `guestOrder`: rendered by the public tracking page for orders placed without an account (read-only, no account actions). */
+export default function OrderDetail({ guestOrder, placed }: { guestOrder?: any; placed?: boolean } = {}) {
   const { id } = useParams();
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const { toast, setCart, setCartOpen } = useApp();
-  const { data, loading, error, reload } = useAsync(() => api.get(`/api/orders/${id}`), [id]);
+  const guest = !!guestOrder;
+  const { data, loading, error, reload } = useAsync(() => (guestOrder ? Promise.resolve({ order: guestOrder }) : api.get(`/api/orders/${id}`)), [id, guestOrder?.id]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [returning, setReturning] = useState(false);
@@ -89,9 +91,9 @@ export default function OrderDetail() {
 
   return (
     <div className="space-y-6">
-      <div className="no-print"><BackLink to="/account/orders">All orders</BackLink></div>
+      {!guest && <div className="no-print"><BackLink to="/account/orders">All orders</BackLink></div>}
 
-      {sp.get('placed') && (
+      {(placed || sp.get('placed')) && (
         <div className="no-print flex items-start gap-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white shadow-lift animate-fade-up">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/20"><Icon name="checkCircle" className="h-6 w-6" /></span>
           <div><div className="font-display text-lg font-bold">Thank you! Your order has been placed.</div><p className="mt-0.5 text-sm text-emerald-50">We've emailed you a confirmation and will let you know when it ships.</p></div>
@@ -107,7 +109,7 @@ export default function OrderDetail() {
         <div className="no-print flex flex-wrap items-center gap-2">
           <StatusBadge status={o.status} />
           <button className="btn-outline btn-sm" onClick={() => window.print()}><Icon name="print" className="h-4 w-4" /> Invoice</button>
-          <button className="btn-outline btn-sm" disabled={busy} onClick={buyAgain}><Icon name="refresh" className="h-4 w-4" /> Buy again</button>
+          {!guest && <button className="btn-outline btn-sm" disabled={busy} onClick={buyAgain}><Icon name="refresh" className="h-4 w-4" /> Buy again</button>}
         </div>
       </div>
 
@@ -150,7 +152,7 @@ export default function OrderDetail() {
           {o.items.map((i: any) => (
             <div key={i.id} className="flex items-center gap-4 p-4 sm:p-5">
               <Img src={i.image ?? undefined} alt={i.name} className="h-20 w-20 rounded-xl object-cover" />
-              <div className="min-w-0 flex-1"><Link to={`/products/${i.productId}`} className="line-clamp-2 font-semibold hover:text-brand-700">{i.name}</Link><div className="mt-0.5 text-sm text-slate-500">{money(i.price)} × {i.quantity}</div></div>
+              <div className="min-w-0 flex-1"><Link to={`/products/${i.productId}`} className="line-clamp-2 font-semibold hover:text-brand-700">{i.name}</Link><div className="mt-0.5 text-sm text-slate-500">{i.variantLabel && <span className="mr-2 badge bg-slate-100 text-slate-700">{i.variantLabel}</span>}{money(i.price)} × {i.quantity}</div></div>
               <div className="font-display font-bold">{money(i.price * i.quantity)}</div>
             </div>
           ))}
@@ -172,9 +174,9 @@ export default function OrderDetail() {
           </div>
           <div className="no-print space-y-2">
             <ErrorBox msg={err} />
-            {o.status === 'PENDING_PAYMENT' && <button className="btn-primary btn-lg w-full" disabled={busy} onClick={payNow}><Icon name="lock" className="h-4 w-4" /> Complete payment · {money(o.total)}</button>}
-            {canReturn && <button className="btn-outline w-full" onClick={() => setReturning(true)}><Icon name="refresh" className="h-4 w-4" /> Return items</button>}
-            {cancellable && <button className="btn-outline w-full text-red-600" disabled={busy} onClick={cancel}>Cancel order</button>}
+            {!guest && o.status === 'PENDING_PAYMENT' && <button className="btn-primary btn-lg w-full" disabled={busy} onClick={payNow}><Icon name="lock" className="h-4 w-4" /> Complete payment · {money(o.total)}</button>}
+            {!guest && canReturn && <button className="btn-outline w-full" onClick={() => setReturning(true)}><Icon name="refresh" className="h-4 w-4" /> Return items</button>}
+            {!guest && cancellable && <button className="btn-outline w-full text-red-600" disabled={busy} onClick={cancel}>Cancel order</button>}
             <button className="btn-ghost w-full" onClick={() => nav('/contact')}><Icon name="headset" className="h-4 w-4" /> Need help with this order?</button>
           </div>
         </div>

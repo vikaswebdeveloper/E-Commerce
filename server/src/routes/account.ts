@@ -223,9 +223,18 @@ reviewRouter.delete('/product/:productId', authenticate, async (req, res) => {
 accountRouter.use('/reviews', reviewRouter);
 
 /* ------------------------------ Coupons ----------------------------- */
-accountRouter.post('/coupons/validate', authenticate, couponLimiter(), async (req, res) => {
-  const b = parse(z.object({ code: z.string().trim().toUpperCase().min(1).max(30) }), req.body);
-  const cart = await loadCart(req.user!.id);
+accountRouter.post('/coupons/validate', optionalAuth, couponLimiter(), async (req, res) => {
+  const b = parse(
+    z.object({
+      code: z.string().trim().toUpperCase().min(1).max(30),
+      // Guests have no server-side cart, so they send the lines to price.
+      items: z.array(z.object({ productId: id, variantId: variantParam, quantity: z.number().int().min(1).max(20) })).max(20).optional(),
+    }),
+    req.body,
+  );
+  const cart = req.user
+    ? await loadCart(req.user.id)
+    : await resolveLines((b.items ?? []).map((i) => ({ productId: i.productId, variantId: i.variantId ?? null, quantity: i.quantity })));
   const coupon = await prisma.coupon.findUnique({ where: { code: b.code } });
   const discount = computeDiscount(coupon, cart.subtotal);
   res.json({ code: b.code, discount, shipping: computeShipping(cart.subtotal - discount), total: cart.subtotal - discount + computeShipping(cart.subtotal - discount) });

@@ -171,6 +171,35 @@ async function main() {
   }
 
   // Remove demo products from earlier seeds (placeholder photos) that are no longer in the catalogue.
+  // Demo size / colour variants (created once; later runs only re-sync the product's price and stock summary).
+  const DEMO_OPTIONS: Record<string, { name: string; values: string[] }[]> = {
+    'slim-fit-denim-jeans': [{ name: 'Size', values: ['28', '30', '32', '34', '36'] }],
+    'everyday-running-shoes': [{ name: 'Size', values: ['UK 7', 'UK 8', 'UK 9', 'UK 10'] }, { name: 'Colour', values: ['Black', 'Blue'] }],
+    'printed-summer-dress': [{ name: 'Size', values: ['S', 'M', 'L'] }],
+    'biker-leather-jacket': [{ name: 'Size', values: ['M', 'L', 'XL'] }, { name: 'Colour', values: ['Black', 'Brown'] }],
+  };
+  for (const [slug, options] of Object.entries(DEMO_OPTIONS)) {
+    const p = await prisma.product.findUnique({ where: { slug }, include: { variants: true } });
+    if (!p) continue;
+    if (p.variants.length === 0) {
+      let combos: Record<string, string>[] = [{}];
+      for (const o of options) combos = combos.flatMap((c) => o.values.map((v) => ({ ...c, [o.name]: v })));
+      let i = 0;
+      for (const attrs of combos) {
+        await prisma.productVariant.create({
+          data: { productId: p.id, label: options.map((o) => attrs[o.name]).join(' / '), attrs: JSON.stringify(attrs), price: p.price, mrp: p.mrp, stock: i % 5 === 4 ? 0 : 8 + (i % 4) * 3, sortOrder: i },
+        });
+        i++;
+      }
+    }
+    const vs = await prisma.productVariant.findMany({ where: { productId: p.id, isActive: true } });
+    const base = vs.reduce((a, b) => (b.price < a.price ? b : a));
+    await prisma.product.update({
+      where: { id: p.id },
+      data: { options: JSON.stringify(options), price: base.price, mrp: base.mrp, stock: vs.reduce((n, v) => n + v.stock, 0), discountPct: base.mrp > base.price ? Math.round(((base.mrp - base.price) / base.mrp) * 100) : 0 },
+    });
+  }
+
   const old = await prisma.product.findMany({ where: { images: { contains: 'picsum.photos' }, slug: { notIn: [...keep] } }, select: { id: true, _count: { select: { orderItems: true } } } });
   for (const o of old) {
     if (o._count.orderItems > 0) await prisma.product.update({ where: { id: o.id }, data: { isActive: false } });

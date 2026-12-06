@@ -6,6 +6,7 @@ import { CartSkeleton, ErrorBox, Img, Notice, Skeleton, useAsync } from '../comp
 import { useApp } from '../context/app';
 import { ApiError, api } from '../lib/api';
 import { BRAND, pageTitle } from '../lib/brand';
+import { writeGuestCart } from '../lib/guestCart';
 import { FREE_SHIPPING, money, SHIPPING_FEE } from '../lib/format';
 
 declare global {
@@ -48,9 +49,12 @@ function Stepper({ step, onGo }: { step: number; onGo: (n: number) => void }) {
 }
 
 export default function Checkout() {
-  const { cart, cartLoading, user, refreshCart, toast } = useApp();
+  const { cart, cartLoading, user, refreshCart, setCart, toast } = useApp();
+  const quoteReset = async () => setCart({ items: [], subtotal: 0, count: 0 });
   const nav = useNavigate();
-  const addrs = useAsync(() => api.get('/api/addresses'), []);
+  const guest = !user;
+  const addrs = useAsync(() => (user ? api.get('/api/addresses') : Promise.resolve({ addresses: [] })), [user?.id]);
+  const [guestAddr, setGuestAddr] = useState<any>(null);
   const [step, setStep] = useState(1);
   const [addressId, setAddressId] = useState('');
   const [adding, setAdding] = useState(false);
@@ -75,7 +79,9 @@ export default function Checkout() {
   if (cartLoading) return <div><Skeleton className="mb-8 h-9 w-48" /><CartSkeleton /></div>;
   if (cart.items.length === 0 && !busy) return <Navigate to="/cart" replace />;
 
-  const address = addrs.data?.addresses.find((a: any) => a.id === addressId);
+  const address = guest ? guestAddr : addrs.data?.addresses.find((a: any) => a.id === addressId);
+  const guestCodTooBig = guest && cart.subtotal > 500_000;
+  const lines = cart.items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity }));
   const discount = applied?.discount ?? 0;
   const after = cart.subtotal - discount;
   const shipping = after >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
@@ -84,7 +90,7 @@ export default function Checkout() {
   const applyCoupon = async () => {
     setCouponErr('');
     try {
-      const r = await api.post('/api/coupons/validate', { code });
+      const r = await api.post('/api/coupons/validate', guest ? { code, items: lines } : { code });
       setApplied({ code: r.code, discount: r.discount });
       toast(`Coupon ${r.code} applied`);
     } catch (e: any) {
@@ -93,11 +99,17 @@ export default function Checkout() {
     }
   };
 
+  /** Where to send the shopper once an order exists: their account page, or the tracking page for guests. */
+  const orderPath = (orderId: string, extra = '') => (guest ? `/track?order=${orderId.slice(-8).toUpperCase()}&email=${encodeURIComponent(guestAddr?.email ?? '')}${extra}` : `/account/orders/${orderId}${extra ? '?' + extra.slice(1) : ''}`);
+  const finish = async () => {
+    if (guest) { writeGuestCart([]); await quoteReset(); } else await refreshCart();
+  };
+
   const verify = async (payload: any, orderId: string) => {
     try {
       await api.post('/api/payments/verify', payload);
-      await refreshCart();
-      nav(`/account/orders/${orderId}?placed=1`, { replace: true });
+      await finish();
+      nav(orderPath(orderId, '&placed=1'), { replace: true });
     } catch (e: any) {
       setErr(e.message);
       setBusy(false);
@@ -110,8 +122,8 @@ export default function Checkout() {
       if (!window.confirm(`MOCK PAYMENT\n\nPay ${money(payment.amount)} for this order?\n(Razorpay keys are not configured: this simulates a successful payment.)`)) {
         setErr('Payment cancelled. Your order is saved; you can complete payment from "My orders".');
         setBusy(false);
-        await refreshCart();
-        return nav(`/account/orders/${order.id}`);
+        await finish();
+        return nav(orderPath(order.id));
       }
       const sig = await api.post('/api/payments/mock-pay', { razorpayOrderId: payment.razorpayOrderId });
       return verify(sig, order.id);
@@ -128,14 +140,14 @@ export default function Checkout() {
       order_id: payment.razorpayOrderId,
       name: BRAND.name,
       description: `Order ${order.id.slice(-8).toUpperCase()}`,
-      prefill: { name: user?.name, email: user?.email },
+      prefill: { name: user?.name ?? guestAddr?.fullName, email: user?.email ?? guestAddr?.email },
       theme: { color: '#7c3aed' },
       handler: (r: any) => verify(r, order.id),
       modal: {
         ondismiss: async () => {
-          await refreshCart();
-          toast('Payment not completed. You can retry from "My orders".', 'err');
-          nav(`/account/orders/${order.id}`);
+          await finish();
+          toast(guest ? 'Payment not completed. Your order will be released shortly; you can place it again.' : 'Payment not completed. You can retry from "My orders".', 'err');
+          nav(orderPath(order.id));
         },
       },
     });
@@ -146,20 +158,23 @@ export default function Checkout() {
   const place = async () => {
     setErr('');
     setNeedVerify(false);
-    if (!addressId) return setErr('Please add or select a delivery address');
+    if (guest ? !guestAddr : !addressId) return setErr('Please add or select a delivery address');
     setBusy(true);
     try {
-      const r = await api.post('/api/orders', { addressId, paymentMethod: method, couponCode: applied?.code });
+      const { email, ...ship } = guestAddr ?? {};
+      const r = guest
+        ? await api.post('/api/orders/guest', { email, address: ship, items: lines, paymentMethod: method, couponCode: applied?.code })
+        : await api.post('/api/orders', { addressId, paymentMethod: method, couponCode: applied?.code });
       if (method === 'COD') {
-        await refreshCart();
-        return nav(`/account/orders/${r.order.id}?placed=1`, { replace: true });
+        await finish();
+        return nav(orderPath(r.order.id, '&placed=1'), { replace: true });
       }
       await pay(r.order, r.payment);
     } catch (e: any) {
       if (e instanceof ApiError && e.code === 'EMAIL_NOT_VERIFIED') setNeedVerify(true);
       setErr(e.message);
       setBusy(false);
-      refreshCart();
+      if (!guest) refreshCart();
     }
   };
 
@@ -170,6 +185,7 @@ export default function Checkout() {
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Checkout</h1>
         <span className="hidden items-center gap-1.5 text-sm text-slate-500 sm:inline-flex"><Icon name="lock" className="h-4 w-4 text-emerald-700" /> Secure checkout</span>
       </div>
+      {guest && <div className="mb-4"><Notice tone="info">Checking out as a guest. <Link to="/login" state={{ from: '/checkout' }} className="font-semibold underline">Sign in</Link> to use saved addresses and track orders in your account.</Notice></div>}
       <Stepper step={step} onGo={setStep} />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_390px]">
@@ -178,9 +194,13 @@ export default function Checkout() {
           <section className={card}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold"><Icon name="mapPin" className="h-5 w-5 text-brand-600" /> Delivery address</h2>
-              {step > 1 && !adding && <button className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => setStep(1)}>Change</button>}
+              {step > 1 && (guest || !adding) && <button className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => setStep(1)}>Change</button>}
             </div>
-            {step > 1 && address ? (
+            {step > 1 && address && guest ? (
+              <div className="text-sm text-slate-600"><b className="text-slate-900">{address.fullName}</b> · {address.phone} · {address.email}<br />{address.line1}{address.line2 ? `, ${address.line2}` : ''}, {address.city}, {address.state} – {address.pincode}</div>
+            ) : guest ? (
+              <AddressForm guest initial={guestAddr ?? undefined} onSaved={(a) => { setGuestAddr(a); setStep(2); }} />
+            ) : step > 1 && address ? (
               <div className="text-sm text-slate-600"><b className="text-slate-900">{address.fullName}</b> · {address.phone}<br />{address.line1}{address.line2 ? `, ${address.line2}` : ''}, {address.city}, {address.state} – {address.pincode}</div>
             ) : addrs.loading ? <Skeleton className="h-24" /> : adding ? (
               <AddressForm onCancel={() => setAdding(false)} onSaved={(a) => { addrs.reload(); setAddressId(a.id); setAdding(false); }} />
@@ -214,9 +234,9 @@ export default function Checkout() {
             {step === 2 ? (
               <>
                 <div className="space-y-3">
-                  {([['RAZORPAY', 'Pay online', 'UPI, credit / debit cards, netbanking and wallets, securely via Razorpay', 'shieldCheck'], ['COD', 'Cash on delivery', 'Pay in cash when your order arrives', 'truck']] as const).map(([v, t, d, ic]) => (
-                    <label key={v} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition ${method === v ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}`}>
-                      <input type="radio" name="pm" className="mt-1 accent-brand-600" checked={method === v} onChange={() => setMethod(v)} />
+                  {([['RAZORPAY', 'Pay online', 'UPI, credit / debit cards, netbanking and wallets, securely via Razorpay', 'shieldCheck'], ['COD', 'Cash on delivery', guestCodTooBig ? 'Guests can pay cash on delivery up to ₹5,000. Pay online, or sign in.' : 'Pay in cash when your order arrives', 'truck']] as const).map(([v, t, d, ic]) => (
+                    <label key={v} className={`flex items-start gap-3 rounded-xl border-2 p-4 transition ${v === 'COD' && guestCodTooBig ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${method === v ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}`}>
+                      <input type="radio" name="pm" className="mt-1 accent-brand-600" disabled={v === 'COD' && guestCodTooBig} checked={method === v} onChange={() => setMethod(v)} />
                       <span className="flex-1"><span className="flex items-center gap-2 font-semibold"><Icon name={ic} className="h-4 w-4 text-brand-600" />{t}{v === 'RAZORPAY' && <span className="badge bg-emerald-100 text-emerald-700">Recommended</span>}</span><span className="mt-0.5 block text-sm text-slate-500">{d}</span></span>
                     </label>
                   ))}
@@ -234,7 +254,7 @@ export default function Checkout() {
                 {cart.items.map((i) => (
                   <li key={i.id} className="flex items-center gap-4 py-3.5 text-sm">
                     <Img src={i.product.images[0]} alt="" className="h-16 w-16 rounded-xl object-cover" />
-                    <div className="min-w-0 flex-1"><Link to={`/products/${i.product.slug}`} className="line-clamp-1 font-semibold hover:text-brand-700">{i.product.name}</Link><div className="text-slate-500">Qty {i.quantity} × {money(i.product.price)}</div></div>
+                    <div className="min-w-0 flex-1"><Link to={`/products/${i.product.slug}`} className="line-clamp-1 font-semibold hover:text-brand-700">{i.product.name}</Link><div className="text-slate-500">{i.variantLabel ? `${i.variantLabel} · ` : ''}Qty {i.quantity} × {money(i.product.price)}</div></div>
                     <div className="font-semibold">{money(i.product.price * i.quantity)}</div>
                   </li>
                 ))}
@@ -263,7 +283,7 @@ export default function Checkout() {
           </dl>
           <ErrorBox msg={err} />
           {needVerify && <Notice tone="warn">Check your inbox for the confirmation link, or use "Resend email" at the top of the page.</Notice>}
-          <button className="btn-primary btn-lg w-full" disabled={busy || !addressId || step < 3} onClick={place}>
+          <button className="btn-primary btn-lg w-full" disabled={busy || (guest ? !guestAddr : !addressId) || step < 3} onClick={place}>
             <Icon name="lock" className="h-4 w-4" /> {busy ? 'Processing…' : step < 3 ? 'Complete the steps above' : method === 'COD' ? 'Place order' : `Pay ${money(total)}`}
           </button>
           <p className="text-center text-xs text-slate-400">The final amount is confirmed securely on our server. <Link to="/cart" className="underline">Edit cart</Link></p>

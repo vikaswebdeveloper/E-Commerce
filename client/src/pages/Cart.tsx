@@ -2,29 +2,22 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/icons';
 import { Breadcrumbs, CartSkeleton, Empty, Img, Skeleton } from '../components/ui';
-import { useApp } from '../context/app';
-import { api } from '../lib/api';
+import { useApp, type CartItem } from '../context/app';
 import { discountPct, FREE_SHIPPING, money, SHIPPING_FEE } from '../lib/format';
 
 export default function Cart() {
-  const { cart, cartLoading, setCart, toast, wishlist, toggleWish } = useApp();
+  const { cart, cartLoading, updateItem, removeItem, wishlist, toggleWish } = useApp();
   const nav = useNavigate();
   const [busy, setBusy] = useState('');
 
-  const update = async (productId: string, quantity: number) => {
-    setBusy(productId);
-    try {
-      setCart(await api.put(`/api/cart/${productId}`, { quantity }));
-    } catch (e: any) {
-      toast(e.message, 'err');
-    } finally {
-      setBusy('');
-    }
+  const update = async (item: CartItem, quantity: number) => {
+    setBusy(item.id);
+    await updateItem(item, quantity);
+    setBusy('');
   };
-  const remove = async (productId: string) => setCart(await api.del(`/api/cart/${productId}`));
-  const moveToWishlist = async (productId: string) => {
-    if (!wishlist.has(productId)) await toggleWish(productId);
-    await remove(productId);
+  const moveToWishlist = async (item: CartItem) => {
+    if (!wishlist.has(item.productId) && !(await toggleWish(item.productId))) return;
+    await removeItem(item);
   };
 
   if (cartLoading) return <div><Skeleton className="mb-6 h-9 w-64" /><CartSkeleton /></div>;
@@ -52,17 +45,18 @@ export default function Cart() {
                     <Link to={`/products/${i.product.slug}`} className="line-clamp-2 font-semibold hover:text-brand-700">{i.product.name}</Link>
                     <div className="shrink-0 text-right"><div className="font-display text-lg font-bold">{money(i.product.price * i.quantity)}</div>{off > 0 && <div className="text-xs text-slate-500 line-through">{money(i.product.mrp * i.quantity)}</div>}</div>
                   </div>
+                  {i.variantLabel && <div className="mt-1"><span className="badge bg-slate-100 text-slate-700">{i.variantLabel}</span></div>}
                   <div className="mt-1 text-sm text-slate-500">{money(i.product.price)} each{off > 0 && <span className="ml-2 font-semibold text-emerald-700">{off}% off</span>}</div>
                   {!i.available && <div className="mt-1 flex items-center gap-1 text-sm font-medium text-red-600"><Icon name="alert" className="h-4 w-4" /> Only {i.product.stock} available, please reduce the quantity</div>}
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                     <div className="inline-flex items-center rounded-xl border border-slate-300">
-                      <button className="px-3 py-2 disabled:opacity-40" disabled={i.quantity <= 1 || busy === i.productId} onClick={() => update(i.productId, i.quantity - 1)} aria-label="Decrease quantity"><Icon name="minus" className="h-4 w-4" /></button>
+                      <button className="px-3 py-2 disabled:opacity-40" disabled={i.quantity <= 1 || busy === i.id} onClick={() => update(i, i.quantity - 1)} aria-label="Decrease quantity"><Icon name="minus" className="h-4 w-4" /></button>
                       <span className="w-8 text-center text-sm font-semibold">{i.quantity}</span>
-                      <button className="px-3 py-2 disabled:opacity-40" disabled={i.quantity >= Math.min(i.product.stock, 20) || busy === i.productId} onClick={() => update(i.productId, i.quantity + 1)} aria-label="Increase quantity"><Icon name="plus" className="h-4 w-4" /></button>
+                      <button className="px-3 py-2 disabled:opacity-40" disabled={i.quantity >= Math.min(i.product.stock, 20) || busy === i.id} onClick={() => update(i, i.quantity + 1)} aria-label="Increase quantity"><Icon name="plus" className="h-4 w-4" /></button>
                     </div>
                     <div className="flex items-center gap-4 text-sm">
-                      <button className="inline-flex items-center gap-1.5 text-slate-500 hover:text-brand-700" onClick={() => moveToWishlist(i.productId)}><Icon name="heart" className="h-4 w-4" /> Save for later</button>
-                      <button className="inline-flex items-center gap-1.5 text-slate-500 hover:text-red-600" onClick={() => remove(i.productId)}><Icon name="trash" className="h-4 w-4" /> Remove</button>
+                      <button className="inline-flex items-center gap-1.5 text-slate-500 hover:text-brand-700" onClick={() => moveToWishlist(i)}><Icon name="heart" className="h-4 w-4" /> Save for later</button>
+                      <button className="inline-flex items-center gap-1.5 text-slate-500 hover:text-red-600" onClick={() => removeItem(i)}><Icon name="trash" className="h-4 w-4" /> Remove</button>
                     </div>
                   </div>
                 </div>

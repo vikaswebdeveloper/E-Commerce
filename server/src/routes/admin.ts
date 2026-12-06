@@ -195,19 +195,24 @@ adminRouter.get('/orders', async (req, res) => {
       { id: { contains: q.q, mode: 'insensitive' } },
       { user: { email: { contains: q.q, mode: 'insensitive' } } },
       { user: { name: { contains: q.q, mode: 'insensitive' } } },
+      { guestEmail: { contains: q.q, mode: 'insensitive' } },
     ];
   }
   const [total, orders] = await Promise.all([
     prisma.order.count({ where }),
     prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (q.page - 1) * q.limit, take: q.limit, include: { items: true, user: { select: { name: true, email: true } } } }),
   ]);
-  res.json({ orders: orders.map(serializeOrder), total, pages: Math.max(1, Math.ceil(total / q.limit)) });
+  res.json({ orders: orders.map((o) => serializeOrder(withBuyer(o))), total, pages: Math.max(1, Math.ceil(total / q.limit)) });
 });
+
+/** Guest orders have no account: show the name and email they gave at checkout in the same `user` slot the admin screens already read. */
+const withBuyer = <T extends { user: { name: string; email: string } | null; guestEmail: string | null; shippingAddress: string }>(o: T) =>
+  o.user ? o : { ...o, user: { name: `${buyerOf(o).name} (guest)`, email: o.guestEmail ?? '' } };
 
 adminRouter.get('/orders/:id', async (req, res) => {
   const o = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { items: true, user: { select: { name: true, email: true } } } });
   if (!o) throw notFound('Order not found');
-  res.json({ order: serializeOrder(o) });
+  res.json({ order: serializeOrder(withBuyer(o)) });
 });
 
 adminRouter.patch('/orders/:id/status', async (req, res) => {

@@ -349,9 +349,10 @@ function Header({ searching, setSearching }: { searching: boolean; setSearching:
               <Icon name="heart" />
               {wishlist.size > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{wishlist.size}</span>}
             </Link>
-            <button className="btn-ghost relative !px-2.5" onClick={() => setCartOpen(true)} aria-label={`Cart (${cart.count})`}>
+            <button className="btn-ghost relative !px-2.5" onClick={() => setCartOpen(true)}>
               <Icon name="bag" />
-              {cart.count > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">{cart.count}</span>}
+              <span className="sr-only">Cart, {cart.count} {cart.count === 1 ? "item" : "items"}</span>
+              {cart.count > 0 && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">{cart.count}</span>}
             </button>
             <AccountMenu />
           </div>
@@ -418,7 +419,7 @@ function Footer() {
           <li><Link to="/products?sort=popular" className={a}>Best sellers</Link></li><li><Link to="/wishlist" className={a}>Wishlist</Link></li>
         </ul></div>
         <div><div className="mb-3 font-semibold">Help</div><ul className={col}>
-          <li><Link to="/account/orders" className={a}>Track order</Link></li><li><Link to="/shipping" className={a}>Shipping &amp; delivery</Link></li>
+          <li><Link to="/track" className={a}>Track order</Link></li><li><Link to="/shipping" className={a}>Shipping &amp; delivery</Link></li>
           <li><Link to="/returns" className={a}>Returns &amp; refunds</Link></li><li><Link to="/faq" className={a}>FAQ</Link></li><li><Link to="/contact" className={a}>Contact us</Link></li>
         </ul></div>
         <div><div className="mb-3 font-semibold">Company</div><ul className={col}>
