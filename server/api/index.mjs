@@ -21463,11 +21463,11 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module.exports = Router10;
+    module.exports = Router11;
     module.exports.Route = Route;
-    function Router10(options) {
-      if (!(this instanceof Router10)) {
-        return new Router10(options);
+    function Router11(options) {
+      if (!(this instanceof Router11)) {
+        return new Router11(options);
       }
       const opts2 = options || {};
       function router(req, res, next) {
@@ -21481,9 +21481,9 @@ var require_router = __commonJS({
       router.stack = [];
       return router;
     }
-    Router10.prototype = function() {
+    Router11.prototype = function() {
     };
-    Router10.prototype.param = function param(name2, fn) {
+    Router11.prototype.param = function param(name2, fn) {
       if (!name2) {
         throw new TypeError("argument name is required");
       }
@@ -21503,7 +21503,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router10.prototype.handle = function handle(req, res, callback) {
+    Router11.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -21637,7 +21637,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router10.prototype.use = function use(handler) {
+    Router11.prototype.use = function use(handler) {
       let offset = 0;
       let path5 = "/";
       if (typeof handler !== "function") {
@@ -21670,7 +21670,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router10.prototype.route = function route(path5) {
+    Router11.prototype.route = function route(path5) {
       const route2 = new Route(path5);
       const layer = new Layer(path5, {
         sensitive: this.caseSensitive,
@@ -21684,7 +21684,7 @@ var require_router = __commonJS({
       this.stack.push(layer);
       return route2;
     };
-    Router10.prototype.listRoutes = function listRoutes() {
+    Router11.prototype.listRoutes = function listRoutes() {
       const routes = [];
       for (const layer of this.stack) {
         const route = layer.route;
@@ -21704,7 +21704,7 @@ var require_router = __commonJS({
       return routes;
     };
     methods.concat("all").forEach(function(method) {
-      Router10.prototype[method] = function(path5) {
+      Router11.prototype[method] = function(path5) {
         const route = this.route(path5);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21878,7 +21878,7 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve3 = __require("node:path").resolve;
     var once = require_once();
-    var Router10 = require_router();
+    var Router11 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app = exports = module.exports = {};
@@ -21894,7 +21894,7 @@ var require_application = __commonJS({
         enumerable: true,
         get: function getrouter() {
           if (router === null) {
-            router = new Router10({
+            router = new Router11({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
@@ -24567,7 +24567,7 @@ var require_express = __commonJS({
     var EventEmitter7 = __require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router10 = require_router();
+    var Router11 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -24589,8 +24589,8 @@ var require_express = __commonJS({
     exports.application = proto;
     exports.request = req;
     exports.response = res;
-    exports.Route = Router10.Route;
-    exports.Router = Router10;
+    exports.Route = Router11.Route;
+    exports.Router = Router11;
     exports.json = bodyParser.json;
     exports.raw = bodyParser.raw;
     exports.static = require_serve_static();
@@ -84607,8 +84607,8 @@ var init_AwsQueryProtocol = __esm({
           delete response.headers[header];
           response.headers[header.toLowerCase()] = value;
         }
-        const shortName = operationSchema.name.split("#")[1] ?? operationSchema.name;
-        const awsQueryResultKey = ns.isStructSchema() && this.useNestedResult() ? shortName + "Result" : void 0;
+        const shortName2 = operationSchema.name.split("#")[1] ?? operationSchema.name;
+        const awsQueryResultKey = ns.isStructSchema() && this.useNestedResult() ? shortName2 + "Result" : void 0;
         const bytes = await collectBody(response.body, context);
         if (bytes.byteLength > 0) {
           Object.assign(dataObject, await deserializer.read(ns, bytes, awsQueryResultKey));
@@ -103383,7 +103383,7 @@ var require_dist_cjs16 = __commonJS({
 });
 
 // src/app.ts
-var import_express10 = __toESM(require_express2(), 1);
+var import_express11 = __toESM(require_express2(), 1);
 
 // node_modules/helmet/index.mjs
 var dashify = (str) => str.replace(/[A-Z]/g, (capitalLetter) => "-" + capitalLetter.toLowerCase());
@@ -104004,7 +104004,8 @@ var config = {
     auth: num("AUTH_RATE_LIMIT", isTest ? 1e5 : 30),
     // Stops guessing of coupon codes (the validate endpoint reveals whether a code exists).
     coupon: num("COUPON_RATE_LIMIT", isTest ? 1e5 : 60),
-    contact: num("CONTACT_RATE_LIMIT", isTest ? 1e5 : 5)
+    contact: num("CONTACT_RATE_LIMIT", isTest ? 1e5 : 5),
+    guest: num("GUEST_RATE_LIMIT", isTest ? 1e5 : 20)
   },
   razorpay: {
     keyId: process.env.RAZORPAY_KEY_ID ?? "",
@@ -105199,6 +105200,7 @@ var sharedStore = (name2) => config.upstash.url && config.upstash.token ? new Up
 var limiter = (name2, limit, windowMs = 15 * 60 * 1e3) => rate_limit_default({ ...opts, windowMs, limit, store: sharedStore(name2) });
 var globalLimiter = () => limiter("global", config.rateLimit.global);
 var couponLimiter = () => limiter("coupon", config.rateLimit.coupon);
+var guestLimiter = () => limiter("guest", config.rateLimit.guest);
 var authLimiter = () => limiter("auth", config.rateLimit.auth);
 var contactLimiter = () => limiter("contact", config.rateLimit.contact);
 
@@ -116937,11 +116939,11 @@ var error37 = () => {
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
         const sizing = getSizing(issue2.origin);
-        const shortName = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
+        const shortName2 = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
         if (sizing) {
-          return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+          return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
         }
-        return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
+        return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -140265,6 +140267,36 @@ var normalizeRecovery = (c5) => c5.toLowerCase().replace(/[^a-z0-9]/g, "");
 // src/routes/account.ts
 var import_express = __toESM(require_express2(), 1);
 
+// src/services/cart.ts
+async function resolveLines(lines) {
+  const products = await prisma.product.findMany({
+    where: { id: { in: [...new Set(lines.map((l3) => l3.productId))] }, isActive: true },
+    include: { variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } } }
+  });
+  const byId = new Map(products.map((p3) => [p3.id, p3]));
+  const items = [];
+  for (const l3 of lines) {
+    const p3 = byId.get(l3.productId);
+    if (!p3) continue;
+    const v = l3.variantId ? p3.variants.find((x) => x.id === l3.variantId) : null;
+    if (l3.variantId && !v) continue;
+    if (!l3.variantId && p3.variants.length > 0) continue;
+    const price = v?.price ?? p3.price;
+    const stock = v?.stock ?? p3.stock;
+    items.push({
+      id: l3.id ?? `${p3.id}:${v?.id ?? ""}`,
+      productId: p3.id,
+      variantId: v?.id ?? null,
+      variantLabel: v?.label ?? null,
+      quantity: l3.quantity,
+      available: stock >= l3.quantity,
+      product: { id: p3.id, name: p3.name, slug: p3.slug, price, mrp: v?.mrp ?? p3.mrp, stock, images: parseImages(p3.images) }
+    });
+  }
+  const subtotal = items.reduce((s2, i5) => s2 + i5.product.price * i5.quantity, 0);
+  return { items, subtotal, count: items.reduce((s2, i5) => s2 + i5.quantity, 0) };
+}
+
 // src/services/pricing.ts
 function computeDiscount(coupon, subtotal) {
   if (!coupon || !coupon.isActive) throw new AppError(400, "Invalid coupon code");
@@ -140316,6 +140348,11 @@ async function refundPayment(paymentId, amountPaise) {
 }
 
 // src/services/orders.ts
+var buyerOf = (o3) => ({
+  name: o3.user?.name ?? safeJson(o3.shippingAddress).fullName ?? "there",
+  email: o3.user?.email ?? o3.guestEmail
+});
+var orderLinkOf = (o3) => o3.userId ? `${config.clientOrigins[0]}/account/orders/${o3.id}` : `${config.clientOrigins[0]}/track?order=${o3.id.slice(-8).toUpperCase()}&email=${encodeURIComponent(o3.guestEmail ?? "")}`;
 var serializeOrder = (o3) => ({
   ...o3,
   shippingAddress: safeJson(o3.shippingAddress),
@@ -140340,6 +140377,7 @@ var ORDER_TRANSITIONS = {
 async function release(tx, order) {
   for (const it of order.items) {
     await tx.product.update({ where: { id: it.productId }, data: { stock: { increment: it.quantity } } });
+    if (it.variantId) await tx.productVariant.updateMany({ where: { id: it.variantId }, data: { stock: { increment: it.quantity } } });
   }
   if (order.couponCode) {
     await tx.coupon.updateMany({ where: { code: order.couponCode, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
@@ -140423,56 +140461,72 @@ async function expireStaleOrders(ttlMinutes) {
   }
   return stale.length;
 }
-var productView = (p3) => ({ ...p3, images: parseImages(p3.images), highlights: parseImages(p3.highlights ?? "[]") });
+var parseJson = (s2, fallback2) => {
+  try {
+    return typeof s2 === "string" ? JSON.parse(s2) : fallback2;
+  } catch {
+    return fallback2;
+  }
+};
+var productView = (p3) => ({
+  ...p3,
+  images: parseImages(p3.images),
+  highlights: parseImages(p3.highlights ?? "[]"),
+  options: parseJson(p3.options, []),
+  ...p3.variants ? { variants: p3.variants.map((v) => ({ ...v, attrs: parseJson(v.attrs, {}) })) } : {}
+});
 
 // src/routes/account.ts
 var accountRouter = (0, import_express.Router)();
 var cartRouter = (0, import_express.Router)();
 cartRouter.use(authenticate);
 async function loadCart(userId) {
-  const rows = await prisma.cartItem.findMany({
-    where: { userId },
-    include: { product: true },
-    orderBy: { id: "asc" }
-  });
-  const items = rows.filter((r5) => r5.product.isActive).map((r5) => ({
-    id: r5.id,
-    productId: r5.productId,
-    quantity: r5.quantity,
-    available: r5.product.stock >= r5.quantity,
-    product: { id: r5.product.id, name: r5.product.name, slug: r5.product.slug, price: r5.product.price, mrp: r5.product.mrp, stock: r5.product.stock, images: parseImages(r5.product.images) }
-  }));
-  const subtotal = items.reduce((s2, i5) => s2 + i5.product.price * i5.quantity, 0);
-  return { items, subtotal, count: items.reduce((s2, i5) => s2 + i5.quantity, 0) };
+  const rows = await prisma.cartItem.findMany({ where: { userId }, orderBy: { id: "asc" } });
+  return resolveLines(rows.map((r5) => ({ id: r5.id, productId: r5.productId, variantId: r5.variantId, quantity: r5.quantity })));
 }
+async function stockFor(productId, variantId) {
+  const p3 = await prisma.product.findFirst({ where: { id: productId, isActive: true }, include: { variants: { where: { isActive: true } } } });
+  if (!p3) throw notFound("Product not found");
+  if (!variantId && p3.variants.length > 0) throw new AppError(400, "Please choose an option first");
+  const v = variantId ? p3.variants.find((x) => x.id === variantId) : null;
+  if (variantId && !v) throw notFound("That option is no longer available");
+  return v?.stock ?? p3.stock;
+}
+var variantParam = id.nullable().optional();
 cartRouter.get("/", async (req, res) => res.json(await loadCart(req.user.id)));
 cartRouter.post("/", async (req, res) => {
-  const b6 = parse3(external_exports.object({ productId: id, quantity: external_exports.number().int().min(1).max(20).default(1) }), req.body);
-  const p3 = await prisma.product.findFirst({ where: { id: b6.productId, isActive: true } });
-  if (!p3) throw notFound("Product not found");
-  const existing = await prisma.cartItem.findUnique({ where: { userId_productId: { userId: req.user.id, productId: p3.id } } });
+  const b6 = parse3(external_exports.object({ productId: id, variantId: variantParam, quantity: external_exports.number().int().min(1).max(20).default(1) }), req.body);
+  const variantId = b6.variantId ?? null;
+  const stock = await stockFor(b6.productId, variantId);
+  const where = { userId_productId_variantKey: { userId: req.user.id, productId: b6.productId, variantKey: variantId ?? "" } };
+  const existing = await prisma.cartItem.findUnique({ where });
   const qty = Math.min((existing?.quantity ?? 0) + b6.quantity, 20);
-  if (qty > p3.stock) throw conflict(p3.stock === 0 ? "Out of stock" : `Only ${p3.stock} left in stock`);
+  if (qty > stock) throw conflict(stock === 0 ? "Out of stock" : `Only ${stock} left in stock`);
   await prisma.cartItem.upsert({
-    where: { userId_productId: { userId: req.user.id, productId: p3.id } },
-    create: { userId: req.user.id, productId: p3.id, quantity: qty },
+    where,
+    create: { userId: req.user.id, productId: b6.productId, variantId, variantKey: variantId ?? "", quantity: qty },
     update: { quantity: qty }
   });
   res.status(201).json(await loadCart(req.user.id));
 });
 cartRouter.put("/:productId", async (req, res) => {
   const productId = parse3(id, req.params.productId);
-  const b6 = parse3(external_exports.object({ quantity: external_exports.number().int().min(1).max(20) }), req.body);
-  const p3 = await prisma.product.findFirst({ where: { id: productId, isActive: true } });
-  if (!p3) throw notFound("Product not found");
-  if (b6.quantity > p3.stock) throw conflict(`Only ${p3.stock} left in stock`);
-  const r5 = await prisma.cartItem.updateMany({ where: { userId: req.user.id, productId }, data: { quantity: b6.quantity } });
+  const b6 = parse3(external_exports.object({ quantity: external_exports.number().int().min(1).max(20), variantId: variantParam }), req.body);
+  const variantId = b6.variantId ?? null;
+  const stock = await stockFor(productId, variantId);
+  if (b6.quantity > stock) throw conflict(`Only ${stock} left in stock`);
+  const r5 = await prisma.cartItem.updateMany({ where: { userId: req.user.id, productId, variantKey: variantId ?? "" }, data: { quantity: b6.quantity } });
   if (r5.count === 0) throw notFound("Item not in cart");
   res.json(await loadCart(req.user.id));
 });
 cartRouter.delete("/:productId", async (req, res) => {
-  await prisma.cartItem.deleteMany({ where: { userId: req.user.id, productId: String(req.params.productId) } });
+  const variantId = typeof req.query.variantId === "string" ? req.query.variantId : "";
+  await prisma.cartItem.deleteMany({ where: { userId: req.user.id, productId: String(req.params.productId), variantKey: variantId } });
   res.json(await loadCart(req.user.id));
+});
+accountRouter.post("/cart/quote", async (req, res) => {
+  const b6 = parse3(external_exports.object({ items: external_exports.array(external_exports.object({ productId: id, variantId: variantParam, quantity: external_exports.number().int().min(1).max(20) })).max(20) }), req.body);
+  res.json(await resolveLines(b6.items.map((i5) => ({ productId: i5.productId, variantId: i5.variantId ?? null, quantity: i5.quantity }))));
 });
 accountRouter.use("/cart", cartRouter);
 var wishRouter = (0, import_express.Router)();
@@ -140599,9 +140653,16 @@ reviewRouter.delete("/product/:productId", authenticate, async (req, res) => {
   res.json({ ok: true });
 });
 accountRouter.use("/reviews", reviewRouter);
-accountRouter.post("/coupons/validate", authenticate, couponLimiter(), async (req, res) => {
-  const b6 = parse3(external_exports.object({ code: external_exports.string().trim().toUpperCase().min(1).max(30) }), req.body);
-  const cart = await loadCart(req.user.id);
+accountRouter.post("/coupons/validate", optionalAuth, couponLimiter(), async (req, res) => {
+  const b6 = parse3(
+    external_exports.object({
+      code: external_exports.string().trim().toUpperCase().min(1).max(30),
+      // Guests have no server-side cart, so they send the lines to price.
+      items: external_exports.array(external_exports.object({ productId: id, variantId: variantParam, quantity: external_exports.number().int().min(1).max(20) })).max(20).optional()
+    }),
+    req.body
+  );
+  const cart = req.user ? await loadCart(req.user.id) : await resolveLines((b6.items ?? []).map((i5) => ({ productId: i5.productId, variantId: i5.variantId ?? null, quantity: i5.quantity })));
   const coupon = await prisma.coupon.findUnique({ where: { code: b6.code } });
   const discount = computeDiscount(coupon, cart.subtotal);
   res.json({ code: b6.code, discount, shipping: computeShipping(cart.subtotal - discount), total: cart.subtotal - discount + computeShipping(cart.subtotal - discount) });
@@ -140910,6 +140971,8 @@ catalogRouter.get("/categories", async (_req, res) => {
 var listQuery = external_exports.object({
   q: external_exports.string().trim().max(100).optional(),
   category: external_exports.string().max(80).optional(),
+  // Comma-separated product ids (used by the compare page): at most 4.
+  ids: external_exports.string().max(200).optional(),
   brand: external_exports.string().max(80).optional(),
   minPrice: external_exports.coerce.number().int().min(0).optional(),
   maxPrice: external_exports.coerce.number().int().min(0).optional(),
@@ -140940,6 +141003,7 @@ catalogRouter.get("/products", async (req, res) => {
     ];
   }
   if (q3.category) where.category = { slug: q3.category };
+  if (q3.ids) where.id = { in: q3.ids.split(",").map((s2) => s2.trim()).filter(Boolean).slice(0, 4) };
   if (q3.brand) where.brand = q3.brand;
   if (q3.minPrice !== void 0 || q3.maxPrice !== void 0) where.price = { gte: q3.minPrice, lte: q3.maxPrice };
   if (q3.rating) where.ratingAvg = { gte: q3.rating };
@@ -140978,7 +141042,7 @@ catalogRouter.get("/products/:slug", async (req, res) => {
   const slug = String(req.params.slug);
   const p3 = await prisma.product.findFirst({
     where: { isActive: true, OR: [{ slug }, { id: slug }] },
-    include: { category: { select: { name: true, slug: true } } }
+    include: { category: { select: { name: true, slug: true } }, variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } } }
   });
   if (!p3) throw notFound("Product not found");
   const related = await prisma.product.findMany({
@@ -140991,7 +141055,139 @@ catalogRouter.get("/products/:slug", async (req, res) => {
 
 // src/routes/orders.ts
 var import_express4 = __toESM(require_express2(), 1);
+
+// src/services/checkout.ts
+async function createOrder(tx, o3) {
+  if (o3.lines.length === 0) throw new AppError(400, "Your cart is empty");
+  const priced = [];
+  let subtotal = 0;
+  for (const l3 of o3.lines) {
+    const p3 = await tx.product.findUnique({ where: { id: l3.productId }, include: { variants: true } });
+    if (!p3 || !p3.isActive) throw conflict("An item in your cart is no longer available");
+    const v = l3.variantId ? p3.variants.find((x) => x.id === l3.variantId && x.isActive) : null;
+    if (l3.variantId && !v) throw conflict(`An option of "${p3.name}" is no longer available`);
+    if (!l3.variantId && p3.variants.some((x) => x.isActive)) throw new AppError(400, `Please choose an option for "${p3.name}"`);
+    if (v) {
+      const r6 = await tx.productVariant.updateMany({ where: { id: v.id, isActive: true, stock: { gte: l3.quantity } }, data: { stock: { decrement: l3.quantity } } });
+      if (r6.count !== 1) throw conflict(`Not enough stock for "${p3.name}" (${v.label})`);
+    }
+    const r5 = await tx.product.updateMany({ where: { id: p3.id, isActive: true, stock: { gte: l3.quantity } }, data: { stock: { decrement: l3.quantity } } });
+    if (r5.count !== 1) throw conflict(`Not enough stock for "${p3.name}"`);
+    const price = v?.price ?? p3.price;
+    subtotal += price * l3.quantity;
+    if (subtotal > MAX_ORDER_VALUE) throw new AppError(400, "Order value exceeds \u20B95,00,000. Please split it into smaller orders.");
+    priced.push({ productId: p3.id, variantId: v?.id ?? null, variantLabel: v?.label ?? null, name: p3.name, image: parseImages(p3.images)[0] ?? null, price, quantity: l3.quantity });
+  }
+  let discount = 0;
+  let couponCode = null;
+  if (o3.couponCode) {
+    const coupon = await tx.coupon.findUnique({ where: { code: o3.couponCode } });
+    discount = computeDiscount(coupon, subtotal);
+    const used = await tx.coupon.updateMany({
+      where: coupon.usageLimit === null ? { id: coupon.id } : { id: coupon.id, usedCount: { lt: coupon.usageLimit } },
+      data: { usedCount: { increment: 1 } }
+    });
+    if (used.count !== 1) throw new AppError(400, "Coupon usage limit reached");
+    couponCode = coupon.code;
+  }
+  const shipping = computeShipping(subtotal - discount);
+  const total = subtotal - discount + shipping;
+  const cod = o3.paymentMethod === "COD";
+  const created = await tx.order.create({
+    data: {
+      userId: o3.userId,
+      guestEmail: o3.guestEmail,
+      status: cod ? "PROCESSING" : "PENDING_PAYMENT",
+      paymentMethod: o3.paymentMethod,
+      paymentStatus: "PENDING",
+      subtotal,
+      discount,
+      shipping,
+      total,
+      couponCode,
+      shippingAddress: JSON.stringify({
+        fullName: o3.address.fullName,
+        phone: o3.address.phone,
+        line1: o3.address.line1,
+        line2: o3.address.line2 ?? null,
+        city: o3.address.city,
+        state: o3.address.state,
+        pincode: o3.address.pincode
+      }),
+      items: { create: priced }
+    },
+    include: { items: true }
+  });
+  if (cod) {
+    for (const l3 of o3.lines) await tx.product.update({ where: { id: l3.productId }, data: { soldCount: { increment: l3.quantity } } });
+  }
+  return created;
+}
+
+// src/routes/orders.ts
 var ordersRouter = (0, import_express4.Router)();
+async function startPayment(order, to) {
+  if (order.paymentMethod === "RAZORPAY") {
+    try {
+      const g5 = await createGatewayOrder(order.total, order.id);
+      await prisma.order.update({ where: { id: order.id }, data: { razorpayOrderId: g5.id } });
+      return { keyId: publicKeyId(), razorpayOrderId: g5.id, amount: order.total, currency: "INR" };
+    } catch {
+      await cancelOrder(order.id).catch(() => void 0);
+      throw new AppError(502, "Payment gateway unavailable, please try again");
+    }
+  }
+  await sendMail(
+    to,
+    `Order #${order.id.slice(-8).toUpperCase()} confirmed`,
+    `Thanks for your order!
+
+Order #${order.id.slice(-8).toUpperCase()}
+Total: \u20B9${order.total / 100} (Cash on delivery)
+
+We'll let you know when it ships.
+
+\u2014 ${config.siteName}`
+  );
+  return null;
+}
+var GUEST_COD_MAX = 5e5;
+var guestSchema = external_exports.object({
+  email: email3,
+  address: addressSchema.omit({ isDefault: true }),
+  items: external_exports.array(external_exports.object({ productId: id, variantId: id.nullable().optional(), quantity: external_exports.number().int().min(1).max(20) })).min(1).max(20),
+  paymentMethod: external_exports.enum(["RAZORPAY", "COD"]),
+  couponCode: external_exports.string().trim().toUpperCase().max(30).optional()
+});
+ordersRouter.post("/guest", guestLimiter(), async (req, res) => {
+  const b6 = parse3(guestSchema, req.body);
+  await expireStaleOrdersThrottled(config.pendingOrderTtlMinutes);
+  const order = await prisma.$transaction(async (tx) => {
+    const created = await createOrder(tx, {
+      userId: null,
+      guestEmail: b6.email,
+      lines: b6.items.map((i5) => ({ productId: i5.productId, variantId: i5.variantId ?? null, quantity: i5.quantity })),
+      address: b6.address,
+      paymentMethod: b6.paymentMethod,
+      couponCode: b6.couponCode
+    });
+    if (created.paymentMethod === "COD" && created.total > GUEST_COD_MAX) {
+      throw new AppError(400, "Cash on delivery for guests is limited to \u20B95,000. Please pay online or create an account.");
+    }
+    return created;
+  }, TX_OPTS);
+  const payment = await startPayment(order, b6.email);
+  res.status(201).json({ order: serializeOrder(order), payment });
+});
+ordersRouter.post("/track", authLimiter(), async (req, res) => {
+  const b6 = parse3(external_exports.object({ order: external_exports.string().trim().toLowerCase().regex(/^#?[a-z0-9]{8}$/, "Enter the 8-character order number").transform((x) => x.replace("#", "")), email: email3 }), req.body);
+  const o3 = await prisma.order.findFirst({
+    where: { id: { endsWith: b6.order }, OR: [{ guestEmail: b6.email }, { user: { email: b6.email } }] },
+    include: { items: true }
+  });
+  if (!o3) throw notFound("We could not find an order with those details");
+  res.json({ order: serializeOrder(o3) });
+});
 ordersRouter.use(authenticate);
 var checkoutSchema = external_exports.object({
   addressId: id,
@@ -141007,97 +141203,21 @@ ordersRouter.post("/", async (req, res) => {
   await expireStaleOrdersThrottled(config.pendingOrderTtlMinutes);
   const address = await prisma.address.findFirst({ where: { id: b6.addressId, userId } });
   if (!address) throw new AppError(400, "Select a valid delivery address");
-  const cart = await prisma.cartItem.findMany({ where: { userId }, include: { product: true } });
+  const cart = await prisma.cartItem.findMany({ where: { userId } });
   if (cart.length === 0) throw new AppError(400, "Your cart is empty");
   const order = await prisma.$transaction(async (tx) => {
-    let subtotal = 0;
-    for (const c5 of cart) {
-      if (!c5.product.isActive) throw conflict(`"${c5.product.name}" is no longer available`);
-      const r5 = await tx.product.updateMany({
-        where: { id: c5.productId, isActive: true, stock: { gte: c5.quantity } },
-        data: { stock: { decrement: c5.quantity } }
-      });
-      if (r5.count !== 1) throw conflict(`Not enough stock for "${c5.product.name}"`);
-      subtotal += c5.product.price * c5.quantity;
-      if (subtotal > MAX_ORDER_VALUE) throw new AppError(400, "Order value exceeds \u20B95,00,000. Please split it into smaller orders.");
-    }
-    let discount = 0;
-    let couponCode = null;
-    if (b6.couponCode) {
-      const coupon = await tx.coupon.findUnique({ where: { code: b6.couponCode } });
-      discount = computeDiscount(coupon, subtotal);
-      const used = await tx.coupon.updateMany({
-        where: coupon.usageLimit === null ? { id: coupon.id } : { id: coupon.id, usedCount: { lt: coupon.usageLimit } },
-        data: { usedCount: { increment: 1 } }
-      });
-      if (used.count !== 1) throw new AppError(400, "Coupon usage limit reached");
-      couponCode = coupon.code;
-    }
-    const shipping = computeShipping(subtotal - discount);
-    const total = subtotal - discount + shipping;
-    const cod = b6.paymentMethod === "COD";
-    const created = await tx.order.create({
-      data: {
-        userId,
-        status: cod ? "PROCESSING" : "PENDING_PAYMENT",
-        paymentMethod: b6.paymentMethod,
-        paymentStatus: "PENDING",
-        subtotal,
-        discount,
-        shipping,
-        total,
-        couponCode,
-        shippingAddress: JSON.stringify({
-          fullName: address.fullName,
-          phone: address.phone,
-          line1: address.line1,
-          line2: address.line2,
-          city: address.city,
-          state: address.state,
-          pincode: address.pincode
-        }),
-        items: {
-          create: cart.map((c5) => ({
-            productId: c5.productId,
-            name: c5.product.name,
-            image: parseImages(c5.product.images)[0] ?? null,
-            price: c5.product.price,
-            quantity: c5.quantity
-          }))
-        }
-      },
-      include: { items: true }
+    const created = await createOrder(tx, {
+      userId,
+      guestEmail: null,
+      lines: cart.map((c5) => ({ productId: c5.productId, variantId: c5.variantId, quantity: c5.quantity })),
+      address,
+      paymentMethod: b6.paymentMethod,
+      couponCode: b6.couponCode
     });
-    if (cod) {
-      for (const c5 of cart) await tx.product.update({ where: { id: c5.productId }, data: { soldCount: { increment: c5.quantity } } });
-    }
     await tx.cartItem.deleteMany({ where: { userId } });
     return created;
   }, TX_OPTS);
-  let payment = null;
-  if (order.paymentMethod === "RAZORPAY") {
-    try {
-      const g5 = await createGatewayOrder(order.total, order.id);
-      await prisma.order.update({ where: { id: order.id }, data: { razorpayOrderId: g5.id } });
-      payment = { keyId: publicKeyId(), razorpayOrderId: g5.id, amount: order.total, currency: "INR" };
-    } catch {
-      await cancelOrder(order.id).catch(() => void 0);
-      throw new AppError(502, "Payment gateway unavailable, please try again");
-    }
-  } else {
-    await sendMail(
-      req.user.email,
-      `Order #${order.id.slice(-8).toUpperCase()} confirmed`,
-      `Thanks for your order!
-
-Order #${order.id.slice(-8).toUpperCase()}
-Total: \u20B9${order.total / 100} (Cash on delivery)
-
-We'll let you know when it ships.
-
-\u2014 ${config.siteName}`
-    );
-  }
+  const payment = await startPayment(order, req.user.email);
   res.status(201).json({ order: serializeOrder(order), payment });
 });
 ordersRouter.get("/", async (req, res) => {
@@ -141139,7 +141259,7 @@ ordersRouter.post("/:id/return", async (req, res) => {
   }
   if (o3.returnRequest) throw conflict("A return has already been requested for this order");
   const created = await prisma.returnRequest.create({
-    data: { orderId: o3.id, userId: o3.userId, reason: b6.reason, details: b6.details ?? null }
+    data: { orderId: o3.id, userId: req.user.id, reason: b6.reason, details: b6.details ?? null }
   });
   if (config.mail.supportEmail) {
     await sendMail(
@@ -141182,20 +141302,20 @@ paymentsRouter.post("/webhook", async (req, res) => {
   }
   res.json({ ok: true });
 });
-paymentsRouter.post("/verify", authenticate, async (req, res) => {
+paymentsRouter.post("/verify", optionalAuth, async (req, res) => {
   const b6 = parse3(
     external_exports.object({ razorpay_order_id: external_exports.string().max(60), razorpay_payment_id: external_exports.string().max(60), razorpay_signature: external_exports.string().max(200) }),
     req.body
   );
   const order = await prisma.order.findUnique({ where: { razorpayOrderId: b6.razorpay_order_id }, include: { items: true } });
-  if (!order || order.userId !== req.user.id) throw notFound("Order not found");
+  if (!order || order.userId && order.userId !== req.user?.id) throw notFound("Order not found");
   if (!verifyPaymentSignature(b6.razorpay_order_id, b6.razorpay_payment_id, b6.razorpay_signature)) {
     throw new AppError(400, "Payment verification failed");
   }
   const changed = await markPaid(b6.razorpay_order_id, b6.razorpay_payment_id);
   if (changed) {
     await sendMail(
-      req.user.email,
+      order.userId ? req.user.email : order.guestEmail,
       `Payment received for order #${order.id.slice(-8).toUpperCase()}`,
       `Thanks! We received your payment of \u20B9${order.total / 100} for order #${order.id.slice(-8).toUpperCase()}.
 
@@ -141213,10 +141333,10 @@ We'll let you know when it ships.
   res.json({ order: serializeOrder(fresh) });
 });
 if (mockPayments) {
-  paymentsRouter.post("/mock-pay", authenticate, async (req, res) => {
+  paymentsRouter.post("/mock-pay", optionalAuth, async (req, res) => {
     const b6 = parse3(external_exports.object({ razorpayOrderId: external_exports.string().max(60) }), req.body);
     const order = await prisma.order.findUnique({ where: { razorpayOrderId: b6.razorpayOrderId } });
-    if (!order || order.userId !== req.user.id) throw notFound("Order not found");
+    if (!order || order.userId && order.userId !== req.user?.id) throw notFound("Order not found");
     const paymentId = `pay_mock_${crypto14.randomBytes(6).toString("hex")}`;
     res.json({
       razorpay_order_id: b6.razorpayOrderId,
@@ -141387,6 +141507,51 @@ async function sweepOrphanImages(opts2 = {}) {
   return { scanned: stored.length, deleted, skipped: null };
 }
 
+// src/services/variants.ts
+var optionSchema = external_exports.object({ name: text(30), values: external_exports.array(text(30)).min(1).max(20) });
+var variantInput = external_exports.object({
+  id: external_exports.string().max(40).optional(),
+  attrs: external_exports.record(external_exports.string().max(30), external_exports.string().max(30)),
+  price: external_exports.number().int().min(1).max(MAX_ORDER_VALUE),
+  mrp: external_exports.number().int().min(1).max(MAX_ORDER_VALUE),
+  stock: external_exports.number().int().min(0).max(1e6),
+  isActive: external_exports.boolean().default(true)
+});
+var discountOf = (price, mrp) => mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
+function validateVariants(options, variants) {
+  if (options.length === 0) return [];
+  if (new Set(options.map((o3) => o3.name.toLowerCase())).size !== options.length) throw new AppError(400, "Option names must be unique");
+  if (variants.length === 0) throw new AppError(400, "Add at least one variant for the options you defined");
+  const labels = variants.map((v) => {
+    if (v.mrp < v.price) throw new AppError(400, "A variant has an MRP lower than its price");
+    const parts = options.map((o3) => {
+      const val = v.attrs[o3.name];
+      if (!val || !o3.values.includes(val)) throw new AppError(400, `Variant is missing a valid "${o3.name}"`);
+      return val;
+    });
+    return parts.join(" / ");
+  });
+  if (new Set(labels).size !== labels.length) throw new AppError(400, "Two variants have the same combination of options");
+  return labels;
+}
+async function saveVariants(tx, productId, options, variants, labels) {
+  const existing = await tx.productVariant.findMany({ where: { productId }, select: { id: true } });
+  const keep = new Set(variants.map((v) => v.id).filter((x) => !!x && existing.some((e5) => e5.id === x)));
+  await tx.productVariant.deleteMany({ where: { productId, id: { notIn: [...keep] } } });
+  for (const [i5, v] of variants.entries()) {
+    const data = { label: labels[i5], attrs: JSON.stringify(v.attrs), price: v.price, mrp: v.mrp, stock: v.stock, isActive: v.isActive, sortOrder: i5 };
+    if (v.id && keep.has(v.id)) await tx.productVariant.update({ where: { id: v.id }, data });
+    else await tx.productVariant.create({ data: { ...data, productId } });
+  }
+  if (options.length === 0) return;
+  const active = variants.filter((v) => v.isActive);
+  const base2 = active.length ? active.reduce((a5, b6) => b6.price < a5.price ? b6 : a5) : variants[0];
+  await tx.product.update({
+    where: { id: productId },
+    data: { price: base2.price, mrp: base2.mrp, discountPct: discountOf(base2.price, base2.mrp), stock: active.reduce((s2, v) => s2 + v.stock, 0) }
+  });
+}
+
 // src/routes/admin.ts
 var adminRouter = (0, import_express6.Router)();
 adminRouter.use(authenticate, requireAdmin);
@@ -141428,7 +141593,7 @@ adminRouter.get("/stats", async (_req, res) => {
     customers,
     products,
     lowStock,
-    recentOrders: recent.map((o3) => ({ id: o3.id, total: o3.total, status: o3.status, createdAt: o3.createdAt, customer: o3.user.name })),
+    recentOrders: recent.map((o3) => ({ id: o3.id, total: o3.total, status: o3.status, createdAt: o3.createdAt, customer: buyerOf(o3).name })),
     salesByDay: days,
     statusCounts: statusCounts.map((s2) => ({ status: s2.status, count: s2._count }))
   });
@@ -141444,9 +141609,12 @@ var productSchema = external_exports.object({
   brand: text(60).optional(),
   categoryId: id,
   isActive: external_exports.boolean().default(true),
-  isFeatured: external_exports.boolean().default(false)
+  isFeatured: external_exports.boolean().default(false),
+  // Optional choices (Size, Colour...) with one variant per combination. When used, price / mrp / stock above are derived from the variants.
+  options: external_exports.array(optionSchema).max(3).default([]),
+  variants: external_exports.array(variantInput).max(60).default([])
 }).refine((p3) => p3.mrp >= p3.price, { message: "MRP must be greater than or equal to price", path: ["mrp"] });
-var discountOf = (price, mrp) => mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
+var discountOf2 = (price, mrp) => mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
 async function uniqueSlug(name2, excludeId) {
   const base2 = slugify2(name2);
   let slug = base2;
@@ -141462,16 +141630,22 @@ adminRouter.get("/products", async (req, res) => {
   if (q3.status === "low") where.stock = { lte: 5 };
   const [total, items] = await Promise.all([
     prisma.product.count({ where }),
-    prisma.product.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q3.page - 1) * q3.limit, take: q3.limit, include: { category: { select: { name: true } } } })
+    prisma.product.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q3.page - 1) * q3.limit, take: q3.limit, include: { category: { select: { name: true } }, variants: { orderBy: { sortOrder: "asc" } } } })
   ]);
   res.json({ items: items.map(productView), total, pages: Math.max(1, Math.ceil(total / q3.limit)) });
 });
 adminRouter.post("/products", async (req, res) => {
   const b6 = parse3(productSchema, req.body);
   if (!await prisma.category.findUnique({ where: { id: b6.categoryId } })) throw new AppError(400, "Unknown category");
-  const p3 = await prisma.product.create({
-    data: { ...b6, images: JSON.stringify(b6.images), highlights: JSON.stringify(b6.highlights), discountPct: discountOf(b6.price, b6.mrp), slug: await uniqueSlug(b6.name) }
-  });
+  const labels = validateVariants(b6.options, b6.variants);
+  const { options, variants, ...rest } = b6;
+  const p3 = await prisma.$transaction(async (tx) => {
+    const created = await tx.product.create({
+      data: { ...rest, images: JSON.stringify(b6.images), highlights: JSON.stringify(b6.highlights), options: JSON.stringify(options), discountPct: discountOf2(b6.price, b6.mrp), slug: await uniqueSlug(b6.name) }
+    });
+    await saveVariants(tx, created.id, options, variants, labels);
+    return tx.product.findUniqueOrThrow({ where: { id: created.id }, include: { variants: { orderBy: { sortOrder: "asc" } } } });
+  }, TX_OPTS);
   await audit(req.user.id, "CREATE", "Product", p3.id, { name: p3.name });
   res.status(201).json({ product: productView(p3) });
 });
@@ -141481,10 +141655,16 @@ adminRouter.put("/products/:id", async (req, res) => {
   const existing = await prisma.product.findUnique({ where: { id: pid } });
   if (!existing) throw notFound("Product not found");
   if (!await prisma.category.findUnique({ where: { id: b6.categoryId } })) throw new AppError(400, "Unknown category");
-  const p3 = await prisma.product.update({
-    where: { id: pid },
-    data: { ...b6, images: JSON.stringify(b6.images), highlights: JSON.stringify(b6.highlights), discountPct: discountOf(b6.price, b6.mrp), brand: b6.brand ?? null, slug: existing.name === b6.name ? existing.slug : await uniqueSlug(b6.name, pid) }
-  });
+  const labels = validateVariants(b6.options, b6.variants);
+  const { options, variants, ...rest } = b6;
+  const p3 = await prisma.$transaction(async (tx) => {
+    await tx.product.update({
+      where: { id: pid },
+      data: { ...rest, images: JSON.stringify(b6.images), highlights: JSON.stringify(b6.highlights), options: JSON.stringify(options), discountPct: discountOf2(b6.price, b6.mrp), brand: b6.brand ?? null, slug: existing.name === b6.name ? existing.slug : await uniqueSlug(b6.name, pid) }
+    });
+    await saveVariants(tx, pid, options, variants, labels);
+    return tx.product.findUniqueOrThrow({ where: { id: pid }, include: { variants: { orderBy: { sortOrder: "asc" } } } });
+  }, TX_OPTS);
   await audit(req.user.id, "UPDATE", "Product", pid, { name: p3.name });
   const kept = new Set(b6.images);
   await releaseImages(parseImages(existing.images).filter((u) => !kept.has(u)));
@@ -141532,19 +141712,21 @@ adminRouter.get("/orders", async (req, res) => {
     where.OR = [
       { id: { contains: q3.q, mode: "insensitive" } },
       { user: { email: { contains: q3.q, mode: "insensitive" } } },
-      { user: { name: { contains: q3.q, mode: "insensitive" } } }
+      { user: { name: { contains: q3.q, mode: "insensitive" } } },
+      { guestEmail: { contains: q3.q, mode: "insensitive" } }
     ];
   }
   const [total, orders] = await Promise.all([
     prisma.order.count({ where }),
     prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q3.page - 1) * q3.limit, take: q3.limit, include: { items: true, user: { select: { name: true, email: true } } } })
   ]);
-  res.json({ orders: orders.map(serializeOrder), total, pages: Math.max(1, Math.ceil(total / q3.limit)) });
+  res.json({ orders: orders.map((o3) => serializeOrder(withBuyer(o3))), total, pages: Math.max(1, Math.ceil(total / q3.limit)) });
 });
+var withBuyer = (o3) => o3.user ? o3 : { ...o3, user: { name: `${buyerOf(o3).name} (guest)`, email: o3.guestEmail ?? "" } };
 adminRouter.get("/orders/:id", async (req, res) => {
   const o3 = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { items: true, user: { select: { name: true, email: true } } } });
   if (!o3) throw notFound("Order not found");
-  res.json({ order: serializeOrder(o3) });
+  res.json({ order: serializeOrder(withBuyer(o3)) });
 });
 adminRouter.patch("/orders/:id/status", async (req, res) => {
   const b6 = parse3(
@@ -141576,13 +141758,14 @@ adminRouter.patch("/orders/:id/status", async (req, res) => {
   }
   await audit(req.user.id, "STATUS", "Order", oid, { from: o3.status, to: b6.status });
   const ref = "#" + oid.slice(-8).toUpperCase();
-  const link = `${config.clientOrigins[0]}/account/orders/${oid}`;
+  const buyer = buyerOf(o3);
+  const link = orderLinkOf(o3);
   if (b6.status === "SHIPPED") {
     const details = [b6.courier ? `Courier: ${b6.courier}` : "", b6.trackingNumber ? `Tracking number: ${b6.trackingNumber}` : ""].filter(Boolean).join("\n");
     await sendMail(
-      o3.user.email,
+      buyer.email,
       `Your order ${ref} has shipped`,
-      `Hi ${o3.user.name},
+      `Hi ${buyer.name},
 
 Good news: your order ${ref} is on its way.
 ${details}
@@ -141593,9 +141776,9 @@ Track it any time: ${link}
     );
   } else if (b6.status === "DELIVERED") {
     await sendMail(
-      o3.user.email,
+      buyer.email,
       `Your order ${ref} was delivered`,
-      `Hi ${o3.user.name},
+      `Hi ${buyer.name},
 
 Your order ${ref} has been delivered. You can review your items or request a return within ${config.returnWindowDays} days:
 ${link}
@@ -141682,7 +141865,7 @@ adminRouter.get("/export/orders.csv", async (_req, res) => {
     res,
     "orders.csv",
     ["Order", "Date", "Customer", "Email", "Status", "Payment", "Payment status", "Subtotal", "Discount", "Shipping", "Total", "Coupon", "Items"],
-    orders.map((o3) => [o3.id, o3.createdAt, o3.user.name, o3.user.email, o3.status, o3.paymentMethod, o3.paymentStatus, o3.subtotal / 100, o3.discount / 100, o3.shipping / 100, o3.total / 100, o3.couponCode, o3.items.map((i5) => `${i5.name} x${i5.quantity}`).join("; ")])
+    orders.map((o3) => [o3.id, o3.createdAt, buyerOf(o3).name, buyerOf(o3).email, o3.status, o3.paymentMethod, o3.paymentStatus, o3.subtotal / 100, o3.discount / 100, o3.shipping / 100, o3.total / 100, o3.couponCode, o3.items.map((i5) => `${i5.name} x${i5.quantity}`).join("; ")])
   );
 });
 adminRouter.get("/export/subscribers.csv", async (_req, res) => {
@@ -141766,6 +141949,45 @@ adminRouter.delete("/reviews/:id", async (req, res) => {
   await prisma.review.delete({ where: { id: r5.id } });
   await recomputeRating(r5.productId);
   await audit(req.user.id, "DELETE", "Review", r5.id);
+  res.json({ ok: true });
+});
+adminRouter.get("/questions", async (req, res) => {
+  const q3 = parse3(pageQuery.extend({ status: external_exports.enum(["unanswered", "answered", "all"]).default("unanswered") }), req.query);
+  const where = q3.status === "all" ? {} : q3.status === "answered" ? { answer: { not: null } } : { answer: null };
+  const [total, questions] = await Promise.all([
+    prisma.productQuestion.count({ where }),
+    prisma.productQuestion.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (q3.page - 1) * q3.limit,
+      take: q3.limit,
+      include: { user: { select: { name: true, email: true } }, product: { select: { name: true, slug: true } } }
+    })
+  ]);
+  res.json({ total, pages: Math.max(1, Math.ceil(total / q3.limit)), questions });
+});
+adminRouter.patch("/questions/:id", async (req, res) => {
+  const b6 = parse3(external_exports.object({ answer: text(1e3, 2).optional(), isHidden: external_exports.boolean().optional() }), req.body);
+  const existing = await prisma.productQuestion.findUnique({ where: { id: String(req.params.id) }, include: { user: { select: { email: true } }, product: { select: { name: true, slug: true } } } });
+  if (!existing) throw notFound("Question not found");
+  const updated = await prisma.productQuestion.update({
+    where: { id: existing.id },
+    data: { ...b6.answer !== void 0 ? { answer: b6.answer, answeredAt: /* @__PURE__ */ new Date() } : {}, ...b6.isHidden !== void 0 ? { isHidden: b6.isHidden } : {} }
+  });
+  await audit(req.user.id, b6.answer !== void 0 ? "ANSWER" : "UPDATE", "ProductQuestion", existing.id);
+  if (b6.answer !== void 0 && !existing.answer) {
+    void sendMail(existing.user.email, `Your question about ${existing.product.name} was answered`, `Q: ${existing.question}
+
+A: ${b6.answer}
+
+${config.clientOrigins[0]}/products/${existing.product.slug}`);
+  }
+  res.json({ question: updated });
+});
+adminRouter.delete("/questions/:id", async (req, res) => {
+  const r5 = await prisma.productQuestion.deleteMany({ where: { id: String(req.params.id) } });
+  if (r5.count === 0) throw notFound("Question not found");
+  await audit(req.user.id, "DELETE", "ProductQuestion", String(req.params.id));
   res.json({ ok: true });
 });
 adminRouter.get("/audit", async (req, res) => {
@@ -141864,6 +142086,44 @@ cronRouter.get("/maintenance", async (req, res) => {
   res.json({ ok: true, expiredOrders: expired, images });
 });
 
+// src/routes/questions.ts
+var import_express10 = __toESM(require_express2(), 1);
+var questionsRouter = (0, import_express10.Router)();
+var shortName = (name2) => {
+  const [first, ...rest] = name2.trim().split(/\s+/);
+  return rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first;
+};
+questionsRouter.get("/product/:productId", async (req, res) => {
+  const productId = parse3(id, req.params.productId);
+  const page = parse3(external_exports.coerce.number().int().min(1).max(500).default(1), req.query.page);
+  const where = { productId, isHidden: false };
+  const [total, rows] = await Promise.all([
+    prisma.productQuestion.count({ where }),
+    prisma.productQuestion.findMany({
+      where,
+      orderBy: [{ answeredAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+      skip: (page - 1) * 10,
+      take: 10,
+      include: { user: { select: { name: true } } }
+    })
+  ]);
+  res.json({
+    total,
+    pages: Math.max(1, Math.ceil(total / 10)),
+    questions: rows.map((q3) => ({ id: q3.id, question: q3.question, answer: q3.answer, answeredAt: q3.answeredAt, createdAt: q3.createdAt, askedBy: shortName(q3.user.name) }))
+  });
+});
+var DAILY_LIMIT = 5;
+questionsRouter.post("/product/:productId", authenticate, async (req, res) => {
+  const productId = parse3(id, req.params.productId);
+  const b6 = parse3(external_exports.object({ question: text(300, 10) }), req.body);
+  if (!await prisma.product.findFirst({ where: { id: productId, isActive: true }, select: { id: true } })) throw notFound("Product not found");
+  const recent = await prisma.productQuestion.count({ where: { userId: req.user.id, createdAt: { gte: new Date(Date.now() - 24 * 36e5) } } });
+  if (recent >= DAILY_LIMIT) throw new AppError(429, "You have asked a lot of questions today. Please try again tomorrow.");
+  const q3 = await prisma.productQuestion.create({ data: { productId, userId: req.user.id, question: b6.question } });
+  res.status(201).json({ question: { id: q3.id, question: q3.question, answer: null, answeredAt: null, createdAt: q3.createdAt, askedBy: shortName(req.user.name) } });
+});
+
 // src/routes/media.ts
 import { pipeline as pipeline3 } from "node:stream";
 var mediaHandler = async (req, res) => {
@@ -141882,7 +142142,7 @@ var mediaHandler = async (req, res) => {
 
 // src/app.ts
 function createApp() {
-  const app = (0, import_express10.default)();
+  const app = (0, import_express11.default)();
   app.disable("x-powered-by");
   if (config.trustProxy) app.set("trust proxy", 1);
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
@@ -141892,15 +142152,15 @@ function createApp() {
       credentials: true
     })
   );
-  app.use("/api/payments/webhook", import_express10.default.raw({ type: "*/*", limit: "1mb" }));
-  app.use(import_express10.default.json({ limit: "100kb" }));
+  app.use("/api/payments/webhook", import_express11.default.raw({ type: "*/*", limit: "1mb" }));
+  app.use(import_express11.default.json({ limit: "100kb" }));
   app.use((0, import_cookie_parser.default)());
   app.use(originGuard);
   app.get("/api/media/:name", mediaHandler);
   app.use("/api", globalLimiter());
   app.use(
     "/uploads",
-    import_express10.default.static(UPLOAD_DIR, {
+    import_express11.default.static(UPLOAD_DIR, {
       index: false,
       dotfiles: "deny",
       setHeaders: (res) => {
@@ -141919,6 +142179,7 @@ function createApp() {
   app.use("/api/contact", contactRouter);
   app.use("/api/newsletter", newsletterRouter);
   app.use("/api/cron", cronRouter);
+  app.use("/api/questions", questionsRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
