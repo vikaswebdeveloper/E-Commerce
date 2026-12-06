@@ -7,6 +7,7 @@ import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
+import Compare from './pages/Compare';
 import { Forgot, Login, Reset, Signup, Unsubscribed, VerifyEmail } from './pages/AuthPages';
 import { StaticPage, NotFound } from './pages/Static';
 
@@ -53,6 +54,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="products" element={<Products />} />
             <Route path="products/:slug" element={<ProductDetail />} />
+            <Route path="compare" element={<Compare />} />
             <Route path="cart" element={<RequireAuth><Cart /></RequireAuth>} />
             <Route path="wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
             <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />

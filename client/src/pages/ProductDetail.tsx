@@ -8,6 +8,7 @@ import { api } from '../lib/api';
 import { BRAND, pageTitle } from '../lib/brand';
 import { date, deliveryWindow, discountPct, money } from '../lib/format';
 import { pushRecent, useRecent } from '../lib/recent';
+import { MAX_COMPARE, useCompare } from '../lib/compare';
 
 /** Main image with a magnifier on hover (desktop) and thumbnail strip. */
 function Gallery({ images, name }: { images: string[]; name: string }) {
@@ -78,6 +79,7 @@ function DeliveryCheck() {
 export default function ProductDetail() {
   const { slug } = useParams();
   const { user, wishlist, toggleWish, addToCart, toast } = useApp();
+  const cmp = useCompare();
   const nav = useNavigate();
   const { data, loading, error } = useAsync(() => api.get(`/api/products/${slug}`), [slug]);
   const [qty, setQty] = useState(1);
@@ -173,6 +175,7 @@ export default function ProductDetail() {
               <button className={`btn-outline btn-lg ${p.stock === 0 ? 'flex-1' : '!px-4'}`} aria-pressed={wished} onClick={() => toggleWish(p.id)} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}>
                 <Icon name="heart" className={`h-5 w-5 ${wished ? 'fill-rose-500 stroke-rose-500' : ''}`} />{p.stock === 0 && <span>{wished ? 'Saved' : 'Save for later'}</span>}
               </button>
+              <button className="btn-outline btn-lg !px-4" aria-pressed={cmp.has(p.id)} onClick={() => { if (!cmp.toggle({ id: p.id, name: p.name, image: p.images?.[0] ?? null })) toast(`You can compare up to ${MAX_COMPARE} products`); }} aria-label={cmp.has(p.id) ? 'Remove from compare' : 'Add to compare'}><Icon name="compare" className={`h-5 w-5 ${cmp.has(p.id) ? 'text-brand-600' : ''}`} /></button>
               <button className="btn-outline btn-lg !px-4" onClick={share} aria-label="Share this product"><Icon name="share" className="h-5 w-5" /></button>
             </div>
 

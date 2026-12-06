@@ -19,6 +19,8 @@ catalogRouter.get('/categories', async (_req, res) => {
 const listQuery = z.object({
   q: z.string().trim().max(100).optional(),
   category: z.string().max(80).optional(),
+  // Comma-separated product ids (used by the compare page): at most 4.
+  ids: z.string().max(200).optional(),
   brand: z.string().max(80).optional(),
   minPrice: z.coerce.number().int().min(0).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
@@ -51,6 +53,7 @@ catalogRouter.get('/products', async (req, res) => {
     ];
   }
   if (q.category) where.category = { slug: q.category };
+  if (q.ids) where.id = { in: q.ids.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 4) };
   if (q.brand) where.brand = q.brand;
   if (q.minPrice !== undefined || q.maxPrice !== undefined) where.price = { gte: q.minPrice, lte: q.maxPrice };
   if (q.rating) where.ratingAvg = { gte: q.rating };

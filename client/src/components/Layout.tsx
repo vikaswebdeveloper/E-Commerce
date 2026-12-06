@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { money } from '../lib/format';
 import { clearSearches, pushSearch, readSearches } from '../lib/recent';
 import { BRAND } from '../lib/brand';
+import CompareBar from './CompareBar';
 import CartDrawer from './CartDrawer';
 import Logo from './Logo';
 import { Icon } from './icons';
@@ -467,6 +468,7 @@ export default function Layout() {
       <Footer />
       <MobileTabs onSearch={() => setSearching(true)} />
       <CartDrawer />
+      <CompareBar />
     </div>
   );
 }

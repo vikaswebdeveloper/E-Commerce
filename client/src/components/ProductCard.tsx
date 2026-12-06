@@ -4,11 +4,14 @@ import { useApp } from '../context/app';
 import { discountPct, FREE_SHIPPING } from '../lib/format';
 import { Icon } from './icons';
 import { Img, Price, RatingChip } from './ui';
+import { useCompare } from '../lib/compare';
 
 type Layout = 'grid' | 'list';
 
 export default function ProductCard({ p, layout = 'grid', className = '' }: { p: any; layout?: Layout; className?: string }) {
   const { wishlist, toggleWish, addToCart } = useApp();
+  const cmp = useCompare();
+  const comparing = cmp.has(p.id);
   const [adding, setAdding] = useState(false);
   const off = discountPct(p.price, p.mrp);
   const wished = wishlist.has(p.id);
@@ -41,6 +44,17 @@ export default function ProductCard({ p, layout = 'grid', className = '' }: { p:
     </button>
   );
 
+  const compareBtn = (
+    <button
+      onClick={() => cmp.toggle({ id: p.id, name: p.name, image: p.images?.[0] ?? null })}
+      aria-label={comparing ? `Remove ${p.name} from compare` : `Compare ${p.name}`}
+      aria-pressed={comparing}
+      className={`absolute right-2.5 top-14 grid h-9 w-9 place-items-center rounded-full shadow-card transition hover:scale-110 ${comparing ? 'bg-brand-600 text-white' : 'bg-white/95 text-slate-600 hover:text-brand-600'}`}
+    >
+      <Icon name="compare" className="h-[18px] w-[18px]" />
+    </button>
+  );
+
   const image = (
     <div className={`relative overflow-hidden bg-slate-100 ${list ? 'aspect-square w-40 shrink-0 sm:w-56' : 'aspect-square'}`}>
       <Link to={`/products/${p.slug}`} tabIndex={-1} aria-hidden="true">
@@ -49,6 +63,7 @@ export default function ProductCard({ p, layout = 'grid', className = '' }: { p:
       </Link>
       {badges}
       {heart}
+      {compareBtn}
       {soldOut && <div className="absolute inset-0 grid place-items-center bg-white/70 backdrop-blur-[1px] dark:bg-black/50"><span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-50">Out of stock</span></div>}
     </div>
   );
