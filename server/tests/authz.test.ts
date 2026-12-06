@@ -48,7 +48,7 @@ describe('admin routes are protected', () => {
 describe('customer-only routes need login', () => {
   it.each([
     ['get', '/api/cart'], ['get', '/api/wishlist'], ['get', '/api/addresses'], ['get', '/api/orders'], ['post', '/api/orders'],
-    ['post', '/api/payments/verify'], ['put', '/api/reviews/product/x'],
+    ['put', '/api/reviews/product/x'],
   ])('anonymous %s %s -> 401', async (m, url) => {
     expect((await (request(app) as any)[m](url).send({})).status).toBe(401);
   });

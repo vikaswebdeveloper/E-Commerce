@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import multer from 'multer';
 import { z } from 'zod';
 import { prisma } from '../db.js';
-import { config, MAX_ORDER_VALUE } from '../config.js';
+import { config, MAX_ORDER_VALUE, TX_OPTS } from '../config.js';
 import { sendMail } from '../lib/mailer.js';
 import { refundPayment } from '../services/razorpay.js';
 import { saveImage } from '../services/storage.js';
@@ -12,8 +12,9 @@ import { authenticate, requireAdmin } from '../middleware/auth.js';
 import { AppError, conflict, forbidden, notFound } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
 import { id, imageUrl, parse, parseImages, slugify, text } from '../lib/validate.js';
-import { cancelOrder, ORDER_TRANSITIONS, productView, serializeOrder } from '../services/orders.js';
+import { buyerOf, cancelOrder, ORDER_TRANSITIONS, orderLinkOf, productView, serializeOrder } from '../services/orders.js';
 import { recomputeRating } from './account.js';
+import { saveVariants, validateVariants, optionSchema, variantInput } from '../services/variants.js';
 
 export const adminRouter = Router();
 adminRouter.use(authenticate, requireAdmin);
@@ -55,7 +56,7 @@ adminRouter.get('/stats', async (_req, res) => {
   res.json({
     revenue: revenue._sum.total ?? 0,
     orders, customers, products, lowStock,
-    recentOrders: recent.map((o) => ({ id: o.id, total: o.total, status: o.status, createdAt: o.createdAt, customer: o.user.name })),
+    recentOrders: recent.map((o) => ({ id: o.id, total: o.total, status: o.status, createdAt: o.createdAt, customer: buyerOf(o).name })),
     salesByDay: days,
     statusCounts: statusCounts.map((s) => ({ status: s.status, count: s._count })),
   });
@@ -75,6 +76,9 @@ const productSchema = z
     categoryId: id,
     isActive: z.boolean().default(true),
     isFeatured: z.boolean().default(false),
+    // Optional choices (Size, Colour...) with one variant per combination. When used, price / mrp / stock above are derived from the variants.
+    options: z.array(optionSchema).max(3).default([]),
+    variants: z.array(variantInput).max(60).default([]),
   })
   .refine((p) => p.mrp >= p.price, { message: 'MRP must be greater than or equal to price', path: ['mrp'] });
 
@@ -96,7 +100,7 @@ adminRouter.get('/products', async (req, res) => {
   if (q.status === 'low') where.stock = { lte: 5 };
   const [total, items] = await Promise.all([
     prisma.product.count({ where }),
-    prisma.product.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (q.page - 1) * q.limit, take: q.limit, include: { category: { select: { name: true } } } }),
+    prisma.product.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (q.page - 1) * q.limit, take: q.limit, include: { category: { select: { name: true } }, variants: { orderBy: { sortOrder: 'asc' } } } }),
   ]);
   res.json({ items: items.map(productView), total, pages: Math.max(1, Math.ceil(total / q.limit)) });
 });
@@ -104,9 +108,15 @@ adminRouter.get('/products', async (req, res) => {
 adminRouter.post('/products', async (req, res) => {
   const b = parse(productSchema, req.body);
   if (!(await prisma.category.findUnique({ where: { id: b.categoryId } }))) throw new AppError(400, 'Unknown category');
-  const p = await prisma.product.create({
-    data: { ...b, images: JSON.stringify(b.images), highlights: JSON.stringify(b.highlights), discountPct: discountOf(b.price, b.mrp), slug: await uniqueSlug(b.name) },
-  });
+  const labels = validateVariants(b.options, b.variants);
+  const { options, variants, ...rest } = b;
+  const p = await prisma.$transaction(async (tx) => {
+    const created = await tx.product.create({
+      data: { ...rest, images: JSON.stringify(b.images), highlights: JSON.stringify(b.highlights), options: JSON.stringify(options), discountPct: discountOf(b.price, b.mrp), slug: await uniqueSlug(b.name) },
+    });
+    await saveVariants(tx, created.id, options, variants, labels);
+    return tx.product.findUniqueOrThrow({ where: { id: created.id }, include: { variants: { orderBy: { sortOrder: 'asc' } } } });
+  }, TX_OPTS);
   await audit(req.user!.id, 'CREATE', 'Product', p.id, { name: p.name });
   res.status(201).json({ product: productView(p) });
 });
@@ -117,10 +127,16 @@ adminRouter.put('/products/:id', async (req, res) => {
   const existing = await prisma.product.findUnique({ where: { id: pid } });
   if (!existing) throw notFound('Product not found');
   if (!(await prisma.category.findUnique({ where: { id: b.categoryId } }))) throw new AppError(400, 'Unknown category');
-  const p = await prisma.product.update({
-    where: { id: pid },
-    data: { ...b, images: JSON.stringify(b.images), highlights: JSON.stringify(b.highlights), discountPct: discountOf(b.price, b.mrp), brand: b.brand ?? null, slug: existing.name === b.name ? existing.slug : await uniqueSlug(b.name, pid) },
-  });
+  const labels = validateVariants(b.options, b.variants);
+  const { options, variants, ...rest } = b;
+  const p = await prisma.$transaction(async (tx) => {
+    await tx.product.update({
+      where: { id: pid },
+      data: { ...rest, images: JSON.stringify(b.images), highlights: JSON.stringify(b.highlights), options: JSON.stringify(options), discountPct: discountOf(b.price, b.mrp), brand: b.brand ?? null, slug: existing.name === b.name ? existing.slug : await uniqueSlug(b.name, pid) },
+    });
+    await saveVariants(tx, pid, options, variants, labels);
+    return tx.product.findUniqueOrThrow({ where: { id: pid }, include: { variants: { orderBy: { sortOrder: 'asc' } } } });
+  }, TX_OPTS);
   await audit(req.user!.id, 'UPDATE', 'Product', pid, { name: p.name });
   // Images dropped from the product are deleted from storage right away.
   const kept = new Set(b.images);
@@ -226,19 +242,20 @@ adminRouter.patch('/orders/:id/status', async (req, res) => {
 
   // Tell the customer (awaited: serverless hosts may freeze the function after the response).
   const ref = '#' + oid.slice(-8).toUpperCase();
-  const link = `${config.clientOrigins[0]}/account/orders/${oid}`;
+  const buyer = buyerOf(o);
+  const link = orderLinkOf(o);
   if (b.status === 'SHIPPED') {
     const details = [b.courier ? `Courier: ${b.courier}` : '', b.trackingNumber ? `Tracking number: ${b.trackingNumber}` : ''].filter(Boolean).join('\n');
     await sendMail(
-      o.user.email,
+      buyer.email,
       `Your order ${ref} has shipped`,
-      `Hi ${o.user.name},\n\nGood news: your order ${ref} is on its way.\n${details}\n\nTrack it any time: ${link}\n\n— ${config.siteName}`,
+      `Hi ${buyer.name},\n\nGood news: your order ${ref} is on its way.\n${details}\n\nTrack it any time: ${link}\n\n— ${config.siteName}`,
     );
   } else if (b.status === 'DELIVERED') {
     await sendMail(
-      o.user.email,
+      buyer.email,
       `Your order ${ref} was delivered`,
-      `Hi ${o.user.name},\n\nYour order ${ref} has been delivered. You can review your items or request a return within ${config.returnWindowDays} days:\n${link}\n\n— ${config.siteName}`,
+      `Hi ${buyer.name},\n\nYour order ${ref} has been delivered. You can review your items or request a return within ${config.returnWindowDays} days:\n${link}\n\n— ${config.siteName}`,
     );
   }
   res.json({ order: serializeOrder(result) });
@@ -322,7 +339,7 @@ const sendCsv = (res: import('express').Response, name: string, header: string[]
 adminRouter.get('/export/orders.csv', async (_req, res) => {
   const orders = await prisma.order.findMany({ orderBy: { createdAt: 'desc' }, take: 5000, include: { user: { select: { name: true, email: true } }, items: true } });
   sendCsv(res, 'orders.csv', ['Order', 'Date', 'Customer', 'Email', 'Status', 'Payment', 'Payment status', 'Subtotal', 'Discount', 'Shipping', 'Total', 'Coupon', 'Items'],
-    orders.map((o) => [o.id, o.createdAt, o.user.name, o.user.email, o.status, o.paymentMethod, o.paymentStatus, o.subtotal / 100, o.discount / 100, o.shipping / 100, o.total / 100, o.couponCode, o.items.map((i) => `${i.name} x${i.quantity}`).join('; ')]));
+    orders.map((o) => [o.id, o.createdAt, buyerOf(o).name, buyerOf(o).email, o.status, o.paymentMethod, o.paymentStatus, o.subtotal / 100, o.discount / 100, o.shipping / 100, o.total / 100, o.couponCode, o.items.map((i) => `${i.name} x${i.quantity}`).join('; ')]));
 });
 
 adminRouter.get('/export/subscribers.csv', async (_req, res) => {

@@ -161,8 +161,8 @@ describe('file upload', () => {
 });
 
 describe('mock payment endpoint', () => {
-  it('requires authentication and only returns signatures for the caller’s own order', async () => {
-    expect((await request(app).post('/api/payments/mock-pay').send({ razorpayOrderId: 'x' })).status).toBe(401);
+  it('never returns signatures for someone else’s order (guest orders have no owner, so only they are open)', async () => {
+    expect((await request(app).post('/api/payments/mock-pay').send({ razorpayOrderId: 'x' })).status).toBe(404);
     const c = await customer();
     expect((await c.agent.post('/api/payments/mock-pay').send({ razorpayOrderId: 'order_nope' })).status).toBe(404);
   });

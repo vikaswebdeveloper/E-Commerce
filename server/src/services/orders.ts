@@ -3,7 +3,17 @@ import { prisma } from '../db.js';
 import { AppError, conflict } from '../lib/errors.js';
 import { refundPayment } from './razorpay.js';
 import { parseImages } from '../lib/validate.js';
-import { TX_OPTS } from '../config.js';
+import { config, TX_OPTS } from '../config.js';
+
+/** Who to contact about an order: the account holder, or the guest who checked out without an account. */
+export const buyerOf = (o: { user?: { name: string; email: string } | null; guestEmail?: string | null; shippingAddress: string }) => ({
+  name: o.user?.name ?? (safeJson(o.shippingAddress).fullName as string | undefined) ?? 'there',
+  email: (o.user?.email ?? o.guestEmail) as string,
+});
+
+/** Link to the order page: the account page for members, the tracking page for guests. */
+export const orderLinkOf = (o: { id: string; userId?: string | null; guestEmail?: string | null }) =>
+  o.userId ? `${config.clientOrigins[0]}/account/orders/${o.id}` : `${config.clientOrigins[0]}/track?order=${o.id.slice(-8).toUpperCase()}&email=${encodeURIComponent(o.guestEmail ?? '')}`;
 
 export const serializeOrder = (o: any) => ({
   ...o,
@@ -30,9 +40,10 @@ export const ORDER_TRANSITIONS: Record<string, string[]> = {
 };
 
 /** Restock items and release the coupon within a transaction. */
-async function release(tx: Prisma.TransactionClient, order: { id: string; couponCode: string | null; items: { productId: string; quantity: number }[] }) {
+async function release(tx: Prisma.TransactionClient, order: { id: string; couponCode: string | null; items: { productId: string; variantId?: string | null; quantity: number }[] }) {
   for (const it of order.items) {
     await tx.product.update({ where: { id: it.productId }, data: { stock: { increment: it.quantity } } });
+    if (it.variantId) await tx.productVariant.updateMany({ where: { id: it.variantId }, data: { stock: { increment: it.quantity } } });
   }
   if (order.couponCode) {
     await tx.coupon.updateMany({ where: { code: order.couponCode, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
@@ -141,4 +152,18 @@ export async function expireStaleOrders(ttlMinutes: number) {
   return stale.length;
 }
 
-export const productView = (p: any) => ({ ...p, images: parseImages(p.images), highlights: parseImages(p.highlights ?? '[]') });
+const parseJson = (s: unknown, fallback: any) => {
+  try {
+    return typeof s === 'string' ? JSON.parse(s) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+export const productView = (p: any) => ({
+  ...p,
+  images: parseImages(p.images),
+  highlights: parseImages(p.highlights ?? '[]'),
+  options: parseJson(p.options, []),
+  ...(p.variants ? { variants: p.variants.map((v: any) => ({ ...v, attrs: parseJson(v.attrs, {}) })) } : {}),
+});

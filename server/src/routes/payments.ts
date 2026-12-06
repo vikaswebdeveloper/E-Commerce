@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '../db.js';
 import { config, mockPayments } from '../config.js';
-import { authenticate } from '../middleware/auth.js';
+import { optionalAuth } from '../middleware/auth.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { parse } from '../lib/validate.js';
 import { markPaid, refundLatePayment, serializeOrder } from '../services/orders.js';
@@ -45,20 +45,20 @@ paymentsRouter.post('/webhook', async (req, res) => {
 });
 
 /** Called by the browser after checkout succeeds. Verifies the HMAC signature server-side. */
-paymentsRouter.post('/verify', authenticate, async (req, res) => {
+paymentsRouter.post('/verify', optionalAuth, async (req, res) => {
   const b = parse(
     z.object({ razorpay_order_id: z.string().max(60), razorpay_payment_id: z.string().max(60), razorpay_signature: z.string().max(200) }),
     req.body,
   );
   const order = await prisma.order.findUnique({ where: { razorpayOrderId: b.razorpay_order_id }, include: { items: true } });
-  if (!order || order.userId !== req.user!.id) throw notFound('Order not found');
+  if (!order || (order.userId && order.userId !== req.user?.id)) throw notFound('Order not found'); // guest orders (no userId) are authorised by the payment signature below
   if (!verifyPaymentSignature(b.razorpay_order_id, b.razorpay_payment_id, b.razorpay_signature)) {
     throw new AppError(400, 'Payment verification failed');
   }
   const changed = await markPaid(b.razorpay_order_id, b.razorpay_payment_id);
   if (changed) {
     await sendMail(
-      req.user!.email,
+      order.userId ? req.user!.email : order.guestEmail!,
       `Payment received for order #${order.id.slice(-8).toUpperCase()}`,
       `Thanks! We received your payment of ₹${order.total / 100} for order #${order.id.slice(-8).toUpperCase()}.\n\nWe'll let you know when it ships.\n\n— ${config.siteName}`,
     );
@@ -75,10 +75,10 @@ paymentsRouter.post('/verify', authenticate, async (req, res) => {
 
 /* Mock gateway: only exists when no Razorpay keys are configured AND not in production. */
 if (mockPayments) {
-  paymentsRouter.post('/mock-pay', authenticate, async (req, res) => {
+  paymentsRouter.post('/mock-pay', optionalAuth, async (req, res) => {
     const b = parse(z.object({ razorpayOrderId: z.string().max(60) }), req.body);
     const order = await prisma.order.findUnique({ where: { razorpayOrderId: b.razorpayOrderId } });
-    if (!order || order.userId !== req.user!.id) throw notFound('Order not found');
+    if (!order || (order.userId && order.userId !== req.user?.id)) throw notFound('Order not found');
     const paymentId = `pay_mock_${crypto.randomBytes(6).toString('hex')}`;
     res.json({
       razorpay_order_id: b.razorpayOrderId,

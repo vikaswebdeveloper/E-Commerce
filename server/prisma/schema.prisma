@@ -10,35 +10,35 @@ datasource db {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  name          String
-  email         String         @unique
-  passwordHash  String
-  role          String         @default("CUSTOMER") // CUSTOMER | ADMIN
-  isBlocked     Boolean        @default(false)
-  tokenVersion  Int            @default(0)
-  failedLogins  Int            @default(0)
-  lockedUntil   DateTime?
-  resetTokenHash String?
-  resetExpires  DateTime?
+  id              String            @id @default(cuid())
+  name            String
+  email           String            @unique
+  passwordHash    String
+  role            String            @default("CUSTOMER") // CUSTOMER | ADMIN
+  isBlocked       Boolean           @default(false)
+  tokenVersion    Int               @default(0)
+  failedLogins    Int               @default(0)
+  lockedUntil     DateTime?
+  resetTokenHash  String?
+  resetExpires    DateTime?
   // Email verification
   emailVerifiedAt DateTime?
   verifyTokenHash String?
   verifyExpires   DateTime?
   // Two-factor authentication (TOTP). The secret is stored encrypted (AES-256-GCM), recovery codes as hashes.
   totpSecret      String?
-  totpEnabled     Boolean        @default(false)
-  totpLastStep    Int            @default(0)
-  recoveryCodes   String         @default("[]")
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  addresses     Address[]
-  cart          CartItem[]
-  wishlist      WishlistItem[]
-  reviews       Review[]
-  questions     ProductQuestion[]
-  orders        Order[]
-  returns       ReturnRequest[]
+  totpEnabled     Boolean           @default(false)
+  totpLastStep    Int               @default(0)
+  recoveryCodes   String            @default("[]")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  addresses       Address[]
+  cart            CartItem[]
+  wishlist        WishlistItem[]
+  reviews         Review[]
+  questions       ProductQuestion[]
+  orders          Order[]
+  returns         ReturnRequest[]
 }
 
 model Category {
@@ -74,26 +74,28 @@ model ReturnRequest {
 }
 
 model Product {
-  id          String         @id @default(cuid())
+  id          String            @id @default(cuid())
   name        String
-  slug        String         @unique
+  slug        String            @unique
   description String
   price       Int // paise
   mrp         Int // paise
-  stock       Int            @default(0)
-  images      String         @default("[]") // JSON array of urls
+  stock       Int               @default(0)
+  images      String            @default("[]") // JSON array of urls
   brand       String?
   categoryId  String
-  category    Category       @relation(fields: [categoryId], references: [id])
-  isActive    Boolean        @default(true)
-  isFeatured  Boolean        @default(false)
-  ratingAvg   Float          @default(0)
-  ratingCount Int            @default(0)
-  soldCount   Int            @default(0)
-  highlights  String         @default("[]") // JSON array of short bullet points
-  discountPct Int            @default(0) // kept in sync with price/mrp so "deals" can be sorted in the database
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  category    Category          @relation(fields: [categoryId], references: [id])
+  isActive    Boolean           @default(true)
+  isFeatured  Boolean           @default(false)
+  ratingAvg   Float             @default(0)
+  ratingCount Int               @default(0)
+  soldCount   Int               @default(0)
+  highlights  String            @default("[]") // JSON array of short bullet points
+  options     String            @default("[]") // JSON [{ name: "Size", values: ["S","M"] }]: the choices shoppers pick from. price / mrp / stock above are kept in sync with the variants (lowest price, total stock)
+  variants    ProductVariant[]
+  discountPct Int               @default(0) // kept in sync with price/mrp so "deals" can be sorted in the database
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
   reviews     Review[]
   questions   ProductQuestion[]
   wishlist    WishlistItem[]
@@ -102,6 +104,23 @@ model Product {
 
   @@index([categoryId])
   @@index([isActive, createdAt])
+}
+
+model ProductVariant {
+  id         String      @id @default(cuid())
+  productId  String
+  label      String // "M / Black"
+  attrs      String      @default("{}") // JSON { Size: "M", Color: "Black" }
+  price      Int // paise
+  mrp        Int // paise
+  stock      Int         @default(0)
+  sortOrder  Int         @default(0)
+  isActive   Boolean     @default(true)
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([productId, label])
 }
 
 model Review {
@@ -146,14 +165,17 @@ model WishlistItem {
 }
 
 model CartItem {
-  id        String  @id @default(cuid())
-  userId    String
-  productId String
-  quantity  Int
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  id         String          @id @default(cuid())
+  userId     String
+  productId  String
+  variantId  String?
+  variantKey String          @default("") // variantId or "": lets one product sit in the cart once per variant
+  quantity   Int
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant    ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, productId])
+  @@unique([userId, productId, variantKey])
 }
 
 model Address {
@@ -171,57 +193,62 @@ model Address {
 }
 
 model Order {
-  id                String      @id @default(cuid())
-  userId            String
-  user              User        @relation(fields: [userId], references: [id])
+  id                String         @id @default(cuid())
+  userId            String? // null for guest checkout
+  user              User?          @relation(fields: [userId], references: [id])
+  guestEmail        String? // set for guest checkout; used with the order number to track the order
   status            String // PENDING_PAYMENT | PAID | PROCESSING | SHIPPED | DELIVERED | CANCELLED | REFUNDED
   paymentMethod     String // RAZORPAY | COD
-  paymentStatus     String      @default("PENDING") // PENDING | PAID | FAILED | REFUNDED
+  paymentStatus     String         @default("PENDING") // PENDING | PAID | FAILED | REFUNDED
   subtotal          Int
-  discount          Int         @default(0)
-  shipping          Int         @default(0)
+  discount          Int            @default(0)
+  shipping          Int            @default(0)
   total             Int
   couponCode        String?
-  razorpayOrderId   String?     @unique
+  razorpayOrderId   String?        @unique
   razorpayPaymentId String?
   shippingAddress   String // JSON snapshot
   trackingNumber    String?
   courier           String?
   shippedAt         DateTime?
   deliveredAt       DateTime?
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
   items             OrderItem[]
   returnRequest     ReturnRequest?
 
   @@index([userId, createdAt])
+  @@index([guestEmail])
   @@index([status])
 }
 
 model OrderItem {
-  id        String  @id @default(cuid())
-  orderId   String
-  productId String
-  name      String
-  image     String?
-  price     Int
-  quantity  Int
-  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product   Product @relation(fields: [productId], references: [id])
+  id           String          @id @default(cuid())
+  orderId      String
+  productId    String
+  variantId    String?
+  variantLabel String?
+  name         String
+  image        String?
+  price        Int
+  quantity     Int
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product         @relation(fields: [productId], references: [id])
+  variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
 }
 
 model Coupon {
-  id         String    @id @default(cuid())
-  code       String    @unique
-  type       String // PERCENT | FLAT
-  value      Int // percent (1-100) or paise
-  minOrder   Int       @default(0)
+  id          String    @id @default(cuid())
+  code        String    @unique
+  type        String // PERCENT | FLAT
+  value       Int // percent (1-100) or paise
+  minOrder    Int       @default(0)
   maxDiscount Int?
-  usageLimit Int?
-  usedCount  Int       @default(0)
-  expiresAt  DateTime?
-  isActive   Boolean   @default(true)
-  createdAt  DateTime  @default(now())
+  usageLimit  Int?
+  usedCount   Int       @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
 }
 
 model AuditLog {

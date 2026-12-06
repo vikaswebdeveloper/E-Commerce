@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
 import { couponLimiter } from '../middleware/security.js';
-import { conflict, notFound } from '../lib/errors.js';
-import { id, parse, parseImages, text } from '../lib/validate.js';
+import { AppError, conflict, notFound } from '../lib/errors.js';
+import { resolveLines } from '../services/cart.js';
+import { id, parse, text } from '../lib/validate.js';
 import { computeDiscount, computeShipping } from '../services/pricing.js';
 import { productView } from '../services/orders.js';
 
@@ -15,36 +16,35 @@ const cartRouter = Router();
 cartRouter.use(authenticate);
 
 async function loadCart(userId: string) {
-  const rows = await prisma.cartItem.findMany({
-    where: { userId },
-    include: { product: true },
-    orderBy: { id: 'asc' },
-  });
-  const items = rows
-    .filter((r) => r.product.isActive)
-    .map((r) => ({
-      id: r.id,
-      productId: r.productId,
-      quantity: r.quantity,
-      available: r.product.stock >= r.quantity,
-      product: { id: r.product.id, name: r.product.name, slug: r.product.slug, price: r.product.price, mrp: r.product.mrp, stock: r.product.stock, images: parseImages(r.product.images) },
-    }));
-  const subtotal = items.reduce((s, i) => s + i.product.price * i.quantity, 0);
-  return { items, subtotal, count: items.reduce((s, i) => s + i.quantity, 0) };
+  const rows = await prisma.cartItem.findMany({ where: { userId }, orderBy: { id: 'asc' } });
+  return resolveLines(rows.map((r) => ({ id: r.id, productId: r.productId, variantId: r.variantId, quantity: r.quantity })));
 }
+
+/** Loads a product (and the chosen variant) for the cart and returns how many units are in stock. */
+async function stockFor(productId: string, variantId: string | null) {
+  const p = await prisma.product.findFirst({ where: { id: productId, isActive: true }, include: { variants: { where: { isActive: true } } } });
+  if (!p) throw notFound('Product not found');
+  if (!variantId && p.variants.length > 0) throw new AppError(400, 'Please choose an option first');
+  const v = variantId ? p.variants.find((x) => x.id === variantId) : null;
+  if (variantId && !v) throw notFound('That option is no longer available');
+  return v?.stock ?? p.stock;
+}
+
+const variantParam = id.nullable().optional();
 
 cartRouter.get('/', async (req, res) => res.json(await loadCart(req.user!.id)));
 
 cartRouter.post('/', async (req, res) => {
-  const b = parse(z.object({ productId: id, quantity: z.number().int().min(1).max(20).default(1) }), req.body);
-  const p = await prisma.product.findFirst({ where: { id: b.productId, isActive: true } });
-  if (!p) throw notFound('Product not found');
-  const existing = await prisma.cartItem.findUnique({ where: { userId_productId: { userId: req.user!.id, productId: p.id } } });
+  const b = parse(z.object({ productId: id, variantId: variantParam, quantity: z.number().int().min(1).max(20).default(1) }), req.body);
+  const variantId = b.variantId ?? null;
+  const stock = await stockFor(b.productId, variantId);
+  const where = { userId_productId_variantKey: { userId: req.user!.id, productId: b.productId, variantKey: variantId ?? '' } };
+  const existing = await prisma.cartItem.findUnique({ where });
   const qty = Math.min((existing?.quantity ?? 0) + b.quantity, 20);
-  if (qty > p.stock) throw conflict(p.stock === 0 ? 'Out of stock' : `Only ${p.stock} left in stock`);
+  if (qty > stock) throw conflict(stock === 0 ? 'Out of stock' : `Only ${stock} left in stock`);
   await prisma.cartItem.upsert({
-    where: { userId_productId: { userId: req.user!.id, productId: p.id } },
-    create: { userId: req.user!.id, productId: p.id, quantity: qty },
+    where,
+    create: { userId: req.user!.id, productId: b.productId, variantId, variantKey: variantId ?? '', quantity: qty },
     update: { quantity: qty },
   });
   res.status(201).json(await loadCart(req.user!.id));
@@ -52,18 +52,25 @@ cartRouter.post('/', async (req, res) => {
 
 cartRouter.put('/:productId', async (req, res) => {
   const productId = parse(id, req.params.productId);
-  const b = parse(z.object({ quantity: z.number().int().min(1).max(20) }), req.body);
-  const p = await prisma.product.findFirst({ where: { id: productId, isActive: true } });
-  if (!p) throw notFound('Product not found');
-  if (b.quantity > p.stock) throw conflict(`Only ${p.stock} left in stock`);
-  const r = await prisma.cartItem.updateMany({ where: { userId: req.user!.id, productId }, data: { quantity: b.quantity } });
+  const b = parse(z.object({ quantity: z.number().int().min(1).max(20), variantId: variantParam }), req.body);
+  const variantId = b.variantId ?? null;
+  const stock = await stockFor(productId, variantId);
+  if (b.quantity > stock) throw conflict(`Only ${stock} left in stock`);
+  const r = await prisma.cartItem.updateMany({ where: { userId: req.user!.id, productId, variantKey: variantId ?? '' }, data: { quantity: b.quantity } });
   if (r.count === 0) throw notFound('Item not in cart');
   res.json(await loadCart(req.user!.id));
 });
 
 cartRouter.delete('/:productId', async (req, res) => {
-  await prisma.cartItem.deleteMany({ where: { userId: req.user!.id, productId: String(req.params.productId) } });
+  const variantId = typeof req.query.variantId === 'string' ? req.query.variantId : '';
+  await prisma.cartItem.deleteMany({ where: { userId: req.user!.id, productId: String(req.params.productId), variantKey: variantId } });
   res.json(await loadCart(req.user!.id));
+});
+
+/** Guests keep their cart in the browser. This prices and stock-checks it (read-only, nothing is stored). */
+accountRouter.post('/cart/quote', async (req, res) => {
+  const b = parse(z.object({ items: z.array(z.object({ productId: id, variantId: variantParam, quantity: z.number().int().min(1).max(20) })).max(20) }), req.body);
+  res.json(await resolveLines(b.items.map((i) => ({ productId: i.productId, variantId: i.variantId ?? null, quantity: i.quantity }))));
 });
 
 accountRouter.use('/cart', cartRouter);
@@ -103,7 +110,7 @@ accountRouter.use('/wishlist', wishRouter);
 const addrRouter = Router();
 addrRouter.use(authenticate);
 
-const addressSchema = z.object({
+export const addressSchema = z.object({
   fullName: text(80, 2),
   phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'),
   line1: text(150, 3),

@@ -28,6 +28,8 @@ const limiter = (name: string, limit: number, windowMs = 15 * 60 * 1000) =>
 
 export const globalLimiter = () => limiter('global', config.rateLimit.global);
 export const couponLimiter = () => limiter('coupon', config.rateLimit.coupon);
+/** Guest checkout creates orders without an account, so keep it tight per IP. */
+export const guestLimiter = () => limiter('guest', config.rateLimit.guest);
 export const authLimiter = () => limiter('auth', config.rateLimit.auth);
 /** Public contact form: it sends email, so keep it tight. */
 export const contactLimiter = () => limiter('contact', config.rateLimit.contact);

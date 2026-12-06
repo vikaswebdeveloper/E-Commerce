@@ -96,7 +96,7 @@ catalogRouter.get('/products/:slug', async (req, res) => {
   const slug = String(req.params.slug);
   const p = await prisma.product.findFirst({
     where: { isActive: true, OR: [{ slug }, { id: slug }] },
-    include: { category: { select: { name: true, slug: true } } },
+    include: { category: { select: { name: true, slug: true } }, variants: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } } },
   });
   if (!p) throw notFound('Product not found');
   const related = await prisma.product.findMany({

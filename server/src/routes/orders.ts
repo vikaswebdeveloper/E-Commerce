@@ -3,14 +3,88 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { authenticate } from '../middleware/auth.js';
 import { AppError, conflict, forbidden, notFound } from '../lib/errors.js';
-import { id, parse, parseImages, text } from '../lib/validate.js';
-import { computeDiscount, computeShipping } from '../services/pricing.js';
+import { email, id, parse, text } from '../lib/validate.js';
+import { addressSchema } from './account.js';
+import { createOrder } from '../services/checkout.js';
+import { authLimiter, guestLimiter } from '../middleware/security.js';
 import { cancelOrder, expireStaleOrdersThrottled, serializeOrder } from '../services/orders.js';
 import { createGatewayOrder, publicKeyId } from '../services/razorpay.js';
 import { sendMail } from '../lib/mailer.js';
-import { config, MAX_ORDER_VALUE, TX_OPTS } from '../config.js';
+import { config, TX_OPTS } from '../config.js';
 
 export const ordersRouter = Router();
+
+/** Starts the Razorpay payment (or the COD confirmation email) for a freshly created order. Shared by member and guest checkout. */
+async function startPayment(order: { id: string; total: number; paymentMethod: string }, to: string) {
+  if (order.paymentMethod === 'RAZORPAY') {
+    try {
+      const g = await createGatewayOrder(order.total, order.id);
+      await prisma.order.update({ where: { id: order.id }, data: { razorpayOrderId: g.id } });
+      return { keyId: publicKeyId(), razorpayOrderId: g.id, amount: order.total, currency: 'INR' };
+    } catch {
+      await cancelOrder(order.id).catch(() => undefined);
+      throw new AppError(502, 'Payment gateway unavailable, please try again');
+    }
+  }
+  await sendMail(
+    to,
+    `Order #${order.id.slice(-8).toUpperCase()} confirmed`,
+    `Thanks for your order!
+
+Order #${order.id.slice(-8).toUpperCase()}
+Total: ₹${order.total / 100} (Cash on delivery)
+
+We'll let you know when it ships.
+
+— ${config.siteName}`,
+  );
+  return null;
+}
+
+/* ---- Guest checkout: no account needed. Everything below is public, so it is rate limited and re-validated server-side. ---- */
+const GUEST_COD_MAX = 500_000; // paise: bigger cash-on-delivery orders need an account or online payment
+
+const guestSchema = z.object({
+  email,
+  address: addressSchema.omit({ isDefault: true }),
+  items: z.array(z.object({ productId: id, variantId: id.nullable().optional(), quantity: z.number().int().min(1).max(20) })).min(1).max(20),
+  paymentMethod: z.enum(['RAZORPAY', 'COD']),
+  couponCode: z.string().trim().toUpperCase().max(30).optional(),
+});
+
+ordersRouter.post('/guest', guestLimiter(), async (req, res) => {
+  const b = parse(guestSchema, req.body);
+  await expireStaleOrdersThrottled(config.pendingOrderTtlMinutes);
+  const order = await prisma.$transaction(async (tx) => {
+    const created = await createOrder(tx, {
+      userId: null,
+      guestEmail: b.email,
+      lines: b.items.map((i) => ({ productId: i.productId, variantId: i.variantId ?? null, quantity: i.quantity })),
+      address: b.address,
+      paymentMethod: b.paymentMethod,
+      couponCode: b.couponCode,
+    });
+    if (created.paymentMethod === 'COD' && created.total > GUEST_COD_MAX) {
+      throw new AppError(400, 'Cash on delivery for guests is limited to ₹5,000. Please pay online or create an account.');
+    }
+    return created;
+  }, TX_OPTS);
+  const payment = await startPayment(order, b.email);
+  res.status(201).json({ order: serializeOrder(order), payment });
+});
+
+/** Order tracking for guests (and members who are signed out): order number + the email used at checkout. */
+ordersRouter.post('/track', authLimiter(), async (req, res) => {
+  const b = parse(z.object({ order: z.string().trim().toLowerCase().regex(/^#?[a-z0-9]{8}$/, 'Enter the 8-character order number').transform((x) => x.replace('#', '')), email }), req.body);
+  const o = await prisma.order.findFirst({
+    where: { id: { endsWith: b.order }, OR: [{ guestEmail: b.email }, { user: { email: b.email } }] },
+    include: { items: true },
+  });
+  // Same answer whether the number or the email was wrong, so neither can be probed.
+  if (!o) throw notFound('We could not find an order with those details');
+  res.json({ order: serializeOrder(o) });
+});
+
 ordersRouter.use(authenticate);
 
 const checkoutSchema = z.object({
@@ -35,92 +109,23 @@ ordersRouter.post('/', async (req, res) => {
   const address = await prisma.address.findFirst({ where: { id: b.addressId, userId } });
   if (!address) throw new AppError(400, 'Select a valid delivery address');
 
-  const cart = await prisma.cartItem.findMany({ where: { userId }, include: { product: true } });
+  const cart = await prisma.cartItem.findMany({ where: { userId } });
   if (cart.length === 0) throw new AppError(400, 'Your cart is empty');
 
   const order = await prisma.$transaction(async (tx) => {
-    let subtotal = 0;
-    for (const c of cart) {
-      if (!c.product.isActive) throw conflict(`"${c.product.name}" is no longer available`);
-      // Conditional decrement => cannot oversell even under concurrent checkouts.
-      const r = await tx.product.updateMany({
-        where: { id: c.productId, isActive: true, stock: { gte: c.quantity } },
-        data: { stock: { decrement: c.quantity } },
-      });
-      if (r.count !== 1) throw conflict(`Not enough stock for "${c.product.name}"`);
-      subtotal += c.product.price * c.quantity;
-      // Keeps every money column well inside Postgres INT4 and under Razorpay's per-order ceiling.
-      if (subtotal > MAX_ORDER_VALUE) throw new AppError(400, 'Order value exceeds ₹5,00,000. Please split it into smaller orders.');
-    }
-
-    let discount = 0;
-    let couponCode: string | null = null;
-    if (b.couponCode) {
-      const coupon = await tx.coupon.findUnique({ where: { code: b.couponCode } });
-      discount = computeDiscount(coupon, subtotal);
-      // Atomic usage-limit enforcement.
-      const used = await tx.coupon.updateMany({
-        where: coupon!.usageLimit === null ? { id: coupon!.id } : { id: coupon!.id, usedCount: { lt: coupon!.usageLimit } },
-        data: { usedCount: { increment: 1 } },
-      });
-      if (used.count !== 1) throw new AppError(400, 'Coupon usage limit reached');
-      couponCode = coupon!.code;
-    }
-    const shipping = computeShipping(subtotal - discount);
-    const total = subtotal - discount + shipping;
-    const cod = b.paymentMethod === 'COD';
-
-    const created = await tx.order.create({
-      data: {
-        userId,
-        status: cod ? 'PROCESSING' : 'PENDING_PAYMENT',
-        paymentMethod: b.paymentMethod,
-        paymentStatus: 'PENDING',
-        subtotal,
-        discount,
-        shipping,
-        total,
-        couponCode,
-        shippingAddress: JSON.stringify({
-          fullName: address.fullName, phone: address.phone, line1: address.line1, line2: address.line2,
-          city: address.city, state: address.state, pincode: address.pincode,
-        }),
-        items: {
-          create: cart.map((c) => ({
-            productId: c.productId,
-            name: c.product.name,
-            image: parseImages(c.product.images)[0] ?? null,
-            price: c.product.price,
-            quantity: c.quantity,
-          })),
-        },
-      },
-      include: { items: true },
+    const created = await createOrder(tx, {
+      userId,
+      guestEmail: null,
+      lines: cart.map((c) => ({ productId: c.productId, variantId: c.variantId, quantity: c.quantity })),
+      address,
+      paymentMethod: b.paymentMethod,
+      couponCode: b.couponCode,
     });
-    if (cod) {
-      for (const c of cart) await tx.product.update({ where: { id: c.productId }, data: { soldCount: { increment: c.quantity } } });
-    }
     await tx.cartItem.deleteMany({ where: { userId } });
     return created;
   }, TX_OPTS);
 
-  let payment: { keyId: string; razorpayOrderId: string; amount: number; currency: string } | null = null;
-  if (order.paymentMethod === 'RAZORPAY') {
-    try {
-      const g = await createGatewayOrder(order.total, order.id);
-      await prisma.order.update({ where: { id: order.id }, data: { razorpayOrderId: g.id } });
-      payment = { keyId: publicKeyId(), razorpayOrderId: g.id, amount: order.total, currency: 'INR' };
-    } catch {
-      await cancelOrder(order.id).catch(() => undefined);
-      throw new AppError(502, 'Payment gateway unavailable, please try again');
-    }
-  } else {
-    await sendMail(
-      req.user!.email,
-      `Order #${order.id.slice(-8).toUpperCase()} confirmed`,
-      `Thanks for your order!\n\nOrder #${order.id.slice(-8).toUpperCase()}\nTotal: ₹${order.total / 100} (Cash on delivery)\n\nWe'll let you know when it ships.\n\n— ${config.siteName}`,
-    );
-  }
+  const payment = await startPayment(order, req.user!.email);
   res.status(201).json({ order: serializeOrder(order), payment });
 });
 
@@ -171,7 +176,7 @@ ordersRouter.post('/:id/return', async (req, res) => {
   }
   if (o.returnRequest) throw conflict('A return has already been requested for this order');
   const created = await prisma.returnRequest.create({
-    data: { orderId: o.id, userId: o.userId, reason: b.reason, details: b.details ?? null },
+    data: { orderId: o.id, userId: req.user!.id, reason: b.reason, details: b.details ?? null },
   });
   if (config.mail.supportEmail) {
     await sendMail(

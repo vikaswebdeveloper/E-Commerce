@@ -53,6 +53,7 @@ export const config = {
     // Stops guessing of coupon codes (the validate endpoint reveals whether a code exists).
     coupon: num('COUPON_RATE_LIMIT', isTest ? 100000 : 60),
     contact: num('CONTACT_RATE_LIMIT', isTest ? 100000 : 5),
+    guest: num('GUEST_RATE_LIMIT', isTest ? 100000 : 20),
   },
   razorpay: {
     keyId: process.env.RAZORPAY_KEY_ID ?? '',
