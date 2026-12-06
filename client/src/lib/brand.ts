@@ -3,11 +3,11 @@
  * (emails, 2FA app label), the favicon files in client/public, and the <title>/meta in client/index.html.
  */
 export const BRAND = {
-  name: 'Kartora',
+  name: 'Zivora',
   tagline: 'Everything you love, delivered.',
   /** Default <title> for pages that don't set their own. */
-  title: 'Kartora — Everything you love, delivered',
+  title: 'Zivora — Everything you love, delivered',
 } as const;
 
-/** "Checkout | Kartora" */
+/** "Checkout | Zivora" */
 export const pageTitle = (page?: string) => (page ? `${page} | ${BRAND.name}` : BRAND.title);

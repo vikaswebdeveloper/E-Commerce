@@ -1,4 +1,4 @@
-# Kartora — E-commerce platform
+# Zivora — E-commerce platform
 
 Full-stack store with a **customer storefront** and an **admin panel**, Razorpay payments, and a security-focused test suite.
 
@@ -82,7 +82,7 @@ The store name, logo and icons live in one place so they are easy to change:
 | Name used in emails and authenticator apps | `SITE_NAME` env var on the server |
 | Link-preview (Open Graph) image URL | `SITE_URL` env var at build time (Vercel fills it in automatically from your production domain) |
 
-The name "Kartora" has **not** been trademark-cleared: check IP India / your domain registrar before launching under it.
+The name "Zivora" has **not** been trademark-cleared: check IP India / your domain registrar before launching under it.
 
 ## Features
 

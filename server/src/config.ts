@@ -32,7 +32,7 @@ export const config = {
   isProd,
   isTest,
   // Shown in emails and in authenticator apps. Change it together with client/src/lib/brand.ts.
-  siteName: process.env.SITE_NAME ?? 'Kartora',
+  siteName: process.env.SITE_NAME ?? 'Zivora',
   port: num('PORT', 4000),
   // Local-disk fallback folder for uploads (development only; production uses B2).
   uploadDir: process.env.UPLOAD_DIR ?? path.resolve(process.cwd(), 'uploads'),
@@ -62,7 +62,7 @@ export const config = {
   // Transactional email through Resend's HTTP API (no SDK needed). Without a key, mail is only logged.
   mail: {
     resendKey: process.env.RESEND_API_KEY ?? '',
-    from: process.env.MAIL_FROM ?? '', // e.g. "Kartora <orders@yourdomain.com>"
+    from: process.env.MAIL_FROM ?? '', // e.g. "Zivora <orders@yourdomain.com>"
     supportEmail: process.env.SUPPORT_EMAIL ?? '', // where the contact form delivers messages
   },
   // Shared rate-limit counters. Needed on serverless (Vercel), where each instance has its own memory.

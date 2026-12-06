@@ -2,22 +2,22 @@ import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND } from '../lib/brand';
 
-/** The mark: a smiling shopping bag on an indigo squircle. Same artwork as /favicon.svg. */
+/** The mark: a "Z" drawn as a cart, on a violet-to-magenta squircle. Same artwork as /favicon.svg. */
 export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
   const id = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id={`lg${id}`} x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#818cf8" />
-          <stop offset="1" stopColor="#4338ca" />
+        <linearGradient id={`lg${id}`} x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#a78bfa" />
+          <stop offset=".55" stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#db2777" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill={`url(#lg${id})`} />
-      <path d="M19 26h26l-1.7 20.3a3.5 3.5 0 0 1-3.5 3.2H24.2a3.5 3.5 0 0 1-3.5-3.2z" fill="#fff" />
-      <path d="M24 26.5c0-7.2 3.4-10.5 8-10.5s8 3.3 8 10.5" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
-      <circle cx="47.5" cy="16.5" r="4.2" fill="#fbbf24" />
-      <path d="M27 36.5c1.6 3 8.4 3 10 0" fill="none" stroke="#4f46e5" strokeWidth="3" strokeLinecap="round" />
+      <path d="M20 19h24L20 40h24" fill="none" stroke="#fff" strokeWidth="5.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="25.5" cy="49" r="3.6" fill="#fff" />
+      <circle cx="38.5" cy="49" r="3.6" fill="#fff" />
     </svg>
   );
 }
