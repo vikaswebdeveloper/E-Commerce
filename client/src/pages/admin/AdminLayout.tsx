@@ -12,7 +12,7 @@ const GROUPS: { title: string; links: { to: string; label: string; icon: IconNam
     { to: '/admin/orders', label: 'Orders', icon: 'package' }, { to: '/admin/returns', label: 'Returns', icon: 'refresh' },
     { to: '/admin/customers', label: 'Customers', icon: 'user2' }, { to: '/admin/coupons', label: 'Coupons', icon: 'tag' } ] },
   { title: 'Catalogue', links: [
-    { to: '/admin/products', label: 'Products', icon: 'box' }, { to: '/admin/categories', label: 'Categories', icon: 'grid' }, { to: '/admin/reviews', label: 'Reviews', icon: 'star' } ] },
+    { to: '/admin/products', label: 'Products', icon: 'box' }, { to: '/admin/categories', label: 'Categories', icon: 'grid' }, { to: '/admin/reviews', label: 'Reviews', icon: 'star' }, { to: '/admin/questions', label: 'Questions', icon: 'info' } ] },
   { title: 'Marketing & system', links: [
     { to: '/admin/subscribers', label: 'Subscribers', icon: 'mail' }, { to: '/admin/audit', label: 'Audit log', icon: 'shieldCheck' } ] },
 ];

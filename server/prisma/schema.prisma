@@ -36,6 +36,7 @@ model User {
   cart          CartItem[]
   wishlist      WishlistItem[]
   reviews       Review[]
+  questions     ProductQuestion[]
   orders        Order[]
   returns       ReturnRequest[]
 }
@@ -94,6 +95,7 @@ model Product {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   reviews     Review[]
+  questions   ProductQuestion[]
   wishlist    WishlistItem[]
   cartItems   CartItem[]
   orderItems  OrderItem[]
@@ -114,6 +116,22 @@ model Review {
   createdAt DateTime @default(now())
 
   @@unique([userId, productId])
+}
+
+model ProductQuestion {
+  id         String    @id @default(cuid())
+  productId  String
+  userId     String
+  question   String
+  answer     String?
+  answeredAt DateTime?
+  isHidden   Boolean   @default(false) // admin can hide abusive questions without deleting them
+  createdAt  DateTime  @default(now())
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([answeredAt])
 }
 
 model WishlistItem {

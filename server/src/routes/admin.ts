@@ -414,6 +414,47 @@ adminRouter.delete('/reviews/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
+/* ----------------------------- Product Q&A ----------------------------- */
+adminRouter.get('/questions', async (req, res) => {
+  const q = parse(pageQuery.extend({ status: z.enum(['unanswered', 'answered', 'all']).default('unanswered') }), req.query);
+  const where: Prisma.ProductQuestionWhereInput = q.status === 'all' ? {} : q.status === 'answered' ? { answer: { not: null } } : { answer: null };
+  const [total, questions] = await Promise.all([
+    prisma.productQuestion.count({ where }),
+    prisma.productQuestion.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: (q.page - 1) * q.limit,
+      take: q.limit,
+      include: { user: { select: { name: true, email: true } }, product: { select: { name: true, slug: true } } },
+    }),
+  ]);
+  res.json({ total, pages: Math.max(1, Math.ceil(total / q.limit)), questions });
+});
+adminRouter.patch('/questions/:id', async (req, res) => {
+  const b = parse(z.object({ answer: text(1000, 2).optional(), isHidden: z.boolean().optional() }), req.body);
+  const existing = await prisma.productQuestion.findUnique({ where: { id: String(req.params.id) }, include: { user: { select: { email: true } }, product: { select: { name: true, slug: true } } } });
+  if (!existing) throw notFound('Question not found');
+  const updated = await prisma.productQuestion.update({
+    where: { id: existing.id },
+    data: { ...(b.answer !== undefined ? { answer: b.answer, answeredAt: new Date() } : {}), ...(b.isHidden !== undefined ? { isHidden: b.isHidden } : {}) },
+  });
+  await audit(req.user!.id, b.answer !== undefined ? 'ANSWER' : 'UPDATE', 'ProductQuestion', existing.id);
+  if (b.answer !== undefined && !existing.answer) {
+    void sendMail(existing.user.email, `Your question about ${existing.product.name} was answered`, `Q: ${existing.question}
+
+A: ${b.answer}
+
+${config.clientOrigins[0]}/products/${existing.product.slug}`);
+  }
+  res.json({ question: updated });
+});
+adminRouter.delete('/questions/:id', async (req, res) => {
+  const r = await prisma.productQuestion.deleteMany({ where: { id: String(req.params.id) } });
+  if (r.count === 0) throw notFound('Question not found');
+  await audit(req.user!.id, 'DELETE', 'ProductQuestion', String(req.params.id));
+  res.json({ ok: true });
+});
+
 /* ------------------------------- Audit log ----------------------------- */
 adminRouter.get('/audit', async (req, res) => {
   const q = parse(pageQuery, req.query);

@@ -8,6 +8,7 @@ import { api } from '../lib/api';
 import { BRAND, pageTitle } from '../lib/brand';
 import { date, deliveryWindow, discountPct, money } from '../lib/format';
 import { pushRecent, useRecent } from '../lib/recent';
+import Questions from '../components/Questions';
 import { MAX_COMPARE, useCompare } from '../lib/compare';
 
 /** Main image with a magnifier on hover (desktop) and thumbnail strip. */
@@ -215,6 +216,7 @@ export default function ProductDetail() {
             ),
           },
           { id: 'reviews', label: 'Reviews', badge: p.ratingCount, content: <Reviews productId={p.id} avg={p.ratingAvg} count={p.ratingCount} /> },
+          { id: 'questions', label: 'Questions', content: <Questions productId={p.id} /> },
           {
             id: 'shipping', label: 'Shipping & returns',
             content: (
